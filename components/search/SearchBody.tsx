@@ -258,7 +258,7 @@ export function SearchBody({
                 </>
               )}
               <Heading>trending</Heading>
-              {TRENDING_SEARCHES.map((t, i) => (
+              {TRENDING_SEARCHES.slice(0, wide ? undefined : 4).map((t, i) => (
                 <Pressable
                   key={t}
                   style={({ hovered }) => [s.trend, enter({ opacity: 0, transform: 'translateX(-10px)' }, Dur.slow, stagger(i, 45)), hovered && s.rowHover]}
@@ -281,6 +281,18 @@ export function SearchBody({
                 </Pressable>
               ))}
             </View>
+            {/* A phone gets three plain doors into the shop instead of two
+                clouds of category chips and the sizes prompt. */}
+            {!wide ? (
+              <View style={s.column}>
+                <Heading>shop</Heading>
+                <View style={s.chips}>
+                  <Jump label="women" strong onPress={go(() => router.push('/shop/women'))} />
+                  <Jump label="men" strong onPress={go(() => router.push('/shop/men'))} />
+                  <Jump label="everything" strong onPress={go(() => router.push('/shop/all'))} />
+                </View>
+              </View>
+            ) : (
             <View style={[s.column, wide && s.columnWide]}>
               {(['women', 'men'] as const).map((d) => (
                 <View key={d}>
@@ -314,6 +326,7 @@ export function SearchBody({
                 <ChevronIcon direction="right" size={16} color={c.textDim} />
               </Pressable>
             </View>
+            )}
           </View>
         )}
       </ScrollView>

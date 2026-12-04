@@ -50,6 +50,10 @@ export type Panel = { label: string; image?: string; onPress: () => void };
  * so ("view piece"), so the way from here to something you can buy is never
  * more than one obvious tap.
  *
+ * On a phone it's the same page, pared right back so it never feels
+ * crowded: no ticker, numbers, film, second rail or Manchester stories, one
+ * piece on display instead of six, and only the first part of the journal.
+ *
  * It moves, quietly: the ticker and the Manchester title slide, the film
  * loops, sections lift into place as they're scrolled to, photos push in
  * under the pointer. All of it is CSS on the website (`constants/motion.ts`),
@@ -154,6 +158,7 @@ export function EditorialHeader({
 
   return (
     <View style={{ width, backgroundColor: c.bg }}>
+      {wide && (
       <Ticker
         items={[
           'Shroo · Manchester',
@@ -163,6 +168,7 @@ export function EditorialHeader({
           'save it to your wardrobe',
         ]}
       />
+      )}
 
       <HeroPanels width={width} wide={wide} departments={departments} onDepartment={onDepartment} />
       <SearchBand wide={wide} pad={pad} shops={shops} onSearch={onSearch} />
@@ -180,29 +186,39 @@ export function EditorialHeader({
           seeAll={{ label: 'shop everything', onPress: onShop }}
         />
       </View>
-      <StatsStrip wide={wide} pad={pad} shops={shops} pieces={pieces} />
+      {wide && <StatsStrip wide={wide} pad={pad} shops={shops} pieces={pieces} />}
       <CategoryRail wide={wide} pad={pad} categories={categories} onCategory={onCategory} onAll={onShop} />
 
       {/* Everything below is the magazine — stories from the shops and the
           city — opening on a short fashion film playing on repeat. */}
-      <View style={[s.culture, { height: wide ? 560 : 340, paddingHorizontal: pad, paddingBottom: wide ? 48 : 26, marginTop: wide ? 72 : 44 }]}>
+      {wide ? (
+      <View style={[s.culture, { height: 560, paddingHorizontal: pad, paddingBottom: 48, marginTop: 72 }]}>
         <LoopVideo />
         {/* A smooth darkening towards the bottom, so the title always reads. */}
         <Shade opacity={0.66} from={0.3} rgb="10,6,14" />
         <Reveal>
           <Kicker color={Brand.offWhite}>stories · style · manchester</Kicker>
           <Display size={wide ? 104 : 44} color="#FFFFFF" style={s.cultureTitle}>
-            {wide ? 'explore our culture' : 'explore\nour culture'}
+            explore our culture
           </Display>
         </Reveal>
       </View>
+      ) : (
+        // On a phone the magazine just starts, with a plain heading — no film.
+        <View style={[s.phoneHead, { paddingHorizontal: pad }]}>
+          <Kicker>from the shops</Kicker>
+          <Display size={30} color={c.text}>
+            stories
+          </Display>
+        </View>
+      )}
 
       {/* Cover story */}
       {cover && (
         <Pressable onPress={() => readStory(cover)} accessibilityRole="link" accessibilityLabel={cover.title}>
           {({ hovered }) => (
             <>
-              <HoverZoom active={hovered} scale={1.04} ms={1600} style={{ width, height: wide ? 600 : 440 }}>
+              <HoverZoom active={hovered} scale={1.04} ms={1600} style={{ width, height: wide ? 600 : 380 }}>
                 <Image source={{ uri: cover.image }} style={s.fill} contentFit="cover" />
               </HoverZoom>
               <Shade opacity={0.72} from={0.25} rgb="0,0,0" />
@@ -237,7 +253,7 @@ export function EditorialHeader({
         ))}
       </View>
 
-      {show(1)}
+      {wide && show(1)}
 
       {/* Made in Manchester */}
       {(manchesterBrands.length > 0 || manchesterStories.length > 0) && (
@@ -279,7 +295,7 @@ export function EditorialHeader({
             </View>
           )}
 
-          {manchesterStories.length > 0 && (
+          {wide && manchesterStories.length > 0 && (
             <View style={[s.mcrStories, { paddingHorizontal: pad, flexDirection: wide ? 'row' : 'column', flexWrap: 'wrap', gap: wide ? 28 : 26 }]}>
               {manchesterStories.map((st, i) => (
                 <Reveal key={st.id} delay={stagger(i % 3, 110)} style={{ width: cols(3, 28) }}>
@@ -291,11 +307,12 @@ export function EditorialHeader({
         </View>
       )}
 
-      {show(2, 'MADE IN MANCHESTER · ON DISPLAY')}
+      {wide && show(2, 'MADE IN MANCHESTER · ON DISPLAY')}
 
       {/* The journal — every other story, in thirds, a piece between each */}
       {/* More listings before the long read. */}
-      <View style={{ paddingTop: wide ? 88 : 56 }}>
+      {wide && (
+      <View style={{ paddingTop: 88 }}>
         <PieceRail
           kicker="keep looking"
           title="more to love"
@@ -308,13 +325,20 @@ export function EditorialHeader({
           seeAll={{ label: 'see every piece', onPress: onShop }}
         />
       </View>
+      )}
 
       {journalPart(0, 'THE JOURNAL')}
-      {show(3)}
-      {journalPart(third)}
-      {show(4)}
-      {journalPart(third * 2)}
-      {show(5)}
+      {/* A phone stops after the first part of the journal: the rest, and the
+          pieces between, made the page feel endless at that width. */}
+      {wide && (
+        <>
+          {show(3)}
+          {journalPart(third)}
+          {show(4)}
+          {journalPart(third * 2)}
+          {show(5)}
+        </>
+      )}
 
       <ClosingBand wide={wide} pad={pad} onDepartment={onDepartment} onShop={onShop} />
     </View>
@@ -353,6 +377,7 @@ const makeStyles = (c: Palette) =>
     red: { color: Brand.red },
     onInk: { color: Brand.offWhite },
 
+    phoneHead: { paddingTop: 64, paddingBottom: 20, gap: 6 },
     culture: { justifyContent: 'flex-end', backgroundColor: Brand.red, overflow: 'hidden' },
     cultureTitle: { marginTop: 6 },
     coverText: { position: 'absolute' },

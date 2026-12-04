@@ -34,7 +34,7 @@ export function HeroPanels({
   const { height: windowH } = useWindowDimensions();
   // Tall enough to fill a laptop screen under the bar and ticker, never so
   // tall the search band below falls off it.
-  const h = wide ? Math.max(440, Math.min(720, windowH - 196)) : 340;
+  const h = wide ? Math.max(440, Math.min(720, windowH - 196)) : 280;
   const gap = wide ? 4 : 3;
   const panelW = (width - gap * (departments.length - 1)) / departments.length;
 
@@ -80,10 +80,13 @@ function Panel({ label, image, width, height, wide, order, onPress }: { label: s
             <View style={[s.tint, transition('opacity', Dur.slow), (hovered || pressed) && s.tintOff]} pointerEvents="none" />
             <View style={[s.words, { left: wide ? 36 : 14, right: wide ? 36 : 10, bottom: wide ? 36 : 18 }]}>
               <View style={enter({ opacity: 0, transform: 'translate3d(0, 30px, 0)' }, Dur.reveal, 120 + order * 140)}>
-                <Text style={[s.kicker, { fontSize: wide ? 12 : 10 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  THE {label.toUpperCase()}’S SHOP
-                </Text>
-                <Display size={wide ? 118 : 46} color="#FFFFFF" header={false}>
+                {/* On a phone the big word says it all. */}
+                {wide && (
+                  <Text style={[s.kicker, { fontSize: 12 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                    THE {label.toUpperCase()}’S SHOP
+                  </Text>
+                )}
+                <Display size={wide ? 118 : 42} color="#FFFFFF" header={false}>
                   {label}
                 </Display>
               </View>

@@ -32,7 +32,10 @@ export function ShopDock({ scope, wide, onDepartment, onShop }: { scope: RefObje
   }, []);
   usePageScroll(scope, apply);
 
-  if (Platform.OS !== 'web') return null;
+  // Web only, and only on a wide screen: on a phone the women / men panels
+  // and the header already lead to the shop, and a bar floating over the
+  // page was one thing too many.
+  if (Platform.OS !== 'web' || !wide) return null;
   const doors: { label: string; onPress: () => void }[] = [
     { label: 'women', onPress: () => onDepartment('women') },
     { label: 'men', onPress: () => onDepartment('men') },
