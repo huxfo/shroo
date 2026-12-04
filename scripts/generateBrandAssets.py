@@ -51,6 +51,30 @@ def solid_letters(mask: Image.Image, colour) -> Image.Image:
     return out
 
 
+def padded_mark(tab: Image.Image, scale: float = 0.6) -> Image.Image:
+    """The "S" centred on a solid red square, its height `scale` of the side."""
+    mask = letter_mask(tab)
+    bbox = mask.point(lambda v: 255 if v > 8 else 0).getbbox()
+    letter = mask.crop(bbox)
+    side = tab.width
+    h = round(side * scale)
+    w = round(letter.width * h / letter.height)
+    letter = letter.resize((w, h), Image.LANCZOS)
+    out = Image.new("RGB", (side, side), BG)
+    out.paste(Image.new("RGB", (w, h), LETTER), ((side - w) // 2, (side - h) // 2), letter)
+    return out
+
+
+def tab_icons_only():
+    """Regenerate just the tab/home-screen icons (python3 scripts/generateBrandAssets.py tab)."""
+    tab = padded_mark(Image.open(TAB_MARK).convert("RGB"))
+    tab.save("assets/images/favicon-tab.png")
+    for px, name in ((16, "favicon-16x16.png"), (32, "favicon-32x32.png"), (48, "favicon-48x48.png"),
+                     (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")):
+        tab.resize((px, px), Image.LANCZOS).save(f"public/{name}")
+    print("tab icons done")
+
+
 def main():
     logo = Image.open(LOGO).convert("RGB")
     tab = Image.open(TAB_MARK).convert("RGB")
@@ -82,7 +106,11 @@ def main():
         canvas.save(f"assets/images/android-icon-{name}.png")
     Image.new("RGBA", (size, size), BG + (255,)).save("assets/images/android-icon-background.png")
 
-    # Browser tab / home-screen icons from the "S".
+    # Browser tab / home-screen icons from the "S": solid red all over, with
+    # the S centred at about 60% of the height. The master's S nearly fills
+    # its square, which at 16-32px reads as a cream block with thin red edges.
+    tab = padded_mark(tab)
+    tab.save("assets/images/favicon-tab.png")  # app.json web.favicon -> /favicon.ico
     for px, name in (
         (16, "favicon-16x16.png"),
         (32, "favicon-32x32.png"),
@@ -103,4 +131,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    tab_icons_only() if sys.argv[1:] == ["tab"] else main()

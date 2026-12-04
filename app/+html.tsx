@@ -52,7 +52,7 @@ const SITE_URL = 'https://shroo.uk';
 // overwrites after export — see that file for the per-route versions and
 // why this one file can't do per-route metadata on its own.
 const TITLE = 'Shroo — browse everywhere at once';
-const ICON_VERSION = '2';
+const ICON_VERSION = '3';
 const DESCRIPTION = `Browse real stock and prices from ${SHOPIFY_STORES.length} retailers — mainstream and alternative fashion — in one feed, read live from each shop. Buying happens on each shop's own site.`;
 
 export default function Root({ children }: { children: ReactNode }) {
