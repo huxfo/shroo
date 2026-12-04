@@ -195,6 +195,84 @@ export const RETAILERS: Retailer[] = [
     home: 'https://www.oipolloi.com',
     search: (q) => `https://www.oipolloi.com/search?q=${enc(q)}`,
   },
+  {
+    id: 'lucy-and-yak',
+    name: "Lucy & Yak",
+    home: 'https://lucyandyak.com',
+    search: (q) => `https://lucyandyak.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'lazy-oaf',
+    name: "Lazy Oaf",
+    home: 'https://www.lazyoaf.com',
+    search: (q) => `https://www.lazyoaf.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'damson-madder',
+    name: "Damson Madder",
+    home: 'https://damsonmadder.com',
+    search: (q) => `https://damsonmadder.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'nobodys-child',
+    name: "Nobody's Child",
+    home: 'https://www.nobodyschild.com',
+    search: (q) => `https://www.nobodyschild.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'never-fully-dressed',
+    name: "Never Fully Dressed",
+    home: 'https://www.neverfullydressed.co.uk',
+    search: (q) => `https://www.neverfullydressed.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'thought',
+    name: "Thought",
+    home: 'https://www.wearethought.com',
+    search: (q) => `https://www.wearethought.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'rokit',
+    name: "Rokit",
+    home: 'https://www.rokit.co.uk',
+    search: (q) => `https://www.rokit.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'wax-london',
+    name: "Wax London",
+    home: 'https://www.waxlondon.com',
+    search: (q) => `https://www.waxlondon.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'oliver-spencer',
+    name: "Oliver Spencer",
+    home: 'https://www.oliverspencer.co.uk',
+    search: (q) => `https://www.oliverspencer.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'universal-works',
+    name: "Universal Works",
+    home: 'https://www.universalworks.co.uk',
+    search: (q) => `https://www.universalworks.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'folk',
+    name: "Folk",
+    home: 'https://www.folkclothing.com',
+    search: (q) => `https://www.folkclothing.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'albam',
+    name: "Albam",
+    home: 'https://albamclothing.com',
+    search: (q) => `https://albamclothing.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'finisterre',
+    name: "Finisterre",
+    home: 'https://finisterre.com',
+    search: (q) => `https://finisterre.com/search?q=${enc(q)}`,
+  },
 ];
 
 export function retailerFor(key: string): Retailer | undefined {

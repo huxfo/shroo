@@ -72,11 +72,25 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'represent', brand: 'Represent', domain: 'representclo.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'private-white-vc', brand: 'Private White V.C.', domain: 'www.privatewhitevc.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'oi-polloi', brand: 'Oi Polloi', domain: 'www.oipolloi.com', currency: 'GBP', city: 'Manchester' },
+  // Independent UK labels lined up for Shroo's indie niche (Dec 2026); hidden until `AWAITING_OK` clears them.
+  { retailerId: 'lucy-and-yak', brand: 'Lucy & Yak', domain: 'lucyandyak.com', currency: 'GBP' },
+  { retailerId: 'lazy-oaf', brand: 'Lazy Oaf', domain: 'www.lazyoaf.com', currency: 'GBP' },
+  { retailerId: 'damson-madder', brand: 'Damson Madder', domain: 'damsonmadder.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'nobodys-child', brand: 'Nobody\'s Child', domain: 'www.nobodyschild.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'never-fully-dressed', brand: 'Never Fully Dressed', domain: 'www.neverfullydressed.co.uk', currency: 'GBP', department: 'women' },
+  { retailerId: 'thought', brand: 'Thought', domain: 'www.wearethought.com', currency: 'GBP' },
+  { retailerId: 'rokit', brand: 'Rokit', domain: 'www.rokit.co.uk', currency: 'GBP' },
+  { retailerId: 'wax-london', brand: 'Wax London', domain: 'www.waxlondon.com', currency: 'GBP' },
+  { retailerId: 'oliver-spencer', brand: 'Oliver Spencer', domain: 'www.oliverspencer.co.uk', currency: 'GBP', department: 'men' },
+  { retailerId: 'universal-works', brand: 'Universal Works', domain: 'www.universalworks.co.uk', currency: 'GBP' },
+  { retailerId: 'folk', brand: 'Folk', domain: 'www.folkclothing.com', currency: 'GBP' },
+  { retailerId: 'albam', brand: 'Albam', domain: 'albamclothing.com', currency: 'GBP', department: 'men' },
+  { retailerId: 'finisterre', brand: 'Finisterre', domain: 'finisterre.com', currency: 'GBP' },
 ];
 
 /**
  * The shops Shroo actually shows: only storefronts that price in pounds,
- * minus `REMOVED_STORES`.
+ * minus `REMOVED_STORES` and shops still in `AWAITING_OK`.
  *
  * US, Australian and EU storefronts were removed from the feed (Dec 2026):
  * converting a US clearance price to pounds and labelling it "price checked"
@@ -93,6 +107,29 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
  */
 export const REMOVED_STORES = new Set<string>(['femme-luxe', 'lounge', 'missy-empire', 'rebellious-fashion']);
 
+/**
+ * Indie shops lined up but not shown yet, each with what it's waiting on.
+ * Shroo shows a shop's products only with its permission, or once its
+ * affiliate programme (whose product feed comes licensed) approves Shroo.
+ * Delete a line to switch the shop on, then add its domain to the CSP
+ * `connect-src` in `public/_headers` and re-run `captureShops`.
+ */
+export const AWAITING_OK: Record<string, string> = {
+  'lucy-and-yak': 'Your permission (Sovrn pays 1-9%)',
+  'lazy-oaf': 'Your permission',
+  'damson-madder': 'Your permission',
+  'nobodys-child': 'Your permission',
+  'never-fully-dressed': 'Awin approval (programme 21908)',
+  'thought': 'Rakuten approval (MID 39253)',
+  'rokit': 'Your permission (Affiliate Future pays up to 7%)',
+  'wax-london': 'Your permission (Sovrn pays 3-12.5%)',
+  'oliver-spencer': 'Your permission (Sovrn pays 7%)',
+  'universal-works': 'Your permission',
+  'folk': 'Your permission',
+  'albam': 'Your permission',
+  'finisterre': 'Your permission',
+};
+
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
-  (s) => s.currency === 'GBP' && !REMOVED_STORES.has(s.retailerId),
+  (s) => s.currency === 'GBP' && !REMOVED_STORES.has(s.retailerId) && !(s.retailerId in AWAITING_OK),
 );
