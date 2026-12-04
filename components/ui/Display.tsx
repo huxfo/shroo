@@ -1,5 +1,6 @@
 import { Text, type StyleProp, type TextStyle } from 'react-native';
 
+import { headingLevel } from '@/constants/a11y';
 import { Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
 
 /**
@@ -43,8 +44,12 @@ export function Display({
   align?: 'left' | 'center' | 'right';
   /** Clip to this many lines. */
   lines?: number;
-  /** Announced as a heading to screen readers (off for decoration and numerals). */
-  header?: boolean;
+  /**
+   * Announced as a heading to screen readers (off for decoration and
+   * numerals). A section heading by default (`<h2>` on the web); pass `1` for
+   * the one main title of a page, so a page never has several `<h1>`s.
+   */
+  header?: boolean | 1 | 2 | 3;
   /** Line height as a multiple of the size — the caps are ~0.78 of it. */
   leading?: number;
   style?: StyleProp<TextStyle>;
@@ -67,6 +72,7 @@ export function Display({
       ]}
       numberOfLines={lines}
       accessibilityRole={header ? 'header' : undefined}
+      {...(header && header !== 1 ? headingLevel(header === true ? 2 : header) : {})}
       maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
       {nootSafe(children)}
     </Text>
