@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+/**
+ * Copies the two dynamic-route shells out of Expo's export into plain paths,
+ * after `expo export` and `injectRouteMetadata.js`:
+ *
+ *   dist/listing/[id].html          -> dist/_shells/listing.html
+ *   dist/wardrobe/[category].html   -> dist/_shells/wardrobe.html
+ *
+ * `public/_redirects` then serves them for every /listing/... and
+ * /wardrobe/... URL. Cloudflare Pages (and Netlify) strip `.html` from asset
+ * paths and don't like square brackets in a rewrite target, so a plain
+ * `/_shells/listing` is the one form both hosts serve reliably. The page's own
+ * JS reads the real id from the address bar, so the shell is the same for all.
+ */
+const fs = require('fs');
+const path = require('path');
+
+const dist = path.resolve(process.argv[2] || 'dist');
+const shells = [
+  ['listing/[id].html', 'listing.html'],
+  ['wardrobe/[category].html', 'wardrobe.html'],
+];
+fs.mkdirSync(path.join(dist, '_shells'), { recursive: true });
+for (const [from, to] of shells) {
+  const src = path.join(dist, from);
+  if (!fs.existsSync(src)) throw new Error(`prepareShells: ${from} is missing from the export — has the route moved?`);
+  fs.copyFileSync(src, path.join(dist, '_shells', to));
+}
+console.log(`prepareShells: wrote ${shells.length} shells to ${path.join(dist, '_shells')}`);

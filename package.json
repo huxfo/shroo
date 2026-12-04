@@ -73,7 +73,7 @@
     "calibrate:sizing": "tsc -p scripts/tsconfig.calibrate.json && node .calibrate-build/scripts/calibrateShopSizing.js; rm -rf .calibrate-build",
     "fetch:stories": "node scripts/fetchStories.mjs",
     "replit": "CI=1 expo start --web --port 8081",
-    "build:web": "expo export --platform web"
+    "build:web": "expo export --platform web && node scripts/injectRouteMetadata.js dist && node scripts/prepareShells.js dist"
   },
   "private": true
 }

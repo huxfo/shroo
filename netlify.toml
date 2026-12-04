@@ -1,5 +1,5 @@
 [build]
-  command = "npx expo export --platform web && node scripts/injectRouteMetadata.js dist"
+  command = "npm run build:web"
   publish = "dist"
 
 # Netlify builds from GitHub with these. Set EXPO_PUBLIC_API_URL (your hosted
@@ -13,15 +13,7 @@
 # one literal file, brackets and all, whose JS reads the real id/category out
 # of the actual URL at runtime. Without these, a request for e.g.
 # /listing/cur:some-id would 404 before that JS ever loads.
-[[redirects]]
-  from = "/listing/*"
-  to = "/listing/[id].html"
-  status = 200
-
-[[redirects]]
-  from = "/wardrobe/*"
-  to = "/wardrobe/[category].html"
-  status = 200
+# Dynamic-route rewrites live in public/_redirects (shared with Cloudflare Pages).
 
 # Security headers — see SECURITY.md for the inventory behind every
 # connect-src/img-src/script-src entry below (every host is one this app
