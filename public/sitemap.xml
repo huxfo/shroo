@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Deliberately short. This is a client-rendered feed over live retailer data —
+  there's no stable, indexable URL per product (ids aren't pre-rendered with
+  real content; see `constants/catalog/README.md`), so this lists only the
+  handful of genuinely static, public routes. Everything else — sign-in,
+  sign-up, reset-password, account, checkout, wardrobe, profile(-add/-edit),
+  and the dynamic listing/wardrobe-category shells — is left out on purpose,
+  not by omission: they're real, reachable pages, just not ones worth sending
+  a search engine to. Each of those also carries its own
+  `<meta name="robots" content="noindex, nofollow">` (see
+  `scripts/injectRouteMetadata.js`) and is `Disallow`'d in `robots.txt` —
+  three independent signals saying the same thing, not three attempts at one.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://shroo.uk/</loc>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/search</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/style</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/shop/all</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/shop/women</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/shop/men</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/how-it-works</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/about</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/faq</loc>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/privacy</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/contact</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/terms</loc>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://shroo.uk/cookies</loc>
+    <priority>0.2</priority>
+  </url>
+</urlset>

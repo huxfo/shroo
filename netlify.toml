@@ -1,0 +1,38 @@
+[build]
+  command = "npx expo export --platform web && node scripts/injectRouteMetadata.js dist"
+  publish = "dist"
+
+# Expo Router's static web export has no server — a dynamic route with no
+# `generateStaticParams` (listing/[id], wardrobe/[category]) is exported as
+# one literal file, brackets and all, whose JS reads the real id/category out
+# of the actual URL at runtime. Without these, a request for e.g.
+# /listing/cur:some-id would 404 before that JS ever loads.
+[[redirects]]
+  from = "/listing/*"
+  to = "/listing/[id].html"
+  status = 200
+
+[[redirects]]
+  from = "/wardrobe/*"
+  to = "/wardrobe/[category].html"
+  status = 200
+
+# Security headers — see SECURITY.md for the inventory behind every
+# connect-src/img-src/script-src entry below (every host is one this app
+# actually talks to, verified live; nothing here is a guess). Keep in sync
+# with vercel.json if either config changes.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' https://*.clerk.accounts.dev https://challenges.cloudflare.com https://*.protect.clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://representclo.com https://www.privatewhitevc.com https://www.oipolloi.com https://open.er-api.com https://au.tigermist.com https://edikted.com https://femmeluxe.co.uk https://lounge.com https://mackweldon.com https://missyempire.com https://peppermayo.com https://punkrockshop.co.uk https://rebelliousfashion.com https://rollersnakes.co.uk https://saboskirt.com https://us.princesspolly.com https://whitefoxboutique.com https://www.beginningboutique.com.au https://www.disturbia.co.uk https://www.dollskill.com https://www.jigsaw-online.com https://www.katesclothing.co.uk https://www.killstar.com https://www.motelrocks.com https://www.ohpolly.com https://www.percivalclo.com https://www.publicdesire.com https://www.sixthjune.com https://www.taylorstitch.com https://www.trueclassictees.com https://*.clerk.accounts.dev https://*.protect.clerk.com:*; frame-src https://challenges.cloudflare.com https://*.protect.clerk.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Cross-Origin-Opener-Policy = "same-origin-allow-popups"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+
+[[headers]]
+  for = "/health.txt"
+  [headers.values]
+    Cache-Control = "no-store"

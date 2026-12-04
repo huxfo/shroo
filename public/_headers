@@ -1,0 +1,22 @@
+# Netlify's file-based header mechanism — works regardless of how the site
+# actually gets deployed (a git-connected build reads netlify.toml's own
+# [[headers]] blocks too, but a CLI/manual deploy of just the `dist/`
+# directory never sees netlify.toml at all, since that file lives at the
+# repo root, outside the published folder). This file lives in `public/`,
+# which Expo's web export copies into `dist/` verbatim on every build, so it
+# always ships with the site itself — the one copy of these headers that's
+# guaranteed to apply no matter which way `dist/` ends up deployed.
+#
+# Keep this in sync with netlify.toml and vercel.json — see SECURITY.md for
+# the reasoning behind every directive and host in the policy below.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-67fhrP0+BkBqmgGGXTtgiVO/9EQs3QruYNU/7fnRkI8=' https://*.clerk.accounts.dev https://challenges.cloudflare.com https://*.protect.clerk.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://representclo.com https://www.privatewhitevc.com https://www.oipolloi.com https://open.er-api.com https://au.tigermist.com https://edikted.com https://femmeluxe.co.uk https://lounge.com https://mackweldon.com https://missyempire.com https://peppermayo.com https://punkrockshop.co.uk https://rebelliousfashion.com https://rollersnakes.co.uk https://saboskirt.com https://us.princesspolly.com https://whitefoxboutique.com https://www.beginningboutique.com.au https://www.disturbia.co.uk https://www.dollskill.com https://www.jigsaw-online.com https://www.katesclothing.co.uk https://www.killstar.com https://www.motelrocks.com https://www.ohpolly.com https://www.percivalclo.com https://www.publicdesire.com https://www.sixthjune.com https://www.taylorstitch.com https://www.trueclassictees.com https://*.clerk.accounts.dev https://*.protect.clerk.com:*; frame-src https://challenges.cloudflare.com https://*.protect.clerk.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+
+/health.txt
+  Cache-Control: no-store

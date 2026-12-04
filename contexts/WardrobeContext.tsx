@@ -1,0 +1,632 @@
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+
+import { registerProductSource, unknownAvailability } from '@/constants/catalog';
+import { getDeviceId, getDeviceIdSync } from '@/constants/deviceId';
+import type { Availability, Product } from '@/constants/catalog';
+import { describeMoneyTotal, formatMoneyTotal, repairMoney, sumMoney, type MoneyTotal } from '@/constants/money';
+import {
+  clearPersisted,
+  isFiniteNum,
+  isNonEmptyStr,
+  isRecord,
+  isStr,
+  loadPersisted,
+  registerRecovery,
+  savePersisted,
+  strArray,
+  type StoreConfig,
+} from '@/constants/storage';
+import { liveRecords, mergeArrayUnion, mergeCollections, type Synced, type SyncedCollection } from '@/constants/sync';
+import { wardrobeBucket } from '@/constants/wardrobeBuckets';
+
+export const UNSORTED = 'Unsorted';
+
+/** Occasion presets offered when a user makes a new section. */
+export const SUGGESTED_CATEGORIES = ['Winter clothes', 'Wedding outfit', 'Summer holiday', 'Work', 'Festival', 'Going out'];
+
+/**
+ * `rev` / `updatedAt` / `deviceId` are sync metadata (see `constants/sync`) —
+ * additive fields, every existing reader of a `WardrobeItem` is unaffected.
+ * A deleted item isn't kept in `items` at all; it moves to `tombstones`
+ * instead (full data + a `deletedAt`), so a future merge can compare it
+ * against a same-id edit made elsewhere and decide which one is newer.
+ */
+/**
+ * A saved item keeps the whole Product, so `price` here is **the price when it
+ * was saved**, not the current one — the shopping list re-checks it and shows
+ * the difference rather than presenting the old number as today's.
+ */
+export type WardrobeItemCore = Product & { category: string; savedAt: number };
+export type WardrobeItem = Synced<WardrobeItemCore>;
+
+type State = { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> };
+
+const DEFAULTS: State = { items: [], userCategories: [], tombstones: {} };
+
+// --- category name handling ------------------------------------------------
+
+/** Trim and collapse internal whitespace — the stored form of a section name. */
+export function normalizeCategory(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ');
+}
+
+/** Two names refer to the same section (ignores case + surrounding/inner whitespace). */
+function sameCategory(a: string, b: string): boolean {
+  return normalizeCategory(a).toLowerCase() === normalizeCategory(b).toLowerCase();
+}
+
+const isUnsorted = (name: string): boolean => sameCategory(name, UNSORTED);
+
+/** The name to actually use for `raw`: an existing section it matches, else the normalized new name. */
+function canonical(raw: string, userCategories: string[]): string {
+  const norm = normalizeCategory(raw);
+  if (isUnsorted(norm)) return UNSORTED;
+  return userCategories.find((c) => sameCategory(c, norm)) ?? norm;
+}
+
+/** Dedupe a list of section names (case/whitespace-insensitive), keeping first-seen casing. */
+function dedupeCategories(names: string[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of names) {
+    const n = normalizeCategory(raw);
+    if (!n || isUnsorted(n)) continue;
+    const key = n.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(n);
+  }
+  return out;
+}
+
+// --- sorting -------------------------------------------------------------
+
+export type WardrobeSort = 'recent' | 'price-asc' | 'price-desc' | 'brand';
+
+export const WARDROBE_SORTS: { key: WardrobeSort; label: string }[] = [
+  { key: 'recent', label: 'recent' },
+  { key: 'price-asc', label: 'price ↑' },
+  { key: 'price-desc', label: 'price ↓' },
+  { key: 'brand', label: 'brand' },
+];
+
+/**
+ * Stable, deterministic sort — ties always break on id so order never jitters.
+ * Items with no confirmed price sort to the end of either price order rather
+ * than being treated as free.
+ */
+export function sortWardrobe(items: WardrobeItem[], mode: WardrobeSort): WardrobeItem[] {
+  const id = (a: WardrobeItem, b: WardrobeItem) => a.id.localeCompare(b.id);
+  const recent = (a: WardrobeItem, b: WardrobeItem) => b.savedAt - a.savedAt || id(a, b);
+  const byPrice = (a: WardrobeItem, b: WardrobeItem, dir: 1 | -1) => {
+    const av = a.priceMinor;
+    const bv = b.priceMinor;
+    if (av === undefined && bv === undefined) return recent(a, b);
+    if (av === undefined) return 1;
+    if (bv === undefined) return -1;
+    // Minor units compare the same way major units would — this doesn't
+    // convert currencies, so a $20 item and a £20 item sort as equal-ish
+    // numbers, not equal value. No worse than before; see `wardrobeTotal`
+    // below for where currency actually has to be kept apart.
+    return (av - bv) * dir || recent(a, b);
+  };
+  const arr = [...items];
+  switch (mode) {
+    case 'price-asc':
+      return arr.sort((a, b) => byPrice(a, b, 1));
+    case 'price-desc':
+      return arr.sort((a, b) => byPrice(a, b, -1));
+    case 'brand':
+      return arr.sort((a, b) => a.brand.localeCompare(b.brand) || a.title.localeCompare(b.title) || id(a, b));
+    case 'recent':
+    default:
+      return arr.sort(recent);
+  }
+}
+
+// --- totals --------------------------------------------------------------
+
+/**
+ * What a set of saved items adds up to — see `constants/money.ts` for why this
+ * is `sumMoney` over `{ priceMinor, currency }` rather than adding up a plain
+ * `number`. Two bugs that shape fixed:
+ *
+ *   - amounts from shops trading in different currencies no longer get added
+ *     together under one hard-coded `$` — Motel Rocks and Oh Polly price in
+ *     GBP, so a total is a list of *per-currency* amounts;
+ *   - items with no confirmed price are counted in `unpriced`, never folded
+ *     into a part as if they cost nothing.
+ *
+ * `currency` lives on `Product` (see `constants/catalog/product.ts`), and
+ * `WardrobeItemCore` is `Product & {...}` — so a saved item carries its
+ * currency for free, through the type, not through re-parsing a display
+ * string every time a total is computed.
+ */
+export type WardrobeTotal = MoneyTotal;
+
+export function wardrobeTotal(items: WardrobeItem[]): WardrobeTotal {
+  return sumMoney(items);
+}
+
+/** A total as one short string, e.g. "$120.00 + £45.00" or "no confirmed prices". */
+export const formatTotal = formatMoneyTotal;
+
+/** The full line, including how many items couldn't be priced. */
+export const describeTotal = describeMoneyTotal;
+
+// --- persistence ---------------------------------------------------------
+
+/**
+ * Rebuild an item's availability from storage.
+ *
+ * Items saved by an earlier build carry a bare `sizesInStock: string[]` — and
+ * that array was the bug: it was filled with the whole size run whenever stock
+ * was unknown, so a stored "all sizes available" means nothing. It's migrated to
+ * `sizesSeen` on an *unknown* availability, dated to when the item was saved:
+ * sizes we once saw offered, with no claim that any of them can be bought.
+ */
+function repairAvailability(v: Record<string, unknown>, savedAt: number): Availability {
+  const stored = v.availability;
+  if (isRecord(stored)) {
+    if (stored.known === true) {
+      // A confirmed read is only meaningful with the timestamp that dates it.
+      const checkedAt = isFiniteNum(stored.checkedAt) ? stored.checkedAt : undefined;
+      const sizesAll = strArray(stored.sizesAll);
+      const sizesInStock = strArray(stored.sizesInStock);
+      if (checkedAt !== undefined) {
+        return {
+          known: true,
+          sizesAll,
+          sizesInStock,
+          inStock: sizesAll.length === 0 ? stored.inStock === true : sizesInStock.length > 0,
+          checkedAt,
+        };
+      }
+      return unknownAvailability('not-checked', sizesAll.length ? sizesAll : sizesInStock, savedAt);
+    }
+    if (stored.known === false) {
+      const reason = stored.reason;
+      const valid = reason === 'no-live-source' || reason === 'check-failed' || reason === 'delisted';
+      return unknownAvailability(
+        valid ? reason : 'not-checked',
+        strArray(stored.sizesSeen),
+        isFiniteNum(stored.seenAt) ? stored.seenAt : savedAt,
+      );
+    }
+  }
+  return unknownAvailability('not-checked', strArray(v.sizesInStock), savedAt);
+}
+
+/** Keep an item if it's still renderable; repair the fields the UI relies on. */
+function repairItem(v: unknown): WardrobeItem | null {
+  if (!isRecord(v) || !isNonEmptyStr(v.id) || !isNonEmptyStr(v.title) || !isNonEmptyStr(v.image)) return null;
+  const savedAt = isFiniteNum(v.savedAt) ? v.savedAt : Date.now();
+  return {
+    ...(v as Record<string, unknown>),
+    id: v.id,
+    title: v.title,
+    image: v.image,
+    category: isNonEmptyStr(v.category) ? normalizeCategory(v.category) : UNSORTED,
+    savedAt,
+    brand: isStr(v.brand) ? v.brand : 'shop',
+    ...repairMoney(v),
+    productUrl: isStr(v.productUrl) ? v.productUrl : '',
+    storeId: isStr(v.storeId) ? v.storeId : 'shop',
+    icon: isStr(v.icon) ? v.icon : 'shirt-outline',
+    availability: repairAvailability(v, savedAt),
+    verifiedAt: isFiniteNum(v.verifiedAt) ? v.verifiedAt : undefined,
+    // Sync metadata (added without a schema-version bump, same as every other
+    // additive field here) — data saved before this existed gets a baseline.
+    rev: isFiniteNum(v.rev) ? v.rev : 0,
+    updatedAt: isFiniteNum(v.updatedAt) ? v.updatedAt : savedAt,
+    deviceId: isNonEmptyStr(v.deviceId) ? v.deviceId : 'legacy',
+  } as WardrobeItem;
+}
+
+/**
+ * Repair the tombstone map. Each entry is a full deleted item (so a future
+ * merge can still compare it against a same-id edit made elsewhere) plus a
+ * `deletedAt`; anything missing one is dropped rather than guessed at.
+ */
+function repairTombstones(v: unknown): SyncedCollection<WardrobeItemCore> {
+  if (!isRecord(v)) return {};
+  const out: SyncedCollection<WardrobeItemCore> = {};
+  for (const [id, raw] of Object.entries(v)) {
+    if (!isRecord(raw) || !isFiniteNum(raw.deletedAt)) continue;
+    const item = repairItem(raw);
+    if (item && item.id === id) out[id] = { ...item, deletedAt: raw.deletedAt };
+  }
+  return out;
+}
+
+const store: StoreConfig<State> = {
+  key: 'shroo.wardrobe',
+  version: 1,
+  label: 'wardrobe',
+  defaults: DEFAULTS,
+  legacyKey: 'shroo.wardrobe.v1',
+  migrations: {},
+  validate: (raw) => {
+    if (!isRecord(raw)) return null;
+    const rawItems = Array.isArray(raw.items) ? raw.items : [];
+    let items = rawItems.map(repairItem).filter((x): x is WardrobeItem => x !== null);
+    const tombstones = repairTombstones(raw.tombstones);
+
+    // legacy shape uses `categories`, the envelope uses `userCategories`.
+    const categories = dedupeCategories(strArray(raw.categories ?? raw.userCategories));
+
+    // Fold each item's category onto its canonical name; make sure every
+    // referenced section exists in the list so nothing goes missing.
+    const known = new Map(categories.map((c) => [c.toLowerCase(), c]));
+    items = items.map((it) => {
+      if (isUnsorted(it.category)) return { ...it, category: UNSORTED };
+      const match = known.get(it.category.toLowerCase());
+      if (match) return { ...it, category: match };
+      known.set(it.category.toLowerCase(), it.category);
+      categories.push(it.category);
+      return it;
+    });
+
+    return { data: { items, userCategories: categories, tombstones }, clean: items.length === rawItems.length };
+  },
+};
+
+// --- undo --------------------------------------------------------------
+
+type UndoAction =
+  | { kind: 'remove-item'; item: WardrobeItem }
+  | { kind: 'remove-category'; name: string; itemIds: string[] };
+
+type UndoEntry = { nonce: string; label: string; action: UndoAction };
+
+export const UNDO_MS = 6500;
+
+// --- context ---------------------------------------------------------
+
+type WardrobeValue = {
+  items: WardrobeItem[];
+  /** For the overview — Unsorted is hidden when it holds nothing. */
+  categories: string[];
+  /** Always [Unsorted, ...sections] — valid move targets. */
+  allCategories: string[];
+  loaded: boolean;
+  isSaved: (id: string) => boolean;
+  /** O(1) saved lookup for lists — stable identity until items change. */
+  savedIds: ReadonlySet<string>;
+  /** Case/whitespace-insensitive check — for "already exists" UI. */
+  categoryExists: (name: string) => boolean;
+  toggle: (product: Product, category?: string) => void;
+  remove: (id: string) => void;
+  move: (id: string, category: string) => void;
+  addCategory: (name: string) => void;
+  moveToNew: (id: string, name: string) => void;
+  renameCategory: (from: string, to: string) => void;
+  removeCategory: (name: string) => void;
+  itemsIn: (category: string) => WardrobeItem[];
+  categoryTotal: (category: string) => WardrobeTotal;
+  total: WardrobeTotal;
+  /** A just-undone-able action, or null. Drives the undo bar. */
+  pendingUndo: { nonce: string; label: string } | null;
+  undoLast: () => void;
+  clearUndo: () => void;
+  /** Sync-only: merge a server snapshot into local state. See `constants/sync`. */
+  applyRemoteMerge: (
+    remote: { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> } | null,
+  ) => void;
+};
+
+const WardrobeContext = createContext<WardrobeValue | null>(null);
+
+export function WardrobeProvider({ children }: { children: ReactNode }) {
+  const [state, setState] = useState<State>(DEFAULTS);
+  const [loaded, setLoaded] = useState(false);
+  const hydrated = useRef(false);
+
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const [undo, setUndoState] = useState<UndoEntry | null>(null);
+  const undoRef = useRef<UndoEntry | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearUndo = useCallback(() => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    undoTimer.current = null;
+    undoRef.current = null;
+    setUndoState(null);
+  }, []);
+
+  const pushUndo = useCallback((label: string, action: UndoAction) => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+    const entry: UndoEntry = { nonce: `${Date.now()}`, label, action };
+    undoRef.current = entry;
+    setUndoState(entry);
+    undoTimer.current = setTimeout(() => {
+      if (undoRef.current?.nonce === entry.nonce) clearUndo();
+    }, UNDO_MS);
+  }, [clearUndo]);
+
+  useEffect(() => () => {
+    if (undoTimer.current) clearTimeout(undoTimer.current);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    const settle = () => {
+      hydrated.current = true;
+      setLoaded(true);
+    };
+    loadPersisted(store)
+      .then((r) => {
+        if (!alive) return;
+        setState(r.value);
+        settle();
+      })
+      .catch(settle);
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated.current) return;
+    void savePersisted(store, state);
+  }, [state]);
+
+  useEffect(() => {
+    registerRecovery(store.key, async () => {
+      await clearPersisted(store);
+      setState(DEFAULTS);
+      clearUndo();
+      hydrated.current = true;
+    });
+  }, [clearUndo]);
+
+  // Let the catalogue repository resolve saved items by id — so a wardrobe piece
+  // still opens from a deep link / reload even if it has left the browse feed.
+  useEffect(() => registerProductSource((id) => state.items.find((it) => it.id === id)), [state.items]);
+
+  // Resolved once per app run; mutations fall back to a fresh id for the rare
+  // tap that lands before the on-disk id has loaded (see `constants/deviceId`).
+  const deviceIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getDeviceId().then((id) => {
+      if (alive) deviceIdRef.current = id;
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const deviceId = () => deviceIdRef.current ?? getDeviceIdSync();
+
+  const toggle = useCallback((product: Product, category?: string) => {
+    setState((s) => {
+      if (s.items.some((it) => it.id === product.id)) {
+        const item = s.items.find((it) => it.id === product.id)!;
+        const now = Date.now();
+        return {
+          ...s,
+          items: s.items.filter((it) => it.id !== product.id),
+          tombstones: { ...s.tombstones, [item.id]: { ...item, rev: item.rev + 1, updatedAt: now, deviceId: deviceId(), deletedAt: now } },
+        };
+      }
+      // No section picked → auto-file it by what the item is ("summer pieces", "denim"…).
+      const cat = canonical(category ?? wardrobeBucket(product), s.userCategories);
+      const userCategories =
+        isUnsorted(cat) || s.userCategories.some((c) => sameCategory(c, cat))
+          ? s.userCategories
+          : [...s.userCategories, cat];
+      const now = Date.now();
+      const { [product.id]: _dropped, ...tombstones } = s.tombstones; // re-adding un-tombstones it
+      return {
+        userCategories,
+        tombstones,
+        items: [{ ...product, category: cat, savedAt: now, rev: 0, updatedAt: now, deviceId: deviceId() }, ...s.items],
+      };
+    });
+  }, []);
+
+  const remove = useCallback((id: string) => {
+    const item = stateRef.current.items.find((it) => it.id === id);
+    if (!item) return;
+    const now = Date.now();
+    setState((s) => ({
+      ...s,
+      items: s.items.filter((it) => it.id !== id),
+      tombstones: { ...s.tombstones, [id]: { ...item, rev: item.rev + 1, updatedAt: now, deviceId: deviceId(), deletedAt: now } },
+    }));
+    pushUndo(`removed “${item.title}”`, { kind: 'remove-item', item });
+  }, [pushUndo]);
+
+  const move = useCallback((id: string, category: string) => {
+    setState((s) => {
+      const item = s.items.find((it) => it.id === id);
+      if (!item) return s;
+      const target = canonical(category, s.userCategories);
+      if (!target || sameCategory(item.category, target)) return s;
+      const userCategories =
+        isUnsorted(target) || s.userCategories.some((c) => sameCategory(c, target))
+          ? s.userCategories
+          : [...s.userCategories, target];
+      const now = Date.now();
+      return {
+        ...s,
+        userCategories,
+        items: s.items.map((it) =>
+          it.id === id ? { ...it, category: target, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() } : it,
+        ),
+      };
+    });
+  }, []);
+
+  const moveToNew = useCallback((id: string, name: string) => {
+    move(id, name);
+  }, [move]);
+
+  const addCategory = useCallback((name: string) => {
+    const norm = normalizeCategory(name);
+    if (!norm || isUnsorted(norm)) return;
+    setState((s) => (s.userCategories.some((c) => sameCategory(c, norm)) ? s : { ...s, userCategories: [...s.userCategories, norm] }));
+  }, []);
+
+  const renameCategory = useCallback((from: string, to: string) => {
+    const target = normalizeCategory(to);
+    if (!target || isUnsorted(from) || isUnsorted(target)) return;
+    const now = Date.now();
+    if (sameCategory(from, target)) {
+      // just a re-casing
+      setState((s) => ({
+        ...s,
+        userCategories: s.userCategories.map((c) => (sameCategory(c, from) ? target : c)),
+        items: s.items.map((it) =>
+          sameCategory(it.category, from) ? { ...it, category: target, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() } : it,
+        ),
+      }));
+      return;
+    }
+    setState((s) => {
+      // renaming onto an existing section merges into it
+      const existing = s.userCategories.find((c) => sameCategory(c, target));
+      const finalName = existing ?? target;
+      return {
+        ...s,
+        userCategories: existing
+          ? s.userCategories.filter((c) => !sameCategory(c, from))
+          : s.userCategories.map((c) => (sameCategory(c, from) ? target : c)),
+        items: s.items.map((it) =>
+          sameCategory(it.category, from)
+            ? { ...it, category: finalName, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
+            : it,
+        ),
+      };
+    });
+  }, []);
+
+  const removeCategory = useCallback((name: string) => {
+    if (isUnsorted(name)) return;
+    const affected = stateRef.current.items.filter((it) => sameCategory(it.category, name));
+    if (!stateRef.current.userCategories.some((c) => sameCategory(c, name)) && affected.length === 0) return;
+    const canonicalFrom = stateRef.current.userCategories.find((c) => sameCategory(c, name)) ?? normalizeCategory(name);
+    const now = Date.now();
+    setState((s) => ({
+      ...s,
+      items: s.items.map((it) =>
+        sameCategory(it.category, name) ? { ...it, category: UNSORTED, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() } : it,
+      ),
+      userCategories: s.userCategories.filter((c) => !sameCategory(c, name)),
+    }));
+    pushUndo(
+      affected.length ? `deleted “${canonicalFrom}” — ${affected.length} moved to Unsorted` : `deleted “${canonicalFrom}”`,
+      { kind: 'remove-category', name: canonicalFrom, itemIds: affected.map((it) => it.id) },
+    );
+  }, [pushUndo]);
+
+  const undoLast = useCallback(() => {
+    const entry = undoRef.current;
+    if (!entry) return;
+    const a = entry.action;
+    if (a.kind === 'remove-item') {
+      setState((s) => {
+        if (s.items.some((it) => it.id === a.item.id)) return s;
+        const { [a.item.id]: _dropped, ...tombstones } = s.tombstones;
+        const restored = { ...a.item, rev: a.item.rev + 1, updatedAt: Date.now(), deviceId: deviceId() };
+        return { ...s, tombstones, items: [restored, ...s.items] };
+      });
+    } else {
+      const ids = new Set(a.itemIds);
+      const now = Date.now();
+      setState((s) => ({
+        ...s,
+        userCategories: s.userCategories.some((c) => sameCategory(c, a.name))
+          ? s.userCategories
+          : [...s.userCategories, a.name],
+        items: s.items.map((it) =>
+          ids.has(it.id) && isUnsorted(it.category)
+            ? { ...it, category: a.name, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
+            : it,
+        ),
+      }));
+    }
+    clearUndo();
+  }, [clearUndo]);
+
+  /**
+   * Merge a server snapshot into local state — the one path both first login
+   * and every later sync go through (see `constants/sync/README.md`). A `null`
+   * remote (nothing synced for this account yet) is a no-op: local state is
+   * already the correct result of "merge against empty".
+   */
+  const applyRemoteMerge = useCallback(
+    (remote: { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> } | null) => {
+      if (!remote) return;
+      setState((s) => {
+        const localAll: SyncedCollection<WardrobeItemCore> = { ...s.tombstones };
+        for (const it of s.items) localAll[it.id] = it;
+        const remoteAll: SyncedCollection<WardrobeItemCore> = { ...remote.tombstones };
+        for (const it of remote.items) remoteAll[it.id] = it;
+
+        const merged = mergeCollections(localAll, remoteAll);
+        const items = liveRecords(merged);
+        const tombstones: SyncedCollection<WardrobeItemCore> = {};
+        for (const [id, r] of Object.entries(merged)) if (r.deletedAt) tombstones[id] = r;
+
+        const userCategories = mergeArrayUnion(s.userCategories, remote.userCategories, (c) => normalizeCategory(c).toLowerCase());
+
+        return { items, tombstones, userCategories };
+      });
+    },
+    [],
+  );
+
+  const value = useMemo<WardrobeValue>(() => {
+    const { items, userCategories } = state;
+    const hasUnsorted = items.some((it) => isUnsorted(it.category));
+    const savedIds = new Set(items.map((it) => it.id));
+    return {
+      items,
+      categories: [...(hasUnsorted || userCategories.length === 0 ? [UNSORTED] : []), ...userCategories],
+      allCategories: [UNSORTED, ...userCategories],
+      loaded,
+      savedIds,
+      isSaved: (id) => savedIds.has(id),
+      categoryExists: (name) => userCategories.some((c) => sameCategory(c, name)),
+      toggle,
+      remove,
+      move,
+      addCategory,
+      moveToNew,
+      renameCategory,
+      removeCategory,
+      itemsIn: (category) => items.filter((it) => sameCategory(it.category, category)),
+      categoryTotal: (category) => wardrobeTotal(items.filter((it) => sameCategory(it.category, category))),
+      total: wardrobeTotal(items),
+      pendingUndo: undo ? { nonce: undo.nonce, label: undo.label } : null,
+      undoLast,
+      clearUndo,
+      applyRemoteMerge,
+    };
+  }, [
+    state,
+    loaded,
+    undo,
+    toggle,
+    remove,
+    move,
+    addCategory,
+    moveToNew,
+    renameCategory,
+    removeCategory,
+    undoLast,
+    clearUndo,
+    applyRemoteMerge,
+  ]);
+
+  return <WardrobeContext.Provider value={value}>{children}</WardrobeContext.Provider>;
+}
+
+export function useWardrobe(): WardrobeValue {
+  const ctx = useContext(WardrobeContext);
+  if (!ctx) throw new Error('useWardrobe must be used within WardrobeProvider');
+  return ctx;
+}

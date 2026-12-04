@@ -1,0 +1,145 @@
+{
+  "generatedAt": "2026-10-21T12:34:15.181Z",
+  "shops": {
+    "Princess Polly": {
+      "scale": "women",
+      "offset": -0.54,
+      "samples": 7,
+      "typicalModelLabel": "AU 6",
+      "typicalModelIndex": 6
+    },
+    "Edikted": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 827,
+      "typicalModelLabel": "S",
+      "typicalModelIndex": 8
+    },
+    "White Fox": {
+      "scale": "women",
+      "offset": -0.83,
+      "samples": 29,
+      "typicalModelLabel": "XS",
+      "typicalModelIndex": 6
+    },
+    "Motel Rocks": {
+      "scale": "women",
+      "offset": -0.99,
+      "samples": 492,
+      "typicalModelLabel": "EXTRA SMALL",
+      "typicalModelIndex": 6
+    },
+    "Jigsaw": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 744,
+      "typicalModelLabel": "8",
+      "typicalModelIndex": 8
+    },
+    "Peppermayo": {
+      "scale": "women",
+      "offset": -1.49,
+      "samples": 949,
+      "typicalModelLabel": "AU 6",
+      "typicalModelIndex": 5
+    },
+    "Public Desire": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 74,
+      "typicalModelLabel": "UK 8",
+      "typicalModelIndex": 8
+    },
+    "Femme Luxe": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 44,
+      "typicalModelLabel": "8",
+      "typicalModelIndex": 8
+    },
+    "Lounge": {
+      "scale": "women",
+      "offset": 0.14,
+      "samples": 1,
+      "typicalModelLabel": "M",
+      "typicalModelIndex": 10
+    },
+    "Rebellious Fashion": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 724,
+      "typicalModelLabel": "8",
+      "typicalModelIndex": 8
+    },
+    "Killstar": {
+      "scale": "women",
+      "offset": -0.99,
+      "samples": 503,
+      "typicalModelLabel": "XS",
+      "typicalModelIndex": 6
+    },
+    "Blackcraft": {
+      "scale": "women",
+      "offset": 0.13,
+      "samples": 2,
+      "typicalModelLabel": "MEDIUM",
+      "typicalModelIndex": 9
+    },
+    "Dolls Kill": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 1,
+      "typicalModelLabel": "SMALL",
+      "typicalModelIndex": 8
+    },
+    "Disturbia": {
+      "scale": "women",
+      "offset": -0.99,
+      "samples": 712,
+      "typicalModelLabel": "UK6",
+      "typicalModelIndex": 6
+    },
+    "Kate's Clothing": {
+      "scale": "women",
+      "offset": 0,
+      "samples": 5,
+      "typicalModelLabel": "S",
+      "typicalModelIndex": 8
+    },
+    "RollerSnakes": {
+      "scale": "women",
+      "offset": 0.63,
+      "samples": 10,
+      "typicalModelLabel": "M",
+      "typicalModelIndex": 10
+    },
+    "True Classic": {
+      "scale": "men",
+      "offset": 0,
+      "samples": 16,
+      "typicalModelLabel": "M",
+      "typicalModelIndex": 2
+    },
+    "Taylor Stitch": {
+      "scale": "men",
+      "offset": 0,
+      "samples": 45,
+      "typicalModelLabel": "MEDIUM",
+      "typicalModelIndex": 2
+    },
+    "Percival": {
+      "scale": "men",
+      "offset": 0,
+      "samples": 64,
+      "typicalModelLabel": "M",
+      "typicalModelIndex": 2
+    },
+    "Mack Weldon": {
+      "scale": "men",
+      "offset": 0,
+      "samples": 4,
+      "typicalModelLabel": "MEDIUM",
+      "typicalModelIndex": 2
+    }
+  }
+}

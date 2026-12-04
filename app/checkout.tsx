@@ -1,0 +1,752 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo } from 'react';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { BrandMark } from '@/components/BrandMark';
+import { DataStatusNote } from '@/components/DataStatusNote';
+import { BagIcon, CloseIcon, ExternalIcon, InfoIcon, ShareIcon, TrashIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { Reveal } from '@/components/motion/Reveal';
+import { ProductImage } from '@/components/ProductImage';
+import { SiteFooter } from '@/components/SiteFooter';
+import { Button } from '@/components/ui/Button';
+import { Display } from '@/components/ui/Display';
+import { Kicker } from '@/components/ui/Kicker';
+import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
+import { cartLinkFor, reportProductData } from '@/constants/catalog';
+import { checkSavedItem, relativeDay, type SavedItemStatus } from '@/constants/catalogDrift';
+import { isValidHttpUrl, openExternal } from '@/constants/links';
+import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { isCheckoutDisabled } from '@/constants/webGate';
+import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { describeTotal, formatTotal, UNSORTED, useWardrobe, wardrobeTotal, type WardrobeItem } from '@/contexts/WardrobeContext';
+import { useLiveProducts } from '@/hooks/useLiveProducts';
+import { useIsWideWeb } from '@/hooks/useResponsive';
+
+/**
+ * The "shopping list". Shroo has no payment or order integration, so this does
+ * NOT check anything out — it groups saved items by shop and hands you off to
+ * each retailer's own product page to buy there.
+ *
+ * This is the screen where being out of date costs the most, so every item on it
+ * is re-read from its shop as the screen opens. The prices in the left column
+ * are the ones you saved; anything the shop now says differs — a moved price, a
+ * sold-out size, a pulled listing, a dead link — is flagged on the row (see
+ * `constants/catalogDrift.ts`), and a row we could not check says that instead
+ * of implying the saved price still stands.
+ *
+ * Laid out as a receipt: one card per shop on the left, and on a desktop a
+ * summary that stays beside them as you scroll — the total at the prices you
+ * saved, how far the re-check has got, and the three-step "how buying works"
+ * that says in plain words that the paying happens at each shop.
+ */
+
+type Row = { item: WardrobeItem; checkFailed: boolean } & SavedItemStatus;
+
+const PAGE_MAX = 1240;
+
+const STEPS = [
+  {
+    title: 'shroo re-checks',
+    body: 'every price and size is read from its shop again as this list opens.',
+  },
+  {
+    title: 'you open each piece',
+    body: 'it opens on the shop’s own site, where the live price is.',
+  },
+  {
+    title: 'you buy it there',
+    body: 'shroo doesn’t take payment — you pay the shop directly.',
+  },
+];
+
+export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
+
+export default function ShoppingListScreen() {
+  const router = useRouter();
+  const { c } = useTheme();
+  const s = useThemedStyles(makeStyles);
+  const wide = useIsWideWeb();
+  const pad = wide ? 48 : 20;
+  const { category } = useLocalSearchParams<{ category?: string }>();
+  const { items, itemsIn, remove } = useWardrobe();
+  const checkoutDisabled = isCheckoutDisabled();
+
+  const scoped = !!category && category !== UNSORTED;
+  const list = useMemo<WardrobeItem[]>(() => (scoped ? itemsIn(category as string) : items), [scoped, category, items, itemsIn]);
+
+  // Re-read every saved item from its shop when the list opens.
+  const { verify, verified, failures } = useLiveProducts();
+  const listIds = useMemo(() => list.map((it) => it.id).join(','), [list]);
+  useEffect(() => {
+    if (listIds) verify(listIds.split(','));
+  }, [listIds, verify]);
+
+  const groups = useMemo(() => {
+    const byBrand = new Map<string, Row[]>();
+    for (const it of list) {
+      const arr = byBrand.get(it.brand) ?? [];
+      arr.push({
+        item: it,
+        ...checkSavedItem(it),
+        checkFailed: !!failures[it.id],
+      });
+      byBrand.set(it.brand, arr);
+    }
+    return [...byBrand.entries()]
+      .map(([brand, rows]) => {
+        const storeId = rows[0]?.item.storeId;
+        // The *live, verified* product where we have one — that's what
+        // carries the real variant id a cart link needs (see
+        // `constants/catalog/live/shopify.ts`, `variantIdForProduct`). A
+        // saved item that hasn't finished re-checking yet, or whose size the
+        // shop no longer carries, naturally falls out via `excluded` below —
+        // never silently assumed to still be buyable.
+        const lines = rows.map((r) => ({
+          product: verified[r.item.id] ?? r.item,
+          quantity: 1,
+        }));
+        return {
+          brand,
+          rows,
+          subtotal: wardrobeTotal(rows.map((r) => r.item)),
+          cartLink: storeId ? cartLinkFor(storeId, lines) : undefined,
+        };
+      })
+      .sort((a, b) => a.brand.localeCompare(b.brand));
+  }, [list, failures, verified]);
+
+  const total = wardrobeTotal(list);
+  // Computed in an effect-free memo off `list` only — reading the clock during
+  // render is impure, and the oldest save doesn't need "now" at all.
+  const oldest = useMemo(() => (list.length ? list.reduce((m, it) => Math.min(m, it.savedAt), list[0].savedAt) : 0), [list]);
+  // How far the re-check has got: a shop has either answered or failed to.
+  const answered = list.filter((it) => verified[it.id] || failures[it.id]).length;
+  const unreached = list.filter((it) => !verified[it.id] && failures[it.id]).length;
+  const checking = answered < list.length;
+  // Never "all re-checked" when a shop didn't answer — say how many did.
+  const checkLine = checking
+    ? `re-checking · ${answered} of ${list.length}`
+    : unreached
+      ? `${list.length - unreached} of ${list.length} re-checked · ${unreached} unreachable`
+      : `all ${list.length} re-checked`;
+
+  // Pass anything we can tell has drifted back to the catalog provider.
+  useEffect(() => {
+    for (const g of groups) {
+      for (const r of g.rows) {
+        if (!r.linkOk)
+          reportProductData({
+            productId: r.item.id,
+            issue: 'link-broken',
+            seen: { url: r.item.productUrl },
+          });
+        else if (r.notListed) reportProductData({ productId: r.item.id, issue: 'unavailable' });
+        else if (r.currentPrice)
+          reportProductData({
+            productId: r.item.id,
+            issue: 'price-changed',
+            seen: { price: r.item.price },
+            note: `catalogue now shows ${r.currentPrice}`,
+          });
+      }
+    }
+  }, [groups]);
+
+  const shareList = () => {
+    const lines = list.filter((it) => isValidHttpUrl(it.productUrl)).map((it) => `${it.title} — ${it.brand}\n${it.productUrl}`);
+    if (!lines.length) return;
+    Share.share({ message: `my shroo list\n\n${lines.join('\n\n')}` }).catch(() => {});
+  };
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/wardrobe'));
+
+  const count = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
+  const shops = `${groups.length} ${groups.length === 1 ? 'shop' : 'shops'}`;
+
+  const summary = (
+    <View style={[s.summary, wide && s.summaryWide, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 160)]}>
+      <Kicker>at the prices you saved</Kicker>
+      <Text style={s.total} accessibilityLabel={describeTotal(total)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        {formatTotal(total)}
+      </Text>
+      <Text style={s.summaryMeta}>
+        {count} · {shops}
+      </Text>
+
+      <View
+        style={s.check}
+        accessible
+        accessibilityRole="text"
+        accessibilityLabel={
+          checking
+            ? `re-checking with the shops, ${answered} of ${list.length} done`
+            : unreached
+              ? `${list.length - unreached} of ${list.length} re-checked with their shops. ${unreached} could not be reached just now`
+              : `all ${list.length} re-checked with their shops`
+        }
+      >
+        <View style={s.checkHead}>
+          <VerifiedIcon size={16} color={Brand.red} weight={2} />
+          <Text style={s.checkText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            {checkLine}
+          </Text>
+        </View>
+        <View style={s.track}>
+          <View
+            style={[
+              s.trackFill,
+              {
+                width: `${list.length ? Math.round(((answered - unreached) / list.length) * 100) : 0}%`,
+              },
+              transition('width', Dur.reveal),
+            ]}
+          />
+        </View>
+      </View>
+
+      <Text style={s.savedNote}>
+        {describeTotal(total)} at the prices you saved — your oldest save was {oldest ? relativeDay(oldest) : 'just now'}. shroo is re-checking each shop now; anything
+        that has changed is flagged {wide ? 'on the left' : 'below'}.
+      </Text>
+      <DataStatusNote fields={['price', 'availability', 'retailerLink']} status="stale" style={s.noteTight} />
+
+      <View style={s.summaryActions}>
+        <Button
+          label="share list"
+          onPress={shareList}
+          variant="outline"
+          full
+          icon={(color) => <ShareIcon size={17} color={color} weight={2} />}
+          accessibilityLabel="share this list as text"
+        />
+        <Button label="keep shopping" onPress={() => router.push('/shop/all')} variant="quiet" full arrow role="link" />
+      </View>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={s.screen} edges={Platform.OS === 'web' ? [] : ['top', 'bottom']}>
+      <ScrollView style={s.screen} showsVerticalScrollIndicator={false}>
+        <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 48 : 24 }]}>
+          {/* The page's name, and (in the app, where this is a sheet) the way out. */}
+          <View style={s.head}>
+            <View style={[s.headWords, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)]}>
+              <View style={s.crumb}>
+                <BagIcon size={15} color={Brand.red} weight={2} />
+                <Text style={s.crumbText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                  {scoped ? 'shopping list for' : 'everything you’ve saved'}
+                </Text>
+              </View>
+              <Display size={wide ? 88 : 46} color={Brand.red} lines={2} style={s.title}>
+                {scoped ? (category as string).toLowerCase() : 'shopping list'}
+              </Display>
+            </View>
+            {Platform.OS !== 'web' && (
+              <Pressable onPress={close} hitSlop={12} style={s.close} accessibilityRole="button" accessibilityLabel="close">
+                <CloseIcon size={20} color={c.text} weight={2} />
+              </Pressable>
+            )}
+          </View>
+
+          {/* How buying works here — in three plain steps. */}
+          <View style={[s.steps, wide && s.stepsWide]} accessible accessibilityRole="text">
+            {STEPS.map((st, i) => (
+              <View
+                key={st.title}
+                style={[
+                  s.step,
+                  wide && s.stepWide,
+                  i > 0 && (wide ? s.stepRuleLeft : s.stepRuleTop),
+                  enter({ opacity: 0, transform: 'translate3d(0, 14px, 0)' }, Dur.slow, 120 + stagger(i, 90)),
+                ]}
+              >
+                <Display size={wide ? 44 : 34} color={Brand.red} header={false}>
+                  {String(i + 1)}
+                </Display>
+                <View style={s.stepWords}>
+                  <Text style={s.stepTitle}>{st.title}</Text>
+                  <Text style={s.stepBody}>{st.body}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+
+          {list.length === 0 ? (
+            <View style={[s.empty, enter({ opacity: 0, transform: 'translate3d(0, 14px, 0)' }, Dur.slow, 200)]}>
+              <View style={s.emptyMark}>
+                <WardrobeIcon size={28} color={Brand.red} />
+              </View>
+              <Text style={s.emptyText}>nothing saved here yet.</Text>
+              <Text style={s.emptyHint}>tap the hanger on anything you like — it lands here, sorted by shop.</Text>
+              <Button label="start shopping" onPress={() => router.push('/shop/all')} arrow role="link" />
+            </View>
+          ) : (
+            <View style={[s.columns, wide && s.columnsWide]}>
+              {!wide && summary}
+
+              <View style={s.groups}>
+                {groups.map((g, gi) => {
+                  const excludedIds = new Set((g.cartLink?.excluded ?? []).map((p) => p.id));
+                  const includedRows = g.rows.filter((r) => !excludedIds.has(r.item.id));
+                  const includedTotal = wardrobeTotal(includedRows.map((r) => r.item));
+                  const n = `${includedRows.length} ${includedRows.length === 1 ? 'item' : 'items'}`;
+                  return (
+                    <Reveal key={g.brand} delay={stagger(gi, 70)} style={s.group}>
+                      <View style={s.groupHead}>
+                        <BrandMark brand={g.brand} size={32} />
+                        <Text style={s.groupName} numberOfLines={1} accessibilityRole="header">
+                          {g.brand}
+                        </Text>
+                        <Text style={s.groupMeta} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          {wide ? `${g.rows.length} ${g.rows.length === 1 ? 'item' : 'items'} · ` : ''}
+                          {formatTotal(g.subtotal)}
+                        </Text>
+                      </View>
+
+                      {g.rows.map((r) => {
+                        const openable = r.linkOk || isValidHttpUrl(r.fallbackUrl);
+                        const flagged = !r.linkOk || r.notListed || !!r.currentPrice || r.sizeGone || r.soldOut || r.checkFailed;
+                        const flagText = [
+                          !r.linkOk && (isValidHttpUrl(r.fallbackUrl) ? 'link broken' : 'no link'),
+                          r.currentPrice && `price now ${r.currentPrice}`,
+                          r.notListed && 'no longer listed',
+                          r.soldOut && 'sold out',
+                          r.sizeGone && `size ${r.item.size} is sold out`,
+                          r.checkFailed && 'could not be checked',
+                        ]
+                          .filter(Boolean)
+                          .join(', ');
+                        const meta = r.item.size ? `size ${r.item.size}` : (r.item.color ?? '');
+                        return (
+                          <View key={r.item.id} style={s.rowWrap}>
+                            <Pressable
+                              style={({ hovered, pressed }) => [
+                                s.row,
+                                transition('background-color', Dur.fast),
+                                hovered && openable && s.rowHover,
+                                pressed && s.rowPressed,
+                              ]}
+                              disabled={!openable}
+                              onPress={() =>
+                                openExternal(r.item.productUrl, {
+                                  fallbackUrl: r.fallbackUrl,
+                                  label: r.item.title,
+                                })
+                              }
+                              accessible
+                              accessibilityRole="button"
+                              accessibilityState={{ disabled: !openable }}
+                              accessibilityLabel={`${r.item.title}, ${g.brand}, ${r.item.price ?? 'no saved price'}${r.item.size ? `, size ${r.item.size}` : ''}${flagText ? `. ${flagText}` : ''}`}
+                              accessibilityHint={openable ? 'opens the shop in your browser' : undefined}
+                            >
+                              {({ hovered }) => (
+                                <>
+                                  <View style={s.rowMain}>
+                                    <ProductImage listing={r.item} style={s.thumb} radius={6} iconSize={18} />
+                                    <View style={s.rowText}>
+                                      <Text style={[s.rowTitle, transition('color', Dur.fast), hovered && openable && s.rowTitleHover]} numberOfLines={2}>
+                                        {r.item.title}
+                                      </Text>
+                                      {!!meta && <Text style={s.rowMeta}>{meta}</Text>}
+                                    </View>
+                                    <View style={s.rowRight}>
+                                      <Text style={s.rowPrice} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                                        {r.item.price ?? '—'}
+                                      </Text>
+                                      {openable ? (
+                                        <View style={s.openTag}>
+                                          <Text style={s.openTagText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                                            open
+                                          </Text>
+                                          <View style={[transition('transform', Dur.base, Ease.out), hovered && s.openGo]}>
+                                            <ExternalIcon size={13} color={Brand.red} weight={2.2} />
+                                          </View>
+                                        </View>
+                                      ) : (
+                                        <Text style={s.noLink}>no link</Text>
+                                      )}
+                                    </View>
+                                  </View>
+                                  {/* What the shop says now — under the row, so it never squeezes the name. */}
+                                  {flagged && (
+                                    <View style={[s.flags, wide && s.flagsWide]}>
+                                      {!r.linkOk && (
+                                        <Text style={[s.flag, s.flagWarn]}>{isValidHttpUrl(r.fallbackUrl) ? 'link broken · opens shop search' : 'link unavailable'}</Text>
+                                      )}
+                                      {r.currentPrice && (
+                                        <Text style={[s.flag, s.flagWarn]}>
+                                          now {r.currentPrice} at {g.brand}
+                                        </Text>
+                                      )}
+                                      {r.notListed && <Text style={[s.flag, s.flagWarn]}>{g.brand} no longer lists this</Text>}
+                                      {r.soldOut && <Text style={[s.flag, s.flagWarn]}>sold out at {g.brand}</Text>}
+                                      {r.sizeGone && <Text style={[s.flag, s.flagWarn]}>size {r.item.size} is sold out</Text>}
+                                      {r.checkFailed && <Text style={s.flag}>couldn’t check {g.brand} just now</Text>}
+                                    </View>
+                                  )}
+                                </>
+                              )}
+                            </Pressable>
+                            {/* Beside the row, not inside it — a button can't hold a button on the web. */}
+                            <Pressable
+                              onPress={() => remove(r.item.id)}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel={`remove ${r.item.title} from your wardrobe`}
+                              style={({ hovered, pressed }) => [
+                                s.bin,
+                                transition('background-color, transform', Dur.fast),
+                                hovered && s.binHover,
+                                pressed && s.binPressed,
+                              ]}
+                            >
+                              {({ hovered }) => <TrashIcon size={17} color={hovered ? Brand.red : c.textDim} />}
+                            </Pressable>
+                          </View>
+                        );
+                      })}
+
+                      {g.cartLink && includedRows.length > 0 && (
+                        <View style={s.buyAll}>
+                          <Button
+                            label={`buy all ${includedRows.length} · ${formatTotal(includedTotal)}`}
+                            onPress={() =>
+                              openExternal(g.cartLink!.url, {
+                                label: `${g.brand} cart`,
+                              })
+                            }
+                            disabled={checkoutDisabled}
+                            full
+                            icon={(color) => <BagIcon size={17} color={color} weight={2} />}
+                            trailing={checkoutDisabled ? undefined : (color) => <ExternalIcon size={15} color={color} weight={2.2} />}
+                            accessibilityLabel={
+                              checkoutDisabled
+                                ? `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. coming soon — not available in this preview.`
+                                : `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. opens ${g.brand}’s own checkout — shroo does not process this payment.`
+                            }
+                            accessibilityHint={checkoutDisabled ? undefined : "opens the shop's cart in your browser"}
+                          />
+                          <Text style={s.buyAllNote}>
+                            {checkoutDisabled
+                              ? `“buy all” isn’t connected yet in this preview — coming soon. for now, open each piece above to buy it at ${g.brand}.`
+                              : `adds everything to ${g.brand}’s own cart at once — you still pay ${g.brand} directly, with whatever payment methods they offer.`}
+                          </Text>
+                        </View>
+                      )}
+                      {g.cartLink && g.cartLink.excluded.length > 0 && (
+                        <Text style={s.buyAllNote}>
+                          {g.cartLink.excluded.length} {g.cartLink.excluded.length === 1 ? 'item' : 'items'} couldn’t be added automatically — open{' '}
+                          {g.cartLink.excluded.length === 1 ? 'it' : 'them'} above instead.
+                        </Text>
+                      )}
+                    </Reveal>
+                  );
+                })}
+
+                <View style={s.honest} accessible accessibilityRole="text">
+                  <InfoIcon size={17} color={Brand.red} />
+                  <Text style={s.honestText}>
+                    {checkoutDisabled
+                      ? 'shroo doesn’t take payment. these are your saved items, grouped by shop — open each one to check the live price and buy it on the retailer’s own site. “buy all” isn’t connected yet in this preview — coming soon.'
+                      : 'shroo doesn’t take payment. these are your saved items, grouped by shop — open each one on the retailer’s site ' +
+                        'to check the live price and buy it there, or use “buy all” to add everything from one shop to that ' +
+                        'shop’s own cart at once. there’s no single checkout across shops — each “buy all” still pays that shop ' +
+                        'directly, with whatever payment methods they offer.'}
+                  </Text>
+                </View>
+              </View>
+
+              {wide && <View style={s.aside}>{summary}</View>}
+            </View>
+          )}
+        </View>
+        {Platform.OS === 'web' && <SiteFooter />}
+      </ScrollView>
+      <WardrobeUndoBar raised />
+    </SafeAreaView>
+  );
+}
+
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    screen: { flex: 1, backgroundColor: c.bg },
+    page: {
+      width: '100%',
+      maxWidth: PAGE_MAX,
+      alignSelf: 'center',
+      paddingBottom: 72,
+    },
+
+    head: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      justifyContent: 'space-between',
+      gap: 16,
+    },
+    headWords: { flexShrink: 1 },
+    crumb: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+    crumbText: {
+      fontFamily: Fonts.sansBold,
+      fontSize: 11.5,
+      letterSpacing: 2.4,
+      color: Brand.red,
+      textTransform: 'uppercase',
+    },
+    title: { marginTop: 10 },
+    close: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 1.5,
+      borderColor: c.lineStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+
+    // 1 · 2 · 3 — between two red rules, like the home page's numbers.
+    steps: {
+      marginTop: 28,
+      borderTopWidth: 1.5,
+      borderBottomWidth: 1.5,
+      borderColor: Brand.red,
+    },
+    stepsWide: { flexDirection: 'row', marginTop: 36 },
+    step: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 16,
+      paddingVertical: 14,
+    },
+    stepWide: { flex: 1, paddingVertical: 22, paddingHorizontal: 22 },
+    stepRuleLeft: { borderLeftWidth: 1, borderColor: c.lineStrong },
+    stepRuleTop: { borderTopWidth: 1, borderColor: c.line },
+    stepWords: { flex: 1, gap: 3 },
+    stepTitle: { fontFamily: Fonts.display, fontSize: 16, color: c.text },
+    stepBody: {
+      fontFamily: Fonts.sansMedium,
+      fontSize: 13,
+      lineHeight: 18,
+      color: c.textDim,
+    },
+
+    empty: {
+      alignItems: 'center',
+      gap: 12,
+      marginTop: 40,
+      paddingVertical: 56,
+      paddingHorizontal: 24,
+      borderRadius: 22,
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      borderColor: c.lineStrong,
+    },
+    emptyMark: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: c.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    emptyText: {
+      fontFamily: Fonts.display,
+      fontSize: 19,
+      color: c.text,
+      textAlign: 'center',
+    },
+    emptyHint: {
+      fontFamily: Fonts.sansMedium,
+      fontSize: 14,
+      lineHeight: 20,
+      color: c.textDim,
+      textAlign: 'center',
+      maxWidth: 380,
+      marginBottom: 8,
+    },
+
+    columns: { marginTop: 28, gap: 20 },
+    columnsWide: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      marginTop: 40,
+      gap: 40,
+    },
+    groups: { flex: 1, gap: 20, minWidth: 0 },
+    aside: { width: 380, ...web({ position: 'sticky', top: 24 }) },
+
+    summary: {
+      backgroundColor: c.card,
+      borderRadius: 22,
+      padding: 22,
+      boxShadow: '0 1px 2px rgba(30,27,24,0.05)',
+    },
+    summaryWide: { padding: 28, boxShadow: '0 18px 44px rgba(30,27,24,0.08)' },
+    // Prices are in Futura — the logo's face has no pound sign.
+    total: {
+      fontFamily: Fonts.display,
+      fontSize: 46,
+      lineHeight: 50,
+      letterSpacing: -1.2,
+      color: c.text,
+      marginTop: 8,
+    },
+    summaryMeta: {
+      fontFamily: Fonts.sansSemi,
+      fontSize: 14,
+      color: c.textDim,
+      marginTop: 2,
+    },
+    check: {
+      marginTop: 20,
+      paddingTop: 18,
+      borderTopWidth: 1,
+      borderColor: c.line,
+      gap: 10,
+    },
+    checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+    checkText: {
+      fontFamily: Fonts.sansBold,
+      fontSize: 11.5,
+      letterSpacing: 1.8,
+      color: c.text,
+      textTransform: 'uppercase',
+    },
+    track: {
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: c.bgSunk,
+      overflow: 'hidden',
+    },
+    trackFill: { height: 4, backgroundColor: Brand.red, borderRadius: 2 },
+    savedNote: {
+      fontFamily: Fonts.sansMedium,
+      fontSize: 12.5,
+      color: c.textDim,
+      lineHeight: 18,
+      marginTop: 16,
+    },
+    noteTight: { marginTop: 10 },
+    summaryActions: { marginTop: 22, gap: 6 },
+
+    group: {
+      backgroundColor: c.card,
+      borderRadius: 22,
+      padding: 8,
+      paddingBottom: 14,
+      boxShadow: '0 1px 2px rgba(30,27,24,0.05)',
+    },
+    groupHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      paddingHorizontal: 14,
+      paddingTop: 12,
+      paddingBottom: 12,
+      borderBottomWidth: 1.5,
+      borderColor: Brand.red,
+      marginBottom: 4,
+    },
+    groupName: {
+      flex: 1,
+      fontFamily: Fonts.display,
+      fontSize: 19,
+      color: c.text,
+    },
+    groupMeta: {
+      fontFamily: Fonts.sansBold,
+      fontSize: 11.5,
+      letterSpacing: 1.4,
+      color: c.textDim,
+      textTransform: 'uppercase',
+    },
+
+    rowWrap: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    row: {
+      flex: 1,
+      gap: 8,
+      padding: 10,
+      paddingLeft: 14,
+      borderRadius: 14,
+      ...web({ cursor: 'pointer' }),
+    },
+    rowMain: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+    rowHover: { backgroundColor: c.bg },
+    rowPressed: { opacity: 0.8 },
+    thumb: { width: 62, height: 80, borderRadius: 6 },
+    rowText: { flex: 1, gap: 4 },
+    rowTitle: {
+      fontFamily: Fonts.sansSemi,
+      fontSize: 14.5,
+      lineHeight: 19,
+      color: c.text,
+    },
+    rowTitleHover: { color: Brand.red },
+    rowMeta: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
+    flags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    // Lined up under the name, past the photo.
+    flagsWide: { marginLeft: 76, marginTop: -16 },
+    flag: {
+      fontFamily: Fonts.sansSemi,
+      fontSize: 11.5,
+      color: c.textDim,
+      backgroundColor: c.bgSunk,
+      paddingHorizontal: 9,
+      paddingVertical: 3,
+      borderRadius: 999,
+      overflow: 'hidden',
+    },
+    flagWarn: { color: c.primary, backgroundColor: c.accentSoft },
+    rowRight: { alignItems: 'flex-end', gap: 6 },
+    rowPrice: { fontFamily: Fonts.display, fontSize: 16, color: c.text },
+    openTag: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+    openTagText: {
+      fontFamily: Fonts.sansBold,
+      fontSize: 10.5,
+      letterSpacing: 1.4,
+      color: Brand.red,
+      textTransform: 'uppercase',
+    },
+    openGo: { transform: [{ translateX: 2 }, { translateY: -2 }] },
+    noLink: {
+      fontFamily: Fonts.sansMedium,
+      fontSize: 11.5,
+      color: c.textFaint,
+    },
+    bin: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 4,
+      ...web({ cursor: 'pointer' }),
+    },
+    binHover: { backgroundColor: c.accentSoft },
+    binPressed: { transform: [{ scale: 0.9 }] },
+
+    buyAll: { paddingHorizontal: 14, marginTop: 10 },
+    buyAllNote: {
+      fontFamily: Fonts.sansMedium,
+      fontSize: 12,
+      color: c.textDim,
+      marginTop: 8,
+      lineHeight: 17,
+      paddingHorizontal: 14,
+    },
+
+    honest: {
+      flexDirection: 'row',
+      gap: 10,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: c.accentSoft,
+    },
+    honestText: {
+      flex: 1,
+      fontFamily: Fonts.sansMedium,
+      fontSize: 12.5,
+      color: c.text,
+      lineHeight: 18,
+    },
+  });

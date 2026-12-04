@@ -1,0 +1,231 @@
+/**
+ * The discovery index — what the live provider knows *exists*, before it knows
+ * anything about price or stock.
+ *
+ * Finding products and confirming them are two different jobs with very
+ * different costs. Confirming is cheap and safe: `products/<handle>.js` is
+ * uncached-but-unthrottled and answers in ~230ms, so anything a user actually
+ * looks at gets re-read from the retailer. Discovery is the expensive half —
+ * `products.json` paging earns a `429` with `retry-after: 60` almost
+ * immediately, so it can't be the thing a feed waits on.
+ *
+ * The bundled capture is reused for discovery only: titles, images, handles and
+ * categories, which don't go stale in a way that misleads a shopper. Every
+ * trust-sensitive value it also happens to contain — price, sizes, stock — is
+ * dropped on the floor here rather than carried forward, because the whole
+ * problem being fixed was a snapshot's stale numbers reading as live fact.
+ *
+ * An index entry therefore starts life with `not-checked` availability and no
+ * confirmed price, and only gains them by being verified.
+ *
+ * It's also where non-clothing stock gets filtered out entirely — bags,
+ * jewellery, beauty, home goods and the like never become an entry at all
+ * (see `isClothingOrShoes` in `../categories`), so nothing downstream has to
+ * re-check that a feed item is actually a garment or a shoe.
+ *
+ * The raw capture itself comes from `./catalogData` (native: bundled and
+ * synchronous; web: fetched lazily — see that file). `indexEntries()` stays
+ * synchronous on every platform regardless: it returns `[]` until the raw
+ * data is actually in hand, same shape as a product with no confirmed price
+ * yet, rather than forcing every caller to become async. `ensureIndexLoaded`
+ * is what actually waits for it — wired into `liveCatalog.hydrate()`.
+ */
+
+import { isClothingOrShoes } from '@/constants/catalog/categories';
+
+import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture } from './catalogData';
+import { SHOPIFY_STORES, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
+
+export type IndexEntry = {
+  /** `cur:<domain>:<shopifyId>` — stable across captures and live reads. */
+  id: string;
+  store: ShopifyStore;
+  handle: string;
+  title: string;
+  /** Retailer category, used for the icon and for search. Cosmetic, not a claim. */
+  productType?: string;
+  /**
+   * The retailer's own department tag, where one was captured — never
+   * inferred from the brand or the title. Most entries have no value here:
+   * only a handful of the capture's own retailers tag this per-product at
+   * all (see `constants/catalog/README.md`), so absence means "the shop
+   * didn't say", not "unisex" or "men's".
+   */
+  gender?: 'women' | 'men';
+  image: string;
+  images?: string[];
+  productUrl: string;
+  /** ms epoch the shop's own `created_at` reports this product was added. Absent if the capture didn't carry one. */
+  createdAt?: number;
+  /** Price at capture time, shop currency — for ordering search results only (see `Product.capturedPrice`). */
+  capturedPrice?: { minor: number; currency: string };
+};
+
+/** Brands in the capture that have no readable live source — see README. */
+export const UNVERIFIABLE_BRANDS = ['H&M'] as const;
+
+type RawCapture = {
+  id?: string;
+  brand?: string;
+  name?: string;
+  url?: string;
+  image?: string;
+  images?: string[];
+  type?: string | null;
+  gender?: 'women' | 'men';
+  createdAt?: string;
+  price?: number;
+  currency?: string;
+};
+
+const byBrand = new Map(SHOPIFY_STORES.map((s) => [s.brand, s]));
+
+function toEntry(r: RawCapture): IndexEntry | undefined {
+  const store = r.brand ? byBrand.get(r.brand) : undefined;
+  if (!store) return undefined;
+
+  const handle = handleFromUrl(r.url);
+  const title = r.name?.trim();
+  if (!handle || !title || typeof r.image !== 'string' || !r.image.startsWith('http')) return undefined;
+
+  // Discover only garments and shoes — no bags, jewellery, beauty, home, etc.
+  if (!isClothingOrShoes(r.type ?? undefined, title)) return undefined;
+
+  // The capture ids these as `<domain>:<shopifyId>`; keep the numeric tail.
+  const shopifyId = (r.id ?? '').split(':').pop();
+  if (!shopifyId) return undefined;
+
+  const gallery = [r.image, ...(r.images ?? [])]
+    .filter((u): u is string => typeof u === 'string' && u.startsWith('http'))
+    .filter((u, i, all) => all.indexOf(u) === i)
+    .slice(0, 6);
+
+  const createdAtMs = r.createdAt ? Date.parse(r.createdAt) : NaN;
+
+  return {
+    id: `cur:${store.domain}:${shopifyId}`,
+    store,
+    handle,
+    title,
+    productType: r.type?.trim() || undefined,
+    // The product's own tag, else the shop's single department (`ShopifyStore.department`).
+    gender: r.gender === 'women' || r.gender === 'men' ? r.gender : store.department,
+    image: gallery[0],
+    images: gallery.length > 1 ? gallery : undefined,
+    productUrl: `${storeBase(store)}/products/${handle}`,
+    createdAt: Number.isFinite(createdAtMs) ? createdAtMs : undefined,
+    capturedPrice:
+      typeof r.price === 'number' && r.price > 0 && typeof r.currency === 'string'
+        ? { minor: Math.round(r.price * 100), currency: r.currency }
+        : undefined,
+  };
+}
+
+let cache: IndexEntry[] | null = null;
+/** Whether `cache` was built from the real capture rather than "not loaded yet". */
+let cacheIsReal = false;
+let byId: Map<string, IndexEntry> | null = null;
+
+function buildEntries(raw: unknown[]): IndexEntry[] {
+  const seen = new Set<string>();
+  return (raw as RawCapture[]).map(toEntry).filter((e): e is IndexEntry => {
+    if (!e || seen.has(e.id)) return false;
+    seen.add(e.id);
+    return true;
+  });
+}
+
+/**
+ * Every indexed product that has a live source behind it. `[]` until the raw
+ * capture is loaded (always true on native; briefly true on web, before its
+ * first fetch resolves — see `ensureIndexLoaded`), never a partial or stale
+ * guess in between.
+ */
+export function indexEntries(): IndexEntry[] {
+  if (cache && cacheIsReal) return cache;
+  const raw = getRawCaptureSync();
+  cache = raw ? buildEntries(raw) : [];
+  cacheIsReal = isRawCaptureLoaded();
+  byId = null;
+  return cache;
+}
+
+export function indexEntry(id: string): IndexEntry | undefined {
+  if (!byId) byId = new Map(indexEntries().map((e) => [e.id, e]));
+  return byId.get(id);
+}
+
+/** Whether the raw capture has actually loaded — see `./catalogData`. */
+export function isIndexReady(): boolean {
+  return isRawCaptureLoaded();
+}
+
+/**
+ * Where loading the product list stands. Kept apart from "ready" so a failed
+ * download is a state of its own — a screen can say so and offer a retry —
+ * rather than looking exactly like one that's still in progress.
+ */
+export type IndexLoadStatus = 'loading' | 'ready' | 'failed';
+
+let lastAttemptFailed = false;
+
+export function indexLoadStatus(): IndexLoadStatus {
+  if (isRawCaptureLoaded()) return 'ready';
+  return lastAttemptFailed ? 'failed' : 'loading';
+}
+
+const statusListeners = new Set<() => void>();
+
+/** Notified whenever `indexLoadStatus()` (and so `isIndexReady()`) may have changed. */
+export function subscribeIndexStatus(listener: () => void): () => void {
+  statusListeners.add(listener);
+  return () => statusListeners.delete(listener);
+}
+
+/** @deprecated name kept for existing callers — same as `subscribeIndexStatus`. */
+export const subscribeIndexReady = subscribeIndexStatus;
+
+function notifyStatus(): void {
+  for (const listener of statusListeners) listener();
+}
+
+/**
+ * Waits for the raw capture (a no-op on native, where it's already there).
+ * Called from `liveCatalog.hydrate()` at app startup, and again by a retry
+ * after a failure — never required before `indexEntries()` can be called,
+ * only before it can return anything. Rejects if the list couldn't be
+ * loaded, after recording the failure so screens can show it.
+ */
+export async function ensureIndexLoaded(): Promise<void> {
+  if (lastAttemptFailed) {
+    // A retry: back to "loading" while we try again.
+    lastAttemptFailed = false;
+    notifyStatus();
+  }
+  try {
+    await loadRawCapture();
+  } catch (e) {
+    lastAttemptFailed = true;
+    notifyStatus();
+    throw e;
+  }
+  if (cache && cacheIsReal) return; // another caller already finished the rebuild
+  indexEntries(); // forces the real rebuild now that the raw data is in hand
+  notifyStatus();
+}
+
+/** Test seam: forget a recorded failure. */
+export function resetIndexLoadStatus(): void {
+  lastAttemptFailed = false;
+}
+
+/** Resolve an entry from a retailer URL — for a saved item whose id predates this index. */
+export function indexEntryByUrl(url: string | undefined): IndexEntry | undefined {
+  const handle = handleFromUrl(url);
+  if (!handle) return undefined;
+  return indexEntries().find((e) => e.handle === handle);
+}
+
+export function indexSize(): number {
+  return indexEntries().length;
+}

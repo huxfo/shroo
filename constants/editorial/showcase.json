@@ -1,0 +1,47 @@
+{
+  "note": "Hand-picked for the home page: pieces shot somewhere with character, each shown large on its own between the stories. Chosen from a background-texture score, then by eye. Order is placement: after the cover, after the features, after Made in Manchester (keep a Manchester label here), then between the journal's thirds. Each piece's url is its product page \u2014 the catalogue server re-reads any pick its shop-wide refresh didn't reach.",
+  "pieces": [
+    {
+      "id": "cur:us.princesspolly.com:7530937221204",
+      "brand": "Princess Polly",
+      "name": "Cabernet Asymmetrical Set Black Polka Dot",
+      "image": "https://cdn.shopify.com/s/files/1/0061/8627/0804/files/2-modelinfo-ashtin-us2_8044ae2f-6f7d-43e0-b53e-21c776ee2f09.jpg?v=1740707555",
+      "url": "https://us.princesspolly.com/products/cabernet-asymmetrical-set-black-polka"
+    },
+    {
+      "id": "cur:www.taylorstitch.com:7645561028685",
+      "brand": "Taylor Stitch",
+      "name": "The Eastmoor Cardigan in Oatmeal Wool",
+      "image": "https://cdn.shopify.com/s/files/1/0070/1922/files/instock_m_q326_eastmoor-cardigan-oatmeal-wool_portrait_003.jpg?v=1785345135",
+      "url": "https://www.taylorstitch.com/products/eastmoor-cardigan-in-oatmeal-wool-2609"
+    },
+    {
+      "id": "cur:www.privatewhitevc.com:7136083673149",
+      "brand": "Private White V.C.",
+      "name": "The PS English Tweed Overcoat",
+      "image": "https://cdn.shopify.com/s/files/1/0042/4266/9632/files/PSxPWVCHerringboneIG-6_0b326a3c-ea03-4629-87fc-90014bd7e095.jpg?v=1750386605",
+      "url": "https://www.privatewhitevc.com/products/the-english-tweed-overcoat"
+    },
+    {
+      "id": "cur:femmeluxe.co.uk:15255355621762",
+      "brand": "Femme Luxe",
+      "name": "Black Cropped Long Sleeve Bomber Jacket - Hiva",
+      "image": "https://cdn.shopify.com/s/files/1/0578/0783/1105/files/5_b9b0629e-ff7b-4bc7-bada-03b12f6cf8ce.jpg?v=1769723503",
+      "url": "https://femmeluxe.co.uk/products/black-cropped-long-sleeve-bomber-jacket-hiva"
+    },
+    {
+      "id": "cur:saboskirt.com:10409607790773",
+      "brand": "Sabo Skirt",
+      "name": "Bel Air Shorts",
+      "image": "https://cdn.shopify.com/s/files/1/0108/8959/2898/files/f08a7b3a-3828-44ed-abff-6152986a8a04.jpg?v=1777246853",
+      "url": "https://saboskirt.com/products/bel-air-shorts"
+    },
+    {
+      "id": "cur:au.tigermist.com:7754197270618",
+      "brand": "Tiger Mist",
+      "name": "PARISA LACE RUCHED CAMI - BROWN AND LILAC",
+      "image": "https://cdn.shopify.com/s/files/1/2033/1473/files/TM18506_PARISALACE_CHOC_3.png?v=1786921546",
+      "url": "https://au.tigermist.com/products/parisa-lace-ruched-cami-brown-and-lilac"
+    }
+  ]
+}

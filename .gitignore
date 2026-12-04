@@ -31,7 +31,9 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -39,3 +41,14 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Temporary build output of `npm run calibrate:sizing`.
+.calibrate-build/
+
+# Personal / old files that must never be committed (move this folder out of the project)
+_MOVE_OUT_personal_and_old_files/
+*.zip
+*.tar.gz
+W-8BEN*.pdf
+.upgrade-backup/
+server/.env

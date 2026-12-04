@@ -1,0 +1,10 @@
+# Netlify's file-based redirects — the same two rewrites as netlify.toml's
+# [[redirects]] blocks, which a drag-and-drop or CLI deploy of just `dist/`
+# never sees (netlify.toml lives at the repo root, outside the published
+# folder). Expo's web export copies `public/` into `dist/` verbatim, so this
+# always ships with the site. Keep it in sync with netlify.toml and vercel.json.
+#
+# Dynamic routes are exported as one HTML shell each; serve it for every
+# product / wardrobe URL so a direct or shared link loads instead of 404ing.
+/listing/*   /listing/[id].html         200
+/wardrobe/*  /wardrobe/[category].html  200

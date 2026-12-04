@@ -1,70 +1,38 @@
-import { SymbolView } from 'expo-symbols';
-import { Link, Tabs } from 'expo-router';
-import { Platform, Pressable } from 'react-native';
+import { Slot } from 'expo-router';
+import { TopTabs } from 'expo-router/js-top-tabs';
+import { Platform } from 'react-native';
 
-import Colors from '@/constants/Colors';
-import { useColorScheme } from '@/components/useColorScheme';
-import { useClientOnlyValue } from '@/components/useClientOnlyValue';
+import { WebTopNav } from '@/components/web/WebTopNav';
+import { isWebGateActive } from '@/constants/webGate';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+/**
+ * Gated web (`constants/webGate.ts`) only ever reaches "index" here — the
+ * other two tabs redirect away before this layout even mounts (see
+ * `app/_layout.tsx`) — so there is no tab bar worth showing: a bar offering
+ * "wardrobe"/"you" that just bounces back to "/" would look broken, not like
+ * a landing page. `<Slot />` renders the matched child with no navigator
+ * chrome at all.
+ */
+export default function TabsLayout() {
+  if (isWebGateActive()) return <Slot />;
+  return <RealTabsLayout />;
+}
 
+function RealTabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        // Disable the static render of the header on web
-        // to prevent a hydration error in React Navigation v6.
-        headerShown: useClientOnlyValue(false, true),
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Tab One',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-          headerRight: () => (
-            <Link href="/modal" asChild>
-              <Pressable style={{ marginRight: 15 }}>
-                {({ pressed }) => (
-                  <SymbolView
-                    name={{ ios: 'info.circle', android: 'info', web: 'info' }}
-                    size={25}
-                    tintColor={Colors[colorScheme].text}
-                    style={{ opacity: pressed ? 0.5 : 1 }}
-                  />
-                )}
-              </Pressable>
-            </Link>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="two"
-        options={{
-          title: 'Tab Two',
-          tabBarIcon: ({ color }) => (
-            <SymbolView
-              name={{
-                ios: 'chevron.left.forwardslash.chevron.right',
-                android: 'code',
-                web: 'code',
-              }}
-              tintColor={color}
-              size={28}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    <TopTabs
+      // Every platform — the website at any width and the app — gets the same
+      // chrome as the desktop site: the centred Shroo logo at the top
+      // (`WebTopNav`), no tab bar. Wardrobe and profile are the red buttons
+      // on the discover screen's header, and the logo always leads home. The
+      // app keeps a swipe between the three screens as a shortcut; the
+      // website doesn't, where it would fight the browser's own gestures.
+      tabBarPosition="top"
+      tabBar={WebTopNav}
+      screenOptions={{ swipeEnabled: Platform.OS !== 'web' }}>
+      <TopTabs.Screen name="index" options={{ title: 'discover' }} />
+      <TopTabs.Screen name="wardrobe" options={{ title: 'wardrobe' }} />
+      <TopTabs.Screen name="profile" options={{ title: 'you' }} />
+    </TopTabs>
   );
 }

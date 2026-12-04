@@ -1,0 +1,14 @@
+# Replit setup for Shroo (Expo web). Press Run to start the dev site.
+modules = ["nodejs-22"]
+run = "npm run replit"
+
+[[ports]]
+localPort = 8081
+externalPort = 80
+
+# Optional: a Replit static deployment of the exported website. Netlify
+# (public/_redirects, netlify.toml) remains the production setup.
+[deployment]
+deploymentTarget = "static"
+build = ["npm", "run", "build:web"]
+publicDir = "dist"

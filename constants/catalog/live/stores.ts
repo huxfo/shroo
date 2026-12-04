@@ -1,0 +1,69 @@
+/**
+ * The shops Shroo reads — one entry per Shopify storefront. Plain data with
+ * no imports, shared by the app (`./shopify.ts` re-exports it) and the
+ * catalogue server (`server/`), so both always agree on the list.
+ */
+
+export type ShopifyStore = {
+  /** Matches `Retailer.id` in `constants/retailers.ts` and `storeId` on a Product. */
+  retailerId: string;
+  /** The `brand` string on a Product — how the snapshot labels the same shop. */
+  brand: string;
+  domain: string;
+  /** Fallback until `meta.json` confirms it. */
+  currency: string;
+  /**
+   * The shop's English storefront path, for shops whose default language
+   * isn't English (Sixth June is French; `/en` is its English catalogue —
+   * same products, same ids, English titles and descriptions). Shroo is
+   * English throughout, so every page URL and live read goes through it.
+   */
+  locale?: string;
+  /**
+   * Set only for a shop that sells a single department — a fact about the
+   * shop, not a guess about an item: its products count as that department
+   * when they carry no tag of their own. Mixed shops leave it unset, and
+   * their untagged products stay untagged.
+   */
+  department?: 'women' | 'men';
+  /** Where the shop is from, when that's part of its story (Manchester labels are featured). */
+  city?: 'Manchester';
+};
+
+/** `https://domain` plus the shop's English path, if it has one. */
+export function storeBase(store: Pick<ShopifyStore, 'domain' | 'locale'>): string {
+  return `https://${store.domain}${store.locale ?? ''}`;
+}
+
+export const SHOPIFY_STORES: ShopifyStore[] = [
+  { retailerId: 'princess-polly', brand: 'Princess Polly', domain: 'us.princesspolly.com', currency: 'USD', department: 'women' },
+  { retailerId: 'edikted', brand: 'Edikted', domain: 'edikted.com', currency: 'USD', department: 'women' },
+  { retailerId: 'white-fox', brand: 'White Fox', domain: 'whitefoxboutique.com', currency: 'USD', department: 'women' },
+  { retailerId: 'motel-rocks', brand: 'Motel Rocks', domain: 'www.motelrocks.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'oh-polly', brand: 'Oh Polly', domain: 'www.ohpolly.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'jigsaw', brand: 'Jigsaw', domain: 'www.jigsaw-online.com', currency: 'GBP' },
+  { retailerId: 'sabo-skirt', brand: 'Sabo Skirt', domain: 'saboskirt.com', currency: 'AUD', department: 'women' },
+  { retailerId: 'tiger-mist', brand: 'Tiger Mist', domain: 'au.tigermist.com', currency: 'AUD', department: 'women' },
+  { retailerId: 'peppermayo', brand: 'Peppermayo', domain: 'peppermayo.com', currency: 'AUD', department: 'women' },
+  { retailerId: 'public-desire', brand: 'Public Desire', domain: 'www.publicdesire.com', currency: 'GBP' },
+  { retailerId: 'femme-luxe', brand: 'Femme Luxe', domain: 'femmeluxe.co.uk', currency: 'GBP', department: 'women' },
+  { retailerId: 'lounge', brand: 'Lounge', domain: 'lounge.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'missy-empire', brand: 'Missy Empire', domain: 'missyempire.com', currency: 'GBP', department: 'women', city: 'Manchester' },
+  { retailerId: 'rebellious-fashion', brand: 'Rebellious Fashion', domain: 'rebelliousfashion.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'beginning-boutique', brand: 'Beginning Boutique', domain: 'www.beginningboutique.com.au', currency: 'AUD', department: 'women' },
+  { retailerId: 'true-classic', brand: 'True Classic', domain: 'www.trueclassictees.com', currency: 'USD', department: 'men' },
+  { retailerId: 'taylor-stitch', brand: 'Taylor Stitch', domain: 'www.taylorstitch.com', currency: 'USD', department: 'men' },
+  { retailerId: 'percival', brand: 'Percival', domain: 'www.percivalclo.com', currency: 'GBP', department: 'men' },
+  { retailerId: 'sixth-june', brand: 'Sixth June', domain: 'www.sixthjune.com', currency: 'EUR', locale: '/en' },
+  { retailerId: 'mack-weldon', brand: 'Mack Weldon', domain: 'mackweldon.com', currency: 'USD', department: 'men' },
+  { retailerId: 'killstar', brand: 'Killstar', domain: 'www.killstar.com', currency: 'GBP' },
+  { retailerId: 'dolls-kill', brand: 'Dolls Kill', domain: 'www.dollskill.com', currency: 'USD' },
+  { retailerId: 'disturbia', brand: 'Disturbia', domain: 'www.disturbia.co.uk', currency: 'GBP' },
+  { retailerId: 'kates-clothing', brand: "Kate's Clothing", domain: 'www.katesclothing.co.uk', currency: 'GBP' },
+  { retailerId: 'punk-rock-shop', brand: 'Punk Rock Shop', domain: 'punkrockshop.co.uk', currency: 'GBP' },
+  { retailerId: 'rollersnakes', brand: 'RollerSnakes', domain: 'rollersnakes.co.uk', currency: 'GBP' },
+  // Manchester labels.
+  { retailerId: 'represent', brand: 'Represent', domain: 'representclo.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'private-white-vc', brand: 'Private White V.C.', domain: 'www.privatewhitevc.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'oi-polloi', brand: 'Oi Polloi', domain: 'www.oipolloi.com', currency: 'GBP', city: 'Manchester' },
+];

@@ -1,0 +1,45 @@
+import { departmentsOf, isKind, kindByKey, kindsFor } from '@/constants/shopping';
+
+const p = (title: string, brand = 'Some Shop', gender?: 'women' | 'men') => ({ title, brand, gender });
+const kind = (key: string) => kindByKey.get(key)!;
+
+describe('departmentsOf — which shop page a piece belongs on', () => {
+  it('lets a name that says "women\'s" beat a men\'s-shop label', () => {
+    expect(departmentsOf(p('Womens Oatmeal Crop Zip Hoodie', 'True Classic', 'men'))).toEqual(['women']);
+    expect(departmentsOf(p("Men's Lambswool Crew", 'Jigsaw'))).toEqual(['men']);
+  });
+
+  it('keeps women-led shops\' untagged stock off the men\'s page', () => {
+    expect(departmentsOf(p('Blazing Monster Fur Oversize Hoodie', 'Dolls Kill'))).toEqual(['women']);
+    expect(departmentsOf(p('Banned Apparel Zima Jumper', "Kate's Clothing"))).toEqual(['women']);
+    expect(departmentsOf(p('Lara Velour Lace Up Top', 'Disturbia'))).toEqual(['women']);
+  });
+
+  it('reads clear garment words before falling back to both pages', () => {
+    expect(departmentsOf(p('Remix High Neck Cut Out Romper'))).toEqual(['women']);
+    expect(departmentsOf(p('Logo Beanie'))).toEqual(['women', 'men']);
+  });
+});
+
+describe('menu sub-sections', () => {
+  it('offers each department only its own kinds', () => {
+    const women = kindsFor('women').map((k) => k.key);
+    const men = kindsFor('men').map((k) => k.key);
+    expect(women).toEqual(expect.arrayContaining(['dresses', 'bras', 'lingerie', 'jeans', 't-shirts', 'hats']));
+    expect(men).toEqual(expect.arrayContaining(['t-shirts', 'jeans', 'trousers', 'hats', 'underwear']));
+    expect(men).not.toContain('dresses');
+    expect(men).not.toContain('bras');
+  });
+
+  it('sorts pieces by the words in their names', () => {
+    expect(isKind(p('Cotton Slub Stripe Baby T-shirt'), kind('t-shirts'))).toBe(true);
+    expect(isKind(p('Comfort T-Shirt Bra - White'), kind('t-shirts'))).toBe(false);
+    expect(isKind(p('Comfort T-Shirt Bra - White'), kind('bras'))).toBe(true);
+    expect(isKind(p('Staple Long Sleeve Performance Dress Shirt'), kind('dresses'))).toBe(false);
+    expect(isKind(p('Staple Long Sleeve Performance Dress Shirt'), kind('shirts'))).toBe(true);
+    expect(isKind(p('Volcom Billow Loose Fit Chino Pants'), kind('trousers'))).toBe(true);
+    expect(isKind(p('Oi Polloi Scally Cap Navy'), kind('hats'))).toBe(true);
+    expect(isKind(p('Cap Sleeve Satin Top'), kind('hats'))).toBe(false);
+    expect(isKind(p('Tides Roll Bikini Top'), kind('bras'))).toBe(false);
+  });
+});

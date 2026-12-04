@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+# Personal/auth/transactional pages and the dynamic listing/wardrobe-category
+# shells — same list, and same reasoning, as the noindex tags each of these
+# carries and the omissions in sitemap.xml. See scripts/injectRouteMetadata.js.
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /reset-password
+Disallow: /account
+Disallow: /profile
+Disallow: /profile-add
+Disallow: /profile-edit
+Disallow: /checkout
+Disallow: /wardrobe
+Disallow: /listing/
+Disallow: /_sitemap
+
+Sitemap: https://shroo.uk/sitemap.xml
