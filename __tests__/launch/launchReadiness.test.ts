@@ -42,6 +42,12 @@ describe('affiliate links', () => {
       `https://click.linksynergy.com/deeplink?id=abc&mid=999&murl=${encodeURIComponent(shop)}`,
     );
   });
+  it('prefers an Awin deep link for a shop that approved Shroo on Awin', () => {
+    const pd = 'https://www.publicdesire.com/products/boots';
+    expect(affiliateUrl(pd, { awinId: '42', awinMids: { 'www.publicdesire.com': '6343' }, skimlinksId: '1' })).toBe(
+      `https://www.awin1.com/cread.php?awinmid=6343&awinaffid=42&ued=${encodeURIComponent(pd)}`,
+    );
+  });
   it('never wraps a link that isn’t to a listed shop', () => {
     expect(affiliateUrl('https://secretmanchester.com/story', { skimlinksId: '1' })).toBe('https://secretmanchester.com/story');
   });
