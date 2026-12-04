@@ -30,12 +30,14 @@ export function isSignInDisabled(platform: string = Platform.OS): boolean {
 }
 
 /**
- * The website is preview-only: nothing resembling a purchase or a
- * multi-item cart actually processes. Independent of the page gate above.
- * See `app/checkout.tsx`.
+ * Whether the wardrobe's per-shop "buy all" buttons are switched off. They
+ * only open each shop's own cart with the items already in it (a Shopify cart
+ * link), so Shroo never takes payment: on since Dec 2026 everywhere,
+ * including the website. Flip back to `platform === 'web'` to hide them on
+ * the website again. See `app/checkout.tsx`.
  */
-export function isCheckoutDisabled(platform: string = Platform.OS): boolean {
-  return platform === 'web';
+export function isCheckoutDisabled(_platform: string = Platform.OS): boolean {
+  return false;
 }
 
 export const WEB_GATE_ALLOWED_PATHS = ['/', '/privacy', '/contact'];
