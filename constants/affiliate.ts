@@ -25,7 +25,10 @@
 import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /** Publisher ids kept in code, used when the matching environment variable is unset. */
-export const AFFILIATE_IDS: { awinId?: string; rakutenId?: string; skimlinksId?: string; sovrnKey?: string } = {};
+export const AFFILIATE_IDS: { awinId?: string; rakutenId?: string; skimlinksId?: string; sovrnKey?: string } = {
+  // Sovrn Commerce site "shroo.uk" (campaign 6643801), added 2026-12-04.
+  sovrnKey: '4689a32362229820ee28d8aeef105587',
+};
 
 const AWIN_ID = process.env.EXPO_PUBLIC_AWIN_ID?.trim() || AFFILIATE_IDS.awinId;
 const RAKUTEN_ID = process.env.EXPO_PUBLIC_RAKUTEN_ID?.trim() || AFFILIATE_IDS.rakutenId;
