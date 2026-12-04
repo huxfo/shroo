@@ -46,18 +46,15 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows only the seventeen shops that sell in pounds on a UK storefront', () => {
-    expect(SHOPIFY_STORES).toHaveLength(17);
+  it('shows only the thirteen UK shops that sell in pounds and are still listed', () => {
+    expect(SHOPIFY_STORES).toHaveLength(13);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
         'disturbia',
-        'femme-luxe',
         'jigsaw',
         'kates-clothing',
         'killstar',
-        'lounge',
-        'missy-empire',
         'motel-rocks',
         'oh-polly',
         'oi-polloi',
@@ -65,7 +62,6 @@ describe('store config', () => {
         'private-white-vc',
         'public-desire',
         'punk-rock-shop',
-        'rebellious-fashion',
         'represent',
         'rollersnakes',
       ].sort(),

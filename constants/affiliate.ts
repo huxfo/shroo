@@ -88,7 +88,8 @@ export function affiliateUrl(
  * leans these shops a little earlier. Other shops are never hidden.
  * Checked against Sovrn's merchant list on 2026-12-04:
  *   - pays per sale (CPA): Oh Polly 1–8%, Public Desire 1–6%, Represent
- *   - pays per click only (CPC): Jigsaw, Femme Luxe, Missy Empire, Percival, Rebellious Fashion
+ *   - pays per click only (CPC): Jigsaw, Percival (Femme Luxe, Missy Empire and Rebellious
+ *     Fashion are also CPC but were taken off Shroo in Dec 2026)
  * Raise a shop when Awin or Rakuten approves it at a better rate; set 0 or
  * delete a line to stop boosting it. The search page says that the order
  * includes this boost (CMA rules on paid ranking), so keep that wording if
@@ -99,10 +100,7 @@ export const EARNING_SHOP_BOOST: Record<string, number> = {
   'www.publicdesire.com': 0.5,
   'representclo.com': 0.5,
   'www.jigsaw-online.com': 0.25,
-  'femmeluxe.co.uk': 0.25,
-  'missyempire.com': 0.25,
   'www.percivalclo.com': 0.25,
-  'rebelliousfashion.com': 0.25,
 };
 
 /** The ranking boost for a shop (by domain), or 0 when it earns nothing or no network is switched on. */
