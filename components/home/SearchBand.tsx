@@ -26,7 +26,7 @@ export function SearchBand({ wide, pad, shops, onSearch }: { wide: boolean; pad:
   };
 
   return (
-    <View style={[s.band, { paddingHorizontal: pad, paddingVertical: wide ? 72 : 40 }]}>
+    <View style={[s.band, { paddingHorizontal: pad, paddingVertical: wide ? 72 : 48 }]}>
       <Reveal style={s.inner}>
         <Text style={s.kicker} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           {shops > 0 ? `${shops} SHOPS · ONE SEARCH` : 'EVERY SHOP · ONE SEARCH'}
@@ -62,7 +62,7 @@ export function SearchBand({ wide, pad, shops, onSearch }: { wide: boolean; pad:
           <Text style={s.chipsLabel} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             trending
           </Text>
-          {TRENDING_SEARCHES.map((t) => (
+          {TRENDING_SEARCHES.slice(0, wide ? undefined : 2).map((t) => (
             <Pressable
               key={t}
               onPress={() => onSearch(t)}
