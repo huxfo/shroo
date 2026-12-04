@@ -13,7 +13,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 
-export const CONTACT_EMAIL = 'hello@shroo.uk';
+export const CONTACT_EMAIL = 'contact@shroo.uk';
 
 /**
  * The frame the housekeeping pages share — about, how it works, the
