@@ -22,6 +22,7 @@ import { FILTERS, isKind, kindByKey, NO_FILTERS, sortAndFilter, SORTS, type Shop
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LandingPage } from '@/components/web/LandingPage';
 import type { RailCategory } from '@/components/home/CategoryRail';
+import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { browseProducts, getCatalogProduct, listRetailers, retryCatalog, searchProducts } from '@/constants/catalog';
 import { reportError } from '@/constants/errorReporting';
 import { fitFilterActive, fitsProfile } from '@/constants/fitFilter';
@@ -453,6 +454,11 @@ function RealDiscoverScreen() {
                       <FilterChip key={f.key} label={f.label} on={filters[f.key]} onPress={() => setFilters((x) => ({ ...x, [f.key]: !x[f.key] }))} />
                     ))}
                   </View>
+                  {affiliateLinksEnabled() && sort === 'relevance' ? (
+                    <Text style={s.rankNote} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                      shops that pay shroo a commission get a small boost in this order. closer matches always come first.
+                    </Text>
+                  ) : null}
                 </View>
               ) : (
                 <View style={s.fullBleed}>
@@ -540,6 +546,7 @@ const makeStyles = (c: Palette) =>
     searchTitle: { marginTop: 6 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderColor: c.line },
     chipLabel: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
+    rankNote: { fontFamily: Fonts.sans, fontSize: 12, color: c.textFaint, marginTop: 12 },
     chipDivider: { width: 1, height: 20, backgroundColor: c.lineStrong, marginHorizontal: 4 },
     filterEmpty: { alignItems: 'center', gap: 12, paddingVertical: 48 },
     listContent: { paddingHorizontal: EDGE - GAP / 2, paddingTop: GAP },

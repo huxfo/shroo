@@ -1,4 +1,5 @@
-import { affiliateUrl } from '@/constants/affiliate';
+import { affiliateUrl, EARNING_SHOP_BOOST } from '@/constants/affiliate';
+import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 import { usableApiUrl } from '@/constants/catalog/live/catalogApi';
 import { isPlaceholderListing } from '@/constants/catalog/live/index';
 import { shopifySized } from '@/constants/imageProxy';
@@ -47,6 +48,14 @@ describe('affiliate links', () => {
     expect(affiliateUrl(pd, { awinId: '42', awinMids: { 'www.publicdesire.com': '6343' }, skimlinksId: '1' })).toBe(
       `https://www.awin1.com/cread.php?awinmid=6343&awinaffid=42&ued=${encodeURIComponent(pd)}`,
     );
+  });
+  it('only boosts shops Shroo lists, and never by a whole matched word', () => {
+    const domains = new Set(ALL_SHOPIFY_STORES.map((st) => st.domain));
+    for (const [domain, boost] of Object.entries(EARNING_SHOP_BOOST)) {
+      expect(domains.has(domain)).toBe(true);
+      expect(boost).toBeGreaterThanOrEqual(0);
+      expect(boost).toBeLessThan(1);
+    }
   });
   it('never wraps a link that isn’t to a listed shop', () => {
     expect(affiliateUrl('https://secretmanchester.com/story', { skimlinksId: '1' })).toBe('https://secretmanchester.com/story');

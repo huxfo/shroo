@@ -317,7 +317,8 @@ export function TermsPage() {
       <InfoSection title="how shroo earns money">
         <P>
           some links to shops are affiliate links. if you buy something after following one, shroo may earn a small commission from the shop or an affiliate network. it never costs you anything extra, and
-          it doesn’t change which products we show or the order they appear in.
+          it doesn’t change which products we show. it does change the order a little: in search results and the home feed, shops that pay shroo a commission get a small boost, so their pieces can appear
+          higher. a closer match to your search always comes first, and every shop is still shown.
         </P>
       </InfoSection>
 

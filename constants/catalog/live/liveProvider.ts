@@ -31,6 +31,7 @@ import { RETAILERS, retailerFor } from '@/constants/retailers';
 
 import { unknownAvailability, type Availability } from '../availability';
 import { iconFor } from '../categories';
+import { shopBoost } from '@/constants/affiliate';
 import { hash, tileColorFor, type Product } from '../product';
 import type {
   BrowseOptions,
@@ -325,7 +326,13 @@ export const liveCatalog: CatalogProvider = {
 
   browse: (options?: BrowseOptions) => {
     const now = Date.now();
-    const all = shuffled(indexEntries(), BROWSE_SALT).slice(0, options?.limit ?? 160);
+    // A shop that pays commission is leaned earlier in the shuffle, not pinned
+    // to the top: its sort key shrinks by its boost, so the mix stays varied.
+    const keyed = indexEntries().map((e) => ({ e, k: hash(e.id + BROWSE_SALT) * (1 - shopBoost(e.store.domain) / 2) }));
+    const all = keyed
+      .sort((a, b) => a.k - b.k)
+      .map((x) => x.e)
+      .slice(0, options?.limit ?? 160);
     return all.map((e) => fromCacheOrIndex(e, now));
   },
 
@@ -356,6 +363,8 @@ export const liveCatalog: CatalogProvider = {
         return { e, score: terms.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0) };
       })
       .filter((x) => x.score > 0)
+      // Shops that pay Shroo commission get a small lift (see `EARNING_SHOP_BOOST`).
+      .map((x) => ({ ...x, score: x.score + shopBoost(x.e.store.domain) }))
       .sort((a, b) => b.score - a.score || hash(a.e.id) - hash(b.e.id))
       .map((x) => x.e);
 
