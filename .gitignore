@@ -52,3 +52,6 @@ _MOVE_OUT_personal_and_old_files/
 W-8BEN*.pdf
 .upgrade-backup/
 server/.env
+
+# Local Cloudflare preview state
+.wrangler/
