@@ -222,8 +222,8 @@ export const RETAILERS: Retailer[] = [
   {
     id: 'never-fully-dressed',
     name: "Never Fully Dressed",
-    home: 'https://www.neverfullydressed.co.uk',
-    search: (q) => `https://www.neverfullydressed.co.uk/search?q=${enc(q)}`,
+    home: 'https://www.neverfullydressed.com',
+    search: (q) => `https://www.neverfullydressed.com/search?q=${enc(q)}`,
   },
   {
     id: 'thought',
@@ -272,6 +272,96 @@ export const RETAILERS: Retailer[] = [
     name: "Finisterre",
     home: 'https://finisterre.com',
     search: (q) => `https://finisterre.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'sugarhill-brighton',
+    name: "Sugarhill Brighton",
+    home: 'https://www.sugarhillbrighton.com',
+    search: (q) => `https://www.sugarhillbrighton.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'soot-and-ty',
+    name: "Soot and Ty",
+    home: 'https://www.sootandty.com',
+    search: (q) => `https://www.sootandty.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'stuart-trevor',
+    name: "Stuart Trevor",
+    home: 'https://stuarttrevor.com',
+    search: (q) => `https://stuarttrevor.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'bound',
+    name: "bound",
+    home: 'https://wearebound.co.uk',
+    search: (q) => `https://wearebound.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'second-stories',
+    name: "Second Stories",
+    home: 'https://secondstories.co.uk',
+    search: (q) => `https://secondstories.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'busby-and-fox',
+    name: "Busby & Fox",
+    home: 'https://www.busbyandfox.com',
+    search: (q) => `https://www.busbyandfox.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'aym-studio',
+    name: "AYM Studio",
+    home: 'https://www.aym-studio.com',
+    search: (q) => `https://www.aym-studio.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'peregrine',
+    name: "Peregrine Clothing",
+    home: 'https://www.peregrineclothing.co.uk',
+    search: (q) => `https://www.peregrineclothing.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'bee-inspired',
+    name: "Bee Inspired",
+    home: 'https://beeinspiredclothing.com',
+    search: (q) => `https://beeinspiredclothing.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'baukjen',
+    name: "Baukjen",
+    home: 'https://www.baukjen.com',
+    search: (q) => `https://www.baukjen.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'aspiga',
+    name: "Aspiga",
+    home: 'https://www.aspiga.com',
+    search: (q) => `https://www.aspiga.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'maebe',
+    name: "Maebe",
+    home: 'https://maebe.co.uk',
+    search: (q) => `https://maebe.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'jaded-london',
+    name: "Jaded London",
+    home: 'https://www.jadedldn.com',
+    search: (q) => `https://www.jadedldn.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'hudson-shoes',
+    name: "Hudson Shoes",
+    home: 'https://hudsonshoes.com',
+    search: (q) => `https://hudsonshoes.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'drakes',
+    name: "Drake's",
+    home: 'https://www.drakes.com',
+    search: (q) => `https://www.drakes.com/search?q=${enc(q)}`,
   },
 ];
 
