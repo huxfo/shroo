@@ -234,10 +234,6 @@ function termsOf(query: string, descriptors: string[]): string[] {
  */
 const BROWSE_SALT = `:browse:${Math.random().toString(36).slice(2)}`;
 
-function shuffled<T extends { id: string }>(items: T[], salt: string): T[] {
-  return [...items].sort((a, b) => hash(a.id + salt) - hash(b.id + salt));
-}
-
 // ---------------------------------------------------------------------------
 //  The provider
 // ---------------------------------------------------------------------------
