@@ -13,12 +13,12 @@ describe('webGate', () => {
     expect(isWebGateActive('android')).toBe(false);
   });
 
-  it('sign-in and checkout stay disabled on web regardless of the page gate', () => {
+  it('sign-in stays disabled on web; per-shop "buy all" is on everywhere', () => {
     expect(isSignInDisabled('web')).toBe(true);
     expect(isSignInDisabled('ios')).toBe(false);
     expect(isSignInDisabled('android')).toBe(false);
 
-    expect(isCheckoutDisabled('web')).toBe(true);
+    expect(isCheckoutDisabled('web')).toBe(false);
     expect(isCheckoutDisabled('ios')).toBe(false);
     expect(isCheckoutDisabled('android')).toBe(false);
   });
