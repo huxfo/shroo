@@ -7,6 +7,7 @@ import { Dur, Ease, enter, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 /**
  * The one pop-up. A small white card over a dimmed page, with a title, a
@@ -34,7 +35,7 @@ export function Sheet({ title, note, onClose, children }: { title: string; note?
           ]}>
           <View style={s.head}>
             <View style={s.headWords}>
-              <Text style={s.title} numberOfLines={2} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+              <Text style={s.title} numberOfLines={2} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                 {title}
               </Text>
               {!!note && (

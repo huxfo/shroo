@@ -51,7 +51,8 @@ function countShopifyStores(repoRoot) {
   for (const file of ['constants/catalog/live/stores.ts', 'constants/catalog/live/shopify.ts']) {
     const full = path.join(repoRoot, file);
     if (!fs.existsSync(full)) continue;
-    count += (fs.readFileSync(full, 'utf8').match(/domain: ['"]/g) || []).length;
+    // Only shops priced in pounds are shown (see SHOPIFY_STORES in stores.ts).
+    count += (fs.readFileSync(full, 'utf8').match(/domain: ['"][^'"]+['"], currency: ['"]GBP['"]/g) || []).length;
   }
   if (count === 0) throw new Error('injectRouteMetadata: found no shops in constants/catalog/live — has the store list moved?');
   return count;

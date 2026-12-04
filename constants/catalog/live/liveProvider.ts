@@ -22,7 +22,10 @@
  */
 
 import { reportError } from '@/constants/errorReporting';
-import { convertToGBPMinor, hydrateExchangeRates } from '@/constants/exchangeRates';
+import { convertToGBPMinor, exchangeRatesNeeded, hydrateExchangeRates } from '@/constants/exchangeRates';
+
+/** Rates only when a shown shop prices in something other than pounds (none do today). */
+const ratesIfNeeded = (): Promise<void> => (exchangeRatesNeeded() ? hydrateExchangeRates() : Promise.resolve());
 import { formatMoney } from '@/constants/money';
 import { RETAILERS, retailerFor } from '@/constants/retailers';
 
@@ -280,7 +283,7 @@ async function doRevalidate(id: string): Promise<RevalidateResult> {
     // Belt-and-braces alongside `hydrate()` above: a product can't price in
     // GBP without a rate in hand, so make sure one's there (a no-op once it
     // already is) rather than depend on startup order alone.
-    const [raw] = await Promise.all([fetchProduct(entry.store, entry.handle), hydrateExchangeRates()]);
+    const [raw] = await Promise.all([fetchProduct(entry.store, entry.handle), ratesIfNeeded()]);
     const product = await confirmSoldOut(entry, verifiedProduct(entry, raw, at), at);
     cachePut(product, at);
     return { ok: true, product };
@@ -395,7 +398,7 @@ export const liveCatalog: CatalogProvider = {
     // store list out of — a no-op on native, where it already is; on web it's
     // the fetch in `./catalogData.web.ts`. Runs alongside the exchange-rate
     // fetch, which doesn't depend on it.
-    await Promise.all([hydrateExchangeRates(), ensureIndexLoaded()]);
+    await Promise.all([ratesIfNeeded(), ensureIndexLoaded()]);
     // Confirm each shop's trading currency once, so a price is never shown with
     // the wrong symbol. Failures keep the configured fallback.
     await Promise.all(

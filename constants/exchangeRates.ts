@@ -12,7 +12,22 @@
  * not shown, rather than shown in the wrong currency or at a stale rate.
  */
 
+import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
+
 const RATES_URL = 'https://open.er-api.com/v6/latest/GBP';
+
+/**
+ * Every shop Shroo shows now prices in pounds, so there's nothing to convert
+ * and no reason for a visitor's browser to contact a currency service. If a
+ * non-GBP shop is ever shown again, rates are fetched as before (and a price
+ * with no real rate stays hidden).
+ */
+const NEEDS_RATES = SHOPIFY_STORES.some((s) => s.currency !== 'GBP');
+
+/** Whether any shown shop needs converting at all — callers skip {@link hydrateExchangeRates} when not. */
+export function exchangeRatesNeeded(): boolean {
+  return NEEDS_RATES;
+}
 /** Re-fetch after this long — the source itself only updates roughly daily. */
 const MAX_AGE_MS = 6 * 60 * 60 * 1000;
 

@@ -1,0 +1,24 @@
+# Render Blueprint for the Shroo catalogue server (server/).
+# Render dashboard → New → Blueprint → pick this repository. It will ask for
+# DATABASE_URL (your Supabase "Session pooler" URI) — paste it there, never in
+# a file. Once it's live, copy its address (https://shroo-api.onrender.com or
+# your own api.shroo.uk) into Netlify → Site settings → Environment variables
+# as EXPO_PUBLIC_API_URL, then trigger a new deploy.
+services:
+  - type: web
+    name: shroo-api
+    runtime: node
+    plan: starter # the free plan sleeps after 15 minutes idle, which stops the 6-hourly refresh
+    region: frankfurt
+    buildCommand: cd server && npm ci
+    startCommand: cd server && npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: INGEST_INTERVAL_HOURS
+        value: "6"

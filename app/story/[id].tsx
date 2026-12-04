@@ -25,6 +25,7 @@ import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useCatalogIndexReady } from '@/hooks/useCatalogIndexReady';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { usePageTitle } from '@/constants/pageTitle';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
@@ -80,6 +81,7 @@ const longDate = (iso?: string) =>
 export default function StoryPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const story = storyById(String(id ?? ''));
+  usePageTitle(story?.title);
   const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
   const router = useRouter();

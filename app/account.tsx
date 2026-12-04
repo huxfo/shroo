@@ -19,6 +19,7 @@ import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 type Styles = ReturnType<typeof makeStyles>;
 
@@ -190,7 +191,7 @@ export default function AccountScreen() {
 
       <View style={s.sectionHead}>
         <Kicker>on this device</Kicker>
-        <Text style={s.sectionTitle} accessibilityRole="header">
+        <Text style={s.sectionTitle} accessibilityRole="header" {...headingLevel(2)}>
           your data
         </Text>
       </View>

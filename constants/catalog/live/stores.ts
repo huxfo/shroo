@@ -35,7 +35,13 @@ export function storeBase(store: Pick<ShopifyStore, 'domain' | 'locale'>): strin
   return `https://${store.domain}${store.locale ?? ''}`;
 }
 
-export const SHOPIFY_STORES: ShopifyStore[] = [
+/**
+ * Every shop Shroo has ever read, including ones whose storefront isn't in
+ * pounds. Kept for reference and for re-enabling a shop once a UK storefront
+ * (a shop that prices in GBP and ships from/to the UK at UK prices) is found.
+ * Nothing user-facing reads this list directly: use `SHOPIFY_STORES`.
+ */
+export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'princess-polly', brand: 'Princess Polly', domain: 'us.princesspolly.com', currency: 'USD', department: 'women' },
   { retailerId: 'edikted', brand: 'Edikted', domain: 'edikted.com', currency: 'USD', department: 'women' },
   { retailerId: 'white-fox', brand: 'White Fox', domain: 'whitefoxboutique.com', currency: 'USD', department: 'women' },
@@ -67,3 +73,15 @@ export const SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'private-white-vc', brand: 'Private White V.C.', domain: 'www.privatewhitevc.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'oi-polloi', brand: 'Oi Polloi', domain: 'www.oipolloi.com', currency: 'GBP', city: 'Manchester' },
 ];
+
+/**
+ * The shops Shroo actually shows: only storefronts that price in pounds.
+ *
+ * US, Australian and EU storefronts were removed from the feed (Dec 2026):
+ * converting a US clearance price to pounds and labelling it "price checked"
+ * misled UK shoppers, who would see a different price plus overseas shipping,
+ * duties and returns at the shop (CMA pricing rules; affiliate reviewers check
+ * this too). To bring one back, point its entry at the shop's UK storefront
+ * with `currency: 'GBP'` — never re-enable a converted price.
+ */
+export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter((s) => s.currency === 'GBP');

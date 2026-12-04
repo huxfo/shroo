@@ -10,6 +10,7 @@
  * then pieces to shop and more stories.
  */
 import { OCCULT_RE } from '../catalog/categories';
+import { SHOPIFY_STORES } from '../catalog/live/stores';
 
 import data from './stories.json';
 
@@ -43,7 +44,16 @@ const slug = (title: string) =>
     .replace(/-+$/, '');
 
 // Same rule as the catalogue: no occult imagery (`constants/catalog/categories.ts`).
+//
+// Only stories from the shops Shroo lists, about their own products. Articles
+// and photos from independent press and venues (Secret Manchester, I Love
+// Manchester, Band on the Wall…) were republished without permission, so they
+// are no longer shown — ask a publisher first, then add them back by name to
+// `PERMITTED_PRESS` (with the image hosted by Shroo, or no image).
+const PERMITTED_PRESS = new Set<string>([]);
+const SHOP_BRANDS = new Set(SHOPIFY_STORES.map((st) => st.brand));
 const STORIES: Story[] = (data as { stories: Omit<Story, 'id'>[] }).stories
+  .filter((st) => SHOP_BRANDS.has(st.brand) || PERMITTED_PRESS.has(st.brand))
   .filter((st) => !OCCULT_RE.test(`${st.title} ${st.excerpt}`))
   .map((st) => ({
   ...st,

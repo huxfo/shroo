@@ -19,6 +19,7 @@ import {
   variantIdFor,
   variantIdsBySize,
 } from '@/constants/catalog/live/shopify';
+import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 import LIST from '../fixtures/shopifyList.json';
 import DETAIL from '../fixtures/shopifyDetail.json';
@@ -39,61 +40,59 @@ const listFixture = LIST as Record<string, Raw[]>;
 const everyProduct = (): { domain: string; raw: Raw }[] =>
   Object.entries(listFixture).flatMap(([domain, ps]) => ps.map((raw) => ({ domain, raw })));
 
+/** A recorded shop's config, whether or not it's currently shown — the parsing rules are the same for every shop. */
+const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId === id)!;
+
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('covers the twenty-nine shops with a readable source', () => {
-    expect(SHOPIFY_STORES).toHaveLength(29);
+  it('shows only the seventeen shops that sell in pounds on a UK storefront', () => {
+    expect(SHOPIFY_STORES).toHaveLength(17);
+    expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
-        'beginning-boutique',
         'disturbia',
-        'dolls-kill',
-        'edikted',
         'femme-luxe',
         'jigsaw',
         'kates-clothing',
         'killstar',
         'lounge',
-        'mack-weldon',
         'missy-empire',
         'motel-rocks',
         'oh-polly',
         'oi-polloi',
-        'peppermayo',
         'percival',
-        'princess-polly',
         'private-white-vc',
         'public-desire',
         'punk-rock-shop',
         'rebellious-fashion',
         'represent',
         'rollersnakes',
-        'sabo-skirt',
-        'sixth-june',
-        'taylor-stitch',
-        'tiger-mist',
-        'true-classic',
-        'white-fox',
       ].sort(),
     );
   });
 
+  it('keeps the overseas storefronts on file, but never shows them', () => {
+    expect(ALL_SHOPIFY_STORES).toHaveLength(29);
+    expect(storeFor('princess-polly')).toBeUndefined();
+    expect(hasLiveSource('Princess Polly')).toBe(false);
+  });
+
   it('resolves a store by id, brand or domain', () => {
-    expect(storeFor('princess-polly')?.brand).toBe('Princess Polly');
-    expect(storeFor('Princess Polly')?.domain).toBe('us.princesspolly.com');
-    expect(storeFor('us.princesspolly.com')?.retailerId).toBe('princess-polly');
+    expect(storeFor('oh-polly')?.brand).toBe('Oh Polly');
+    expect(storeFor('Oh Polly')?.domain).toBe('www.ohpolly.com');
+    expect(storeFor('www.ohpolly.com')?.retailerId).toBe('oh-polly');
   });
 
   it('knows which retailers it cannot read', () => {
-    expect(hasLiveSource('Princess Polly')).toBe(true);
+    expect(hasLiveSource('Oh Polly')).toBe(true);
     // H&M and Zara publish no readable stock — they must never look checkable.
     expect(hasLiveSource('H&M')).toBe(false);
     expect(hasLiveSource('Zara')).toBe(false);
   });
 
   it('records the right currency per shop', () => {
-    expect(storeFor('princess-polly')?.currency).toBe('USD');
+    expect(ALL_SHOPIFY_STORES.find((s) => s.retailerId === 'princess-polly')?.currency).toBe('USD');
     expect(storeFor('motel-rocks')?.currency).toBe('GBP');
     expect(storeFor('oh-polly')?.currency).toBe('GBP');
   });
@@ -216,7 +215,7 @@ describe('availability comes straight off the retailer flags', () => {
 
 describe('suppressed responses are not read as sold out', () => {
   const AT = 1_700_000_000_000;
-  const store = storeFor('princess-polly')!;
+  const store = fixtureStore('princess-polly');
 
   /** Everything marked unavailable — what a bot-mitigated response looks like. */
   const allUnavailable = () => {
@@ -255,7 +254,7 @@ describe('suppressed responses are not read as sold out', () => {
   });
 
   it('trust is per host, not global', () => {
-    const other = storeFor('edikted')!;
+    const other = fixtureStore('edikted');
     const inStock = toRawFromList(listFixture['edikted.com'].find((p: Raw) => p.variants.some((v: Raw) => v.available))!)!;
     trustedAvailabilityOf(other, inStock, AT);
     // Edikted proving itself must not vouch for Princess Polly.
@@ -340,7 +339,7 @@ describe('variant ids — what a cart permalink addresses', () => {
 });
 
 describe('cartPermalink', () => {
-  const store = storeFor('princess-polly')!;
+  const store = fixtureStore('princess-polly');
 
   it('builds the documented Shopify permalink shape for one line', () => {
     expect(cartPermalink(store, [{ variantId: 123, quantity: 1 }])).toBe(
@@ -371,7 +370,7 @@ describe('cartPermalink', () => {
     for (const s of SHOPIFY_STORES) {
       expect(cartPermalink(s, [{ variantId: 1, quantity: 1 }])).toBe(`https://${s.domain}${s.locale ?? ''}/cart/1:1`);
     }
-    const sixthJune = SHOPIFY_STORES.find((s) => s.brand === 'Sixth June')!;
+    const sixthJune = ALL_SHOPIFY_STORES.find((s) => s.brand === 'Sixth June')!;
     expect(cartPermalink(sixthJune, [{ variantId: 1, quantity: 1 }])).toBe('https://www.sixthjune.com/en/cart/1:1');
   });
 });

@@ -26,6 +26,7 @@ import { StylePreferencesProvider } from '@/contexts/StylePreferencesContext';
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import { WardrobeProvider } from '@/contexts/WardrobeContext';
 import { isWebGateActive, isWebGateAllowedPath } from '@/constants/webGate';
+import { SELF_TITLED_PREFIXES } from '@/constants/pageTitle';
 
 /** Set from `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` — see `.env.example`. Read once at module scope. */
 const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -159,7 +160,9 @@ function ThemedNavigator() {
   // actually needs in the tab, not what a search result shows.
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    document.title = pathname in INFO_PAGES ? `${INFO_PAGES[pathname]} · Shroo` : 'Shroo';
+    if (SELF_TITLED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return; // the page names itself (usePageTitle)
+    const name = INFO_PAGES[pathname] ?? APP_PAGES[pathname];
+    document.title = name ? `${name} · Shroo` : pathname.startsWith('/wardrobe/') ? 'Wardrobe · Shroo' : 'Shroo · every shop in one place';
   }, [pathname]);
 
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked
@@ -224,6 +227,21 @@ const INFO_PAGES: Record<string, string> = {
   '/privacy': 'Privacy',
   '/terms': 'Terms of use',
   '/cookies': 'Cookies',
+};
+
+/** The app's own pages, as named in the browser tab. */
+const APP_PAGES: Record<string, string> = {
+  '/search': 'Search',
+  '/style': 'Your fit and style',
+  '/wardrobe': 'Wardrobe',
+  '/profile': 'You',
+  '/checkout': 'Shopping list',
+  '/account': 'Account',
+  '/sign-in': 'Sign in',
+  '/sign-up': 'Sign up',
+  '/shop/women': "Women's",
+  '/shop/men': "Men's",
+  '/shop/all': 'Shop everything',
 };
 
 /** Routes rendered by the root Stack rather than inside the tab layout. */

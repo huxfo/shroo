@@ -5,7 +5,7 @@
       "brand": "RollerSnakes",
       "title": "Chocolate Welcomes Daewon Song",
       "excerpt": "Chocolate proudly welcomes Daewon Song. Boards now available at Rollersnakes.co.uk",
-      "image": "http://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_acf9cdc0-901e-4b46-9b16-810355165d93.jpg?v=1791976694&width=2048",
+      "image": "https://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_acf9cdc0-901e-4b46-9b16-810355165d93.jpg?v=1791976694&width=2048",
       "url": "https://rollersnakes.co.uk/blogs/news/chocolate-welcomes-daewon-song",
       "published": "2026-10-14T11:18:27.000Z"
     },
@@ -21,7 +21,7 @@
       "brand": "RollerSnakes",
       "title": "IPATH Wear Test with James Gazzard",
       "excerpt": "We took some IPATH Grasshoppers out for a wear test with shop rider James Gazzard Filmed & edited by Forde Brookfield . Shop IPATH at Rollersnakes.co.uk",
-      "image": "http://rollersnakes.co.uk/cdn/shop/articles/New_Project-3.jpg?v=1791298615&width=2048",
+      "image": "https://rollersnakes.co.uk/cdn/shop/articles/New_Project-3.jpg?v=1791298615&width=2048",
       "url": "https://rollersnakes.co.uk/blogs/news/ipath-wear-test-with-james-gazzard",
       "published": "2026-10-06T14:55:26.000Z"
     },
@@ -29,24 +29,15 @@
       "brand": "RollerSnakes",
       "title": "Thrasher Weekend: NB in Seattle",
       "excerpt": "Not even Northwest crust could keep Numeric's top dogs from scorching every session in Seattle's streets. Tiago, Franky, Foy and company bring the heat for the Weekend.",
-      "image": "http://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_44119e16-fc6b-4437-acf0-c65d80bd566b.jpg?v=1790674704&width=2048",
+      "image": "https://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_44119e16-fc6b-4437-acf0-c65d80bd566b.jpg?v=1790674704&width=2048",
       "url": "https://rollersnakes.co.uk/blogs/news/thrasher-weekend-nb-in-seattle",
       "published": "2026-09-29T09:36:52.000Z"
-    },
-    {
-      "brand": "Band on the Wall",
-      "title": "Beat the Jams Autumn season announced",
-      "excerpt": "Finish work and unwind with live music from Manchester’s best jazz musicians.",
-      "image": "https://static.bandonthewall.org/app/uploads/2026/09/P1035465-2.jpg",
-      "url": "https://bandonthewall.org/2026/09/beat-the-jams-autumn-season-announced/",
-      "published": "2026-09-17T10:42:05.000Z",
-      "manchester": true
     },
     {
       "brand": "Percival",
       "title": "Irish Exit: AW26 Lookbook",
       "excerpt": "Discover Percival's AW26 Irish Exit collection, from Harrington jackets to Donegal Style knitwear. Shot on the Northern Irish coast, in stores and online now.",
-      "image": "http://www.percivalclo.com/cdn/shop/articles/AW26_91bd76d1-e432-490b-8ccd-097969b6334e.jpg?v=1787307058&width=2000",
+      "image": "https://www.percivalclo.com/cdn/shop/articles/AW26_91bd76d1-e432-490b-8ccd-097969b6334e.jpg?v=1787307058&width=2000",
       "url": "https://www.percivalclo.com/blogs/news/the-irish-exit-aw26",
       "published": "2026-08-21T10:10:54.000Z"
     },
@@ -54,48 +45,15 @@
       "brand": "Percival",
       "title": "Inside the new Percival pop-up at Selfridges Birmingham Bullring",
       "excerpt": "Visit one of Britain's leading clothing brands at Selfridges, Bullring Birmingham. Shop exclusive menswear, linen suiting & limited drops which are in-store only.",
-      "image": "http://www.percivalclo.com/cdn/shop/articles/Percival_Pop_Up_at_Selfridges_Bullring_Birmingham_6658f8b7-8ac3-4079-b713-0a1aa4bd0ab8.jpg?v=1782813868&width=2000",
+      "image": "https://www.percivalclo.com/cdn/shop/articles/Percival_Pop_Up_at_Selfridges_Bullring_Birmingham_6658f8b7-8ac3-4079-b713-0a1aa4bd0ab8.jpg?v=1782813868&width=2000",
       "url": "https://www.percivalclo.com/blogs/news/percival-selfridges-birmingham-pop-up",
       "published": "2026-06-30T10:04:24.000Z"
-    },
-    {
-      "brand": "Sixth June",
-      "title": "2026 / CARIBBEAN SOUL",
-      "excerpt": "",
-      "image": "https://cdn.shopify.com/s/files/1/1990/3745/files/sixth-june-caribbeansoul-blog-8.jpg?v=1782381127",
-      "url": "https://www.sixthjune.com/en/blogs/news/2026-caribbean-soul",
-      "published": "2026-06-25T09:53:17.000Z"
-    },
-    {
-      "brand": "Sixth June",
-      "title": "2026 / GALLERY SIXTH JUNE",
-      "excerpt": "",
-      "image": "https://cdn.shopify.com/s/files/1/1990/3745/files/sixth-june-gallery-blog-3.jpg?v=1782379582",
-      "url": "https://www.sixthjune.com/en/blogs/news/2026-gallery-sixth-june",
-      "published": "2026-06-25T09:38:09.000Z"
-    },
-    {
-      "brand": "Sixth June",
-      "title": "2025 / MAISON SIXTH JUNE",
-      "excerpt": "",
-      "image": "https://cdn.shopify.com/s/files/1/1990/3745/files/sixth-june-maison-SJ-6.jpg?v=1775568807",
-      "url": "https://www.sixthjune.com/en/blogs/news/2025-maison-sixth-june",
-      "published": "2026-04-07T13:35:34.000Z"
-    },
-    {
-      "brand": "Afflecks",
-      "title": "NEW HAPPENING IN MCR MICRO GALLERY",
-      "excerpt": "The HappeningInMCR Team has returned with their 9th open call exhibition in their Community Micro-Gallery, featuring 10 talented local artists.",
-      "image": "http://afflecks.com/cdn/shop/articles/Screenshot_2026-03-23_at_16.08.36_756fc9ce-5491-45e0-903a-31905e90b416_1200x.png?v=1774282298",
-      "url": "https://afflecks.com/blogs/news/new-happening-in-mcr-blog-post",
-      "published": "2026-03-23T16:10:39.000Z",
-      "manchester": true
     },
     {
       "brand": "Percival",
       "title": "Percival x Selfridges London Store",
       "excerpt": "At Percival we redefine menswear classics through unique texture and patterns. Welcome to our online store.",
-      "image": "http://www.percivalclo.com/cdn/shop/articles/W7A8525_1_2fbd4fde-e8d8-4e2e-919c-4a04619eb91a.jpg?v=1763486414&width=2000",
+      "image": "https://www.percivalclo.com/cdn/shop/articles/W7A8525_1_2fbd4fde-e8d8-4e2e-919c-4a04619eb91a.jpg?v=1763486414&width=2000",
       "url": "https://www.percivalclo.com/blogs/news/percival-x-selfridges-london-store",
       "published": "2025-11-18T17:20:11.000Z"
     },
@@ -108,14 +66,6 @@
       "published": "2025-05-30T16:00:16.000Z"
     },
     {
-      "brand": "Sixth June",
-      "title": "2025 / ELEVATE EVERY MOMENT Part 3",
-      "excerpt": "",
-      "image": "https://cdn.shopify.com/s/files/1/1990/3745/files/elevate-tab3-7.jpg?v=1747310595",
-      "url": "https://www.sixthjune.com/en/blogs/news/2025-elevate-every-moment-part-3",
-      "published": "2025-05-15T12:29:04.000Z"
-    },
-    {
       "brand": "Lounge",
       "title": "Soft & Sculpting Athleisurewear: Your Guide To The ContourSoft™ Collection",
       "excerpt": "The ContourSoft™ collection is built around one thing: a soft, second-skin fabric designed to sculpt your body.",
@@ -124,144 +74,18 @@
       "published": "2026-08-27T07:19:46.000Z"
     },
     {
-      "brand": "Secret Manchester",
-      "title": "From Tim Burton's spooky light trail to the National Frightball Museum', 17 things to do with kids in and around Manchester this October half term",
-      "excerpt": "The post From Tim Burton's spooky light trail to the National Frightball Museum', 17 things to do with kids in and around Manchester this October half term appeared…",
-      "image": "https://offloadmedia.feverup.com/secretmanchester.com/wp-content/uploads/2026/09/15173606/DSC06033.jpg",
-      "url": "https://secretmanchester.com/october-half-term-kids-activities-events-manchester/",
-      "published": "2026-10-24T12:55:00.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Secret Manchester",
-      "title": "In 1935, a pioneering architect built a Streamline Moderne home in Salford; after surviving 91 years with its original wall panelling geometric glazing, it has been listed Grade II to protect it forever",
-      "excerpt": "Manchester is full of stunning architecture, from the neo-Gothic Manchester Cathedral and John Rylands Library to the iconic neo-Modern Beetham Tower and the Art Deco…",
-      "image": "https://offloadmedia.feverup.com/secretmanchester.com/wp-content/uploads/2026/10/23160954/double-height-hall-salford-house.webp",
-      "url": "https://secretmanchester.com/salford-house-streamline-moderne-joseph-sunlight-grade-ii-listed/",
-      "published": "2026-10-24T07:00:00.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester's Finest",
-      "title": "Inside the restoration of one of Manchester’s oldest dining institutions and the plan to keep it independent",
-      "excerpt": "Mr Thomas’s Chop House has been part of Manchester since 1867. A £300,000 restoration, long-term lease and 23-year-old head chef are shaping what comes next.",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/10/23230623/mr-thomas-chop-house-51-1200x800.jpg",
-      "url": "https://www.manchestersfinest.com/eating-and-drinking/restaurants/inside-the-restoration-of-one-of-manchesters-oldest-dining-institutions-and-the-plan-to-keep-it-independent/",
-      "published": "2026-10-23T23:42:51.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Secret Manchester",
-      "title": "Manchester Christmas Market Ferris wheel assembly begins",
-      "excerpt": "The post Manchester Christmas Market Ferris wheel assembly begins appeared first on Secret Manchester .",
-      "image": "https://offloadmedia.feverup.com/secretmanchester.com/wp-content/uploads/2026/10/23205813/manchester-christmas-market-ferris-wheel-2026_t1-1.webp",
-      "url": "https://secretmanchester.com/manchester-christmas-market-ferris-wheel-assembly-begins/",
-      "published": "2026-10-23T19:58:11.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester Wire",
-      "title": "The Science and Industry Museum blasts off with a cosmic October half-term programme",
-      "excerpt": "The Science and Industry Museum is gearing up for a half term of spooky science and intergalactic adventure, with a free programme of hands-on The post The Science and…",
-      "image": "https://static.manchesterwire.co.uk/app/uploads/2025/11/experiment-2022-7-458x305.jpg",
-      "url": "https://manchesterwire.co.uk/the-science-and-industry-museum-blasts-off-with-a-cosmic-october-half-term-programme/",
-      "published": "2026-10-23T11:40:26.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "I Love Manchester",
-      "title": "60 years of Octagon Theatre Bolton: here's all of the exciting things to expect for the anniversary year",
-      "excerpt": "60 years on, Octagon Theatre Bolton is still the creative, unique theatre it was founded as. And this upcoming season has some incredible shows to enjoy.",
-      "image": "https://ilovemanchester.com/wp-content/uploads/2026/10/Octagon.jpg",
-      "url": "https://ilovemanchester.com/60-years-of-octagon-theatre",
-      "published": "2026-10-23T09:55:11.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "I Love Manchester",
-      "title": "Review: English Royal Ballet’s Romeo and Juliet at Palace Theatre is an emotional performance that will pull on your heart strings",
-      "excerpt": "The classic tale of Romeo and Juliet makes its way to Palace Theatre, in a stunning performance with beautiful chemistry.",
-      "image": "https://ilovemanchester.com/wp-content/uploads/2026/10/Romeo-and-J.jpg",
-      "url": "https://ilovemanchester.com/romeo-juliet-palace-theatre",
-      "published": "2026-10-23T09:07:35.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester Wire",
-      "title": "The Portico's new exhibition explores feminism, magic and ritual healing",
-      "excerpt": "A new exhibition at The Portico Library explores feminist themes of wellbeing, ageing and place in relation to magic and ritual healing.",
-      "image": "https://static.manchesterwire.co.uk/app/uploads/2026/08/IMG_2036-458x344.jpg",
-      "url": "https://manchesterwire.co.uk/the-porticos-new-exhibition-explores-feminism-magic-and-ritual-healing/",
-      "published": "2026-10-22T09:30:33.000Z",
-      "manchester": true
-    },
-    {
       "brand": "RollerSnakes",
       "title": "TYSON PETERSON 2026 BAKER PART!!!",
       "excerpt": "Tyson Petersons new part for Baker! Shop all Baker products at Rollersnakes.co.uk",
-      "image": "http://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_12382ab5-e11f-45c6-a432-bfef26abc417.jpg?v=1792655090&width=2048",
+      "image": "https://rollersnakes.co.uk/cdn/shop/articles/maxresdefault_12382ab5-e11f-45c6-a432-bfef26abc417.jpg?v=1792655090&width=2048",
       "url": "https://rollersnakes.co.uk/blogs/news/tyson-peterson-2026-baker-part",
       "published": "2026-10-22T07:44:49.000Z"
-    },
-    {
-      "brand": "Manchester Wire",
-      "title": "Texas announce huge anniversary show at Manchester's Co-op Live",
-      "excerpt": "Iconic Scottish rockers Texas are hitting the road to celebrate 30 years of their seminal record White on Blonde.",
-      "image": "https://static.manchesterwire.co.uk/app/uploads/2026/10/c6942240-9853-a9a9-48ba-f146d23d0d17-1024x1024.jpg",
-      "url": "https://manchesterwire.co.uk/texas-announce-huge-anniversary-show-at-manchesters-co-op-live/",
-      "published": "2026-10-21T15:33:39.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester Wire",
-      "title": "Manchester Taste Makers: Proloco's Dan Hope shares his favourite orders plus enjoy a Negroni on us when you spend £20",
-      "excerpt": "Welcome to our new series of interviews, Manchester Taste Makers.",
-      "image": "https://static.manchesterwire.co.uk/app/uploads/2026/10/Proloco-Crispy-Egg-and-Mortadella-Credit-Daniel-Willcock-683x1024.jpeg",
-      "url": "https://manchesterwire.co.uk/manchester-taste-makers-prolocos-dan-hope-shares-his-favourite-orders-plus-a-free-negroni-on-us/",
-      "published": "2026-10-21T06:19:41.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Afflecks",
-      "title": "HALLOWEEN AT AFFLECKS",
-      "excerpt": "Halloween at Afflecks: What's On This Halloweekend Afflecks is getting ready for Halloween, with a weekend of activities planned across the building this spooky season.",
-      "image": "http://afflecks.com/cdn/shop/articles/BW6647_Afflecks_GhostWalk_2026_Social_Post_1200x.jpg?v=1792496224",
-      "url": "https://afflecks.com/blogs/news/halloween-at-afflecks",
-      "published": "2026-10-20T11:37:41.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester's Finest",
-      "title": "Factory International at 20 and the things we’re excited for at Aviva Studios in 2027",
-      "excerpt": "Manchester’s biggest culture hub has just announced its programme for next year, and it’s full of big names, emerging powerhouses and (really) unexpected genre…",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/10/13142833/Aviva_Studios_home_of_Factory_International_credit_Rina_Srabonian.f0f8dd0.webp",
-      "url": "https://www.manchestersfinest.com/arts-and-culture/factory-international-at-20-and-the-things-were-excited-for-at-aviva-studios-in-2027/",
-      "published": "2026-10-15T09:27:08.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester's Finest",
-      "title": "Ian McKellen, Philip Glass and Russell T Davies lead Factory International’s 20th anniversary programme",
-      "excerpt": "The 2027 season features nine UK and world premieres alongside the return of Manchester International Festival...",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/10/13111715/An-Ark_Landscape_Press_Image_Credit_Rachel_Louise_Brown-1200x675.jpg",
-      "url": "https://www.manchestersfinest.com/arts-and-culture/ian-mckellen-philip-glass-russell-t-davies-factory-internationals-20th-anniversary-programme/",
-      "published": "2026-10-13T11:29:50.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Manchester's Finest",
-      "title": "Beyond The Music is turning MediaCity’s TV studios into a music festival tonight – and you can go for free",
-      "excerpt": "Beyond The Music takes over MediaCity Studios tonight with Kofi Stone, Bawo, Lady Ice and more, and we’ve secured free guestlist access.",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/09/22115247/Beyond-The-Music-2026-MediaCity-shot-credit_-Mark-Waugh-1200x800.jpg",
-      "url": "https://www.manchestersfinest.com/arts-and-culture/music-arts-and-culture/beyond-the-music-is-turning-mediacitys-tv-studios-into-a-music-festival-tonight-and-you-can-go-for-free/",
-      "published": "2026-10-09T04:09:30.000Z",
-      "manchester": true
     },
     {
       "brand": "Private White V.C.",
       "title": "The Only Waterproof Cotton Raincoat in the World",
       "excerpt": "There are raincoats, and then there is Jack’s Mac. More",
-      "image": "http://www.privatewhitevc.com/cdn/shop/articles/journal-260530-04_2.png?v=1791449914&width=2048",
+      "image": "https://www.privatewhitevc.com/cdn/shop/articles/journal-260530-04_2.png?v=1791449914&width=2048",
       "url": "https://www.privatewhitevc.com/blogs/journal/the-only-waterproof-cotton-raincoat-in-the-world-1",
       "published": "2026-10-08T16:47:28.000Z",
       "manchester": true
@@ -275,47 +99,20 @@
       "published": "2026-10-07T16:52:26.000Z"
     },
     {
-      "brand": "Manchester's Finest",
-      "title": "The Best Things To Do At Beyond The Music 2026",
-      "excerpt": "Beyond The Music is back, taking over Salford's Media City with its massive festival-cum-conference supporting all aspects the music industry.",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/09/22115247/Beyond-The-Music-2026-MediaCity-shot-credit_-Mark-Waugh-1200x800.jpg",
-      "url": "https://www.manchestersfinest.com/music/the-best-things-to-do-at-beyond-the-music-2026/",
-      "published": "2026-10-06T08:57:56.000Z",
-      "manchester": true
-    },
-    {
       "brand": "Kate's Clothing",
       "title": "Blue Hair Dye for Dark Hair: What Actually Works (and the Messy Truth)",
       "excerpt": "Can you go blue without bleaching dark hair? Honestly, more than you'd think.",
-      "image": "http://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
+      "image": "https://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
       "url": "https://www.katesclothing.co.uk/blogs/news/blue-hair-dye-for-dark-hair-what-actually-works",
       "published": "2026-09-30T11:15:25.000Z"
-    },
-    {
-      "brand": "Manchester's Finest",
-      "title": "Professor Brian Cox on the multiverse, Street Fighter and the power of a blade of grass mEats",
-      "excerpt": "We met up with the softly-spoken scientist in a fabulous Ancoats boozer to chat about life, the universe and everything...",
-      "image": "https://d2joqs9jfh6k92.cloudfront.net/wp-content/uploads/2026/09/29140006/R0001166-2-1200x675.jpg",
-      "url": "https://www.manchestersfinest.com/video/professor-brian-cox-on-the-multiverse-street-fighter-and-the-power-of-a-blade-of-grass-meats/",
-      "published": "2026-09-29T16:22:51.000Z",
-      "manchester": true
     },
     {
       "brand": "Private White V.C.",
       "title": "Introducing Resilience",
       "excerpt": "BORN FROM BATTLE. BUILT FOR LIFE. MADE IN MANCHESTER. More often, it is found in the quiet discipline of people who continue to build, restore and perfect their craft.",
-      "image": "http://www.privatewhitevc.com/cdn/shop/articles/resilience_blog_image_e00ef12b-09e6-41bc-b094-414b719358d2.png?v=1790330465&width=2048",
+      "image": "https://www.privatewhitevc.com/cdn/shop/articles/resilience_blog_image_e00ef12b-09e6-41bc-b094-414b719358d2.png?v=1790330465&width=2048",
       "url": "https://www.privatewhitevc.com/blogs/journal/introducing-resilience",
       "published": "2026-09-25T09:53:49.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Band on the Wall",
-      "title": "John Ellis on Steinway Grand Piano",
-      "excerpt": "John Ellis returns to our Copper Bar stage this autumn/winter for more solo matinee performances! John [ ] The post John Ellis on Steinway Grand Piano appeared first on…",
-      "image": "https://static.bandonthewall.org/app/uploads/2026/09/Unknown-13.12.10-scaled.jpeg",
-      "url": "https://bandonthewall.org/2026/09/john-ellis-on-steinway-grand-piano/",
-      "published": "2026-09-23T12:15:40.000Z",
       "manchester": true
     },
     {
@@ -330,7 +127,7 @@
       "brand": "Kate's Clothing",
       "title": "How We Kept The Underdog Awards Fair",
       "excerpt": "I'm taking a deep dive into how the Underdog Award voting works, because I think if you're asking people to trust a result, you owe them a look at the workings.",
-      "image": "http://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
+      "image": "https://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
       "url": "https://www.katesclothing.co.uk/blogs/news/how-we-kept-the-underdog-awards-fair",
       "published": "2026-09-08T11:11:34.000Z"
     },
@@ -352,57 +149,12 @@
       "manchester": true
     },
     {
-      "brand": "Band on the Wall",
-      "title": "Young Musician's Summer School",
-      "excerpt": "We're inviting young people to explore music for film and compose their own soundtrack this summer! [ ] The post Young Musician's Summer School appeared first on Band on…",
-      "image": "https://static.bandonthewall.org/app/uploads/2026/07/43B8789A-4F2A-4CA0-B929-2248E763EEBB-scaled.jpg",
-      "url": "https://bandonthewall.org/2026/07/young-musicians-summer-school/",
-      "published": "2026-07-03T09:46:06.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Afflecks",
-      "title": "New Traders Have Arrived at Afflecks!",
-      "excerpt": "There's always something new to discover at Afflecks, and we're excited to welcome a fresh wave of independent traders to the building.",
-      "image": "http://afflecks.com/cdn/shop/articles/0C8A5265_JodyHartley_450c0eb8-e592-46c9-8477-14363b141494_1200x.jpg?v=1781526115",
-      "url": "https://afflecks.com/blogs/news/new-traders-have-arrived-at-afflecks",
-      "published": "2026-06-15T12:17:31.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Band on the Wall",
-      "title": "The olllam UK tour",
-      "excerpt": "The Olllam is a band that fuses Irish traditional music with the modern jazz/post-rock energy of [ ] The post The olllam UK tour appeared first on Band on the Wall .",
-      "image": "https://static.bandonthewall.org/app/uploads/2024/10/0AC33C5E0E0D886D4908E2007EB3CE62DCF20BA83DD05346E7C6804216BDF12A-scaled.jpg",
-      "url": "https://bandonthewall.org/2026/06/the-olllam-uk-tour/",
-      "published": "2026-06-04T09:33:56.000Z",
-      "manchester": true
-    },
-    {
       "brand": "Private White V.C.",
       "title": "The 1970s: Against The Tide",
       "excerpt": "By the 1970s, Britain’s manufacturing confidence had begun to fracture. Mills closed across Lancashire. Synthetic fibres overtook traditional cloth.",
       "image": "https://cdn.shopify.com/s/files/1/0042/4266/9632/files/journal-260530-01.jpg?v=1775031877",
       "url": "https://www.privatewhitevc.com/blogs/journal/the-1970s-against-the-tide",
       "published": "2026-05-30T11:40:32.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Band on the Wall",
-      "title": "Sam Greenfield UK Tour",
-      "excerpt": "Super funky… full of huge grooves, sax solos and lyrics that will make you smile. — [ ] The post Sam Greenfield UK Tour appeared first on Band on the Wall .",
-      "image": "https://static.bandonthewall.org/app/uploads/2026/04/Untitled.png",
-      "url": "https://bandonthewall.org/2026/04/sam-greenfield-uk-tour/",
-      "published": "2026-04-24T13:04:04.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "Band on the Wall",
-      "title": "Leenalchi UK Tour",
-      "excerpt": "Korean psych-pop sensations Leenalchi announce UK tour dates for November 2026 alongside new EP Here Comes [ ] The post Leenalchi UK Tour appeared first on Band on the…",
-      "image": "https://static.bandonthewall.org/app/uploads/2026/04/663655A327E383639282C7479D81740C58E0B5870E2B493BB6ABB6C39AB9FFFE.png",
-      "url": "https://bandonthewall.org/2026/04/leenalchi-uk-tour/",
-      "published": "2026-04-21T14:07:23.000Z",
       "manchester": true
     },
     {
@@ -423,54 +175,18 @@
       "manchester": true
     },
     {
-      "brand": "Afflecks",
-      "title": "AFFLECKS DAY 2026",
-      "excerpt": "Afflecks Day is Back. Here’s What We’ve Got Planned Get ready, Afflecks Day is just around the corner, and we’re celebrating in the only way we know how by filling the…",
-      "image": "http://afflecks.com/cdn/shop/articles/0C8A5130_JodyHartley_2168c551-f69c-4db1-b9ac-652faf683c05_1200x.jpg?v=1775303671",
-      "url": "https://afflecks.com/blogs/news/afflecks-day-2026",
-      "published": "2026-04-01T12:10:43.000Z",
-      "manchester": true
-    },
-    {
       "brand": "Percival",
       "title": "Percival: As Seen On",
       "excerpt": "Over the years, we’ve been lucky to see artists, actors, athletes and tastemakers make Percival part of their everyday uniform. Designed in London and worn everywhere.",
-      "image": "http://www.percivalclo.com/cdn/shop/articles/UGC-Chris_Evans_Impressionist_9186f461-bda9-4a49-9eeb-7c20edcd969d.webp?v=1774437614&width=2000",
+      "image": "https://www.percivalclo.com/cdn/shop/articles/UGC-Chris_Evans_Impressionist_9186f461-bda9-4a49-9eeb-7c20edcd969d.webp?v=1774437614&width=2000",
       "url": "https://www.percivalclo.com/blogs/news/percival-as-seen-on",
       "published": "2026-03-25T11:20:11.000Z"
-    },
-    {
-      "brand": "Afflecks",
-      "title": "WHAT S ON THIS MONTH",
-      "excerpt": "March is already shaping up to be a busy one here at Afflecks, with new openings, creative workshops, community events and a few celebrations along the way.",
-      "image": "https://cdn.shopify.com/s/files/1/0577/3226/8085/files/0C8A5044_JodyHartley.jpg?v=1773055729",
-      "url": "https://afflecks.com/blogs/news/whats-on-this-month",
-      "published": "2026-03-09T13:03:21.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "The Meteor",
-      "title": "Events Round-Up September 2025",
-      "excerpt": "Summer may be winding down but festival season isn’t over just yet - with the final installment of Green Island Festival taking place in Hulme next weekend, a whole…",
-      "image": "https://themeteor.org/wp-content/uploads/2025/09/jonny-gios-oYAyoQtU9dw-unsplash-917x576.jpg",
-      "url": "https://themeteor.org/2025/09/02/events-round-up-september-2025/",
-      "published": "2025-09-02T06:55:40.000Z",
-      "manchester": true
-    },
-    {
-      "brand": "I Love Manchester",
-      "title": "Why you might have spotted Masterchef winner Gareth Baty cooking up a storm in Bury Market",
-      "excerpt": "Gareth Baty decided to do something for the traders in the town he loves, and it was certainly a success. Sharing a deeper message about supporting your local.",
-      "image": "https://ilovemanchester.com/wp-content/uploads/2026/10/Bury-market-couple-2.jpg",
-      "url": "https://ilovemanchester.com/bury-market-gareth-baty",
-      "published": "2026-10-22T15:55:20.000Z",
-      "manchester": true
     },
     {
       "brand": "Kate's Clothing",
       "title": "Cost Per Wear: Why The Expensive Skirt Is Often The Cheap One",
       "excerpt": "I've been meaning to write a \"cost per wear\" blog for ages, then a lovely customer found a photo she'd posted on our Facebook page 10 years ago wearing a skirt she'd…",
-      "image": "http://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
+      "image": "https://www.katesclothing.co.uk/cdn/shop/files/Kate-s-Clothing-Logo-Bat-Update.jpg?height=628&pad_color=ffffff&v=1751456268&width=1200",
       "url": "https://www.katesclothing.co.uk/blogs/news/cost-per-wear-why-the-expensive-skirt-is-usually-the-cheap-one",
       "published": "2026-09-07T08:59:15.000Z"
     },

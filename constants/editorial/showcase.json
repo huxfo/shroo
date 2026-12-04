@@ -1,19 +1,19 @@
 {
-  "note": "Hand-picked for the home page: pieces shot somewhere with character, each shown large on its own between the stories. Chosen from a background-texture score, then by eye. Order is placement: after the cover, after the features, after Made in Manchester (keep a Manchester label here), then between the journal's thirds. Each piece's url is its product page \u2014 the catalogue server re-reads any pick its shop-wide refresh didn't reach.",
+  "note": "Hand-picked for the home page: pieces shot somewhere with character, each shown large on its own between the stories. Chosen from a background-texture score, then by eye. Order is placement: after the cover, after the features, after Made in Manchester (keep a Manchester label here), then between the journal's thirds. Each piece's url is its product page \u2014 the catalogue server re-reads any pick its shop-wide refresh didn't reach. Re-picked 4 Dec 2026 when overseas shops were removed: worth checking the photos by eye.",
   "pieces": [
     {
-      "id": "cur:us.princesspolly.com:7530937221204",
-      "brand": "Princess Polly",
-      "name": "Cabernet Asymmetrical Set Black Polka Dot",
-      "image": "https://cdn.shopify.com/s/files/1/0061/8627/0804/files/2-modelinfo-ashtin-us2_8044ae2f-6f7d-43e0-b53e-21c776ee2f09.jpg?v=1740707555",
-      "url": "https://us.princesspolly.com/products/cabernet-asymmetrical-set-black-polka"
+      "id": "cur:www.ohpolly.com:15373208584573",
+      "brand": "Oh Polly",
+      "name": "Ruffle-Trim Pointelle-Knit Mini Dress in Coconut",
+      "image": "https://cdn.shopify.com/s/files/1/0594/1506/8881/files/oh-polly-jolessa-ruffle-trim-pointelle-knit-mini-dress-white_13813JolessaWhite_6.jpg?v=1765475360",
+      "url": "https://www.ohpolly.com/products/jolessa-ruffle-trim-pointelle-knit-mini-dress-coconut"
     },
     {
-      "id": "cur:www.taylorstitch.com:7645561028685",
-      "brand": "Taylor Stitch",
-      "name": "The Eastmoor Cardigan in Oatmeal Wool",
-      "image": "https://cdn.shopify.com/s/files/1/0070/1922/files/instock_m_q326_eastmoor-cardigan-oatmeal-wool_portrait_003.jpg?v=1785345135",
-      "url": "https://www.taylorstitch.com/products/eastmoor-cardigan-in-oatmeal-wool-2609"
+      "id": "cur:www.oipolloi.com:8304328015994",
+      "brand": "Oi Polloi",
+      "name": "Polo Ralph Lauren The Beacon Quilted Barn Coat College Navy",
+      "image": "https://cdn.shopify.com/s/files/1/0491/9773/files/Polo_Ralph_Lauren_The_Beacon_Quilted_Barn_Coat_College_Navy_710B15982-001_Front_1__2800x2800_q90_qc1.webp?v=1792155052",
+      "url": "https://www.oipolloi.com/products/polo-ralph-lauren-the-beacon-quilted-barn-coat-college-navy"
     },
     {
       "id": "cur:www.privatewhitevc.com:7136083673149",
@@ -30,18 +30,18 @@
       "url": "https://femmeluxe.co.uk/products/black-cropped-long-sleeve-bomber-jacket-hiva"
     },
     {
-      "id": "cur:saboskirt.com:10409607790773",
-      "brand": "Sabo Skirt",
-      "name": "Bel Air Shorts",
-      "image": "https://cdn.shopify.com/s/files/1/0108/8959/2898/files/f08a7b3a-3828-44ed-abff-6152986a8a04.jpg?v=1777246853",
-      "url": "https://saboskirt.com/products/bel-air-shorts"
+      "id": "cur:www.motelrocks.com:8104899805358",
+      "brand": "Motel Rocks",
+      "name": "Leona Twist Sleeve Mini Dress in Black",
+      "image": "https://cdn.shopify.com/s/files/1/1444/3082/files/LEONA-MINI-DRESS-BLACK4501.jpg?v=1705481672",
+      "url": "https://www.motelrocks.com/products/leona-mini-dress-black"
     },
     {
-      "id": "cur:au.tigermist.com:7754197270618",
-      "brand": "Tiger Mist",
-      "name": "PARISA LACE RUCHED CAMI - BROWN AND LILAC",
-      "image": "https://cdn.shopify.com/s/files/1/2033/1473/files/TM18506_PARISALACE_CHOC_3.png?v=1786921546",
-      "url": "https://au.tigermist.com/products/parisa-lace-ruched-cami-brown-and-lilac"
+      "id": "cur:www.jigsaw-online.com:15838358241446",
+      "brand": "Jigsaw",
+      "name": "Ribbed Polo Collar Knitted Dress | Navy",
+      "image": "https://cdn.shopify.com/s/files/1/0561/7297/0150/files/J52468_BL010_4.jpg?v=1791543978",
+      "url": "https://www.jigsaw-online.com/products/navy-72"
     }
   ]
 }

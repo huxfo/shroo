@@ -1,5 +1,6 @@
 import { Linking } from 'react-native';
 
+import { affiliateUrl } from '@/constants/affiliate';
 import { reportError } from '@/constants/errorReporting';
 import { tell } from '@/constants/notice';
 
@@ -27,7 +28,9 @@ type OpenOpts = {
  * the app keeps working offline / in demo mode.
  */
 export async function openExternal(url: unknown, opts: OpenOpts = {}): Promise<boolean> {
-  const target = isValidHttpUrl(url) ? url : isValidHttpUrl(opts.fallbackUrl) ? opts.fallbackUrl : null;
+  const plain = isValidHttpUrl(url) ? url : isValidHttpUrl(opts.fallbackUrl) ? opts.fallbackUrl : null;
+  // Links to a listed shop go via the affiliate network when one is set up (see `constants/affiliate.ts`).
+  const target = plain ? affiliateUrl(plain) : null;
   const what = opts.label ? `“${opts.label}”` : 'this item';
 
   if (!target) {

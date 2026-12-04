@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 
 import type { CatalogRepository } from '../catalog/repository.ts';
+import { createLiveChecker } from './live.ts';
 import type { CatalogProduct } from '../catalog/types.ts';
 
 export type ApiOptions = {
@@ -16,6 +17,8 @@ export type ApiOptions = {
   /** Ids always in `/catalog/capture`, whatever the per-shop limit — the home page's hand-picked pieces. */
   alwaysInclude?: string[];
   log?: (line: string) => void;
+  /** For tests: what the live check uses to reach shops. */
+  fetchImpl?: typeof fetch;
 };
 
 const CATEGORIES = new Set(['jacket', 'jeans', 'top', 'skirt', 'knit', 'shoes', 'bag', 'piece']);
@@ -64,8 +67,10 @@ class HttpError extends Error {
 export function createApi(options: ApiOptions): Server {
   const { repo, corsOrigins } = options;
   const log = options.log ?? (() => {});
-  const perMinute = options.rateLimit ?? 120;
+  // A product page checks a screenful of items live (via /live), so allow a busy visitor a few pages a minute.
+  const perMinute = options.rateLimit ?? 600;
   const hits = new Map<string, { count: number; resetAt: number }>();
+  const live = createLiveChecker(options.fetchImpl);
   let capture: { version: string; etag: string; json: Buffer; gzip: Buffer } | null = null;
 
   function clientIp(req: IncomingMessage): string {
@@ -140,6 +145,20 @@ export function createApi(options: ApiOptions): Server {
       const limit = intParam(q.get('limit'), DEFAULT_LIMIT, 1, MAX_LIMIT, 'limit');
       const { products, total } = await repo.search({ query, category, retailer: q.get('retailer') || undefined, gender, page, limit });
       return send(req, res, 200, { products: products.map(publicProduct), page, limit, total }, { 'cache-control': 'public, max-age=60' });
+    }
+    const liveMatch = /^\/live\/([^/]+)\/([^/]+)$/.exec(path);
+    if (liveMatch) {
+      const r = await live.read(liveMatch[1].toLowerCase(), liveMatch[2], url.searchParams.has('fresh'));
+      const raw = Buffer.from(r.body);
+      const gzip = raw.length > 1024 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
+      res.writeHead(r.status, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': r.status === 200 ? 'public, max-age=120' : 'no-store',
+        vary: 'Origin, Accept-Encoding',
+        ...(gzip ? { 'content-encoding': 'gzip' } : {}),
+      });
+      res.end(gzip ? gzipSync(raw) : raw);
+      return;
     }
     const one = /^\/catalog\/products\/([^/]+)$/.exec(path);
     if (one) {

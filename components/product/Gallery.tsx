@@ -5,6 +5,7 @@ import { Modal, type NativeScrollEvent, type NativeSyntheticEvent, Platform, Pre
 import { ArrowIcon, BackIcon, CloseIcon, ExpandIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
 import type { Icon } from '@/constants/catalog';
+import { shopifySized } from '@/constants/imageProxy';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -99,7 +100,7 @@ export function Gallery({
               accessibilityState={{ selected: i === index }}
               accessibilityLabel={`photo ${i + 1} of ${photos.length}`}
               style={[s.thumb, transition('border-color, opacity', Dur.base), i === index ? s.thumbOn : s.thumbOff]}>
-              <Image source={{ uri }} style={s.fill} contentFit="cover" accessibilityLabel="" alt="" />
+              <Image source={{ uri: shopifySized(uri, 200) }} style={s.fill} contentFit="cover" accessibilityLabel="" alt="" />
             </Pressable>
           ))}
         </ScrollView>
@@ -114,7 +115,7 @@ export function Gallery({
             <View ref={layer} style={[s.fill, transition('transform', 320, Ease.out)]}>
               {photos.map((uri, i) => (
                 <View key={uri} style={[StyleSheet.absoluteFill, transition('opacity', Dur.slow, Ease.inOut), { opacity: i === index ? 1 : 0 }]} pointerEvents="none">
-                  <ProductImage listing={{ image: uri, tileColor: listing.tileColor, icon: listing.icon }} style={[s.fill, { backgroundColor: c.card }]} iconSize={72} contentFit="contain" priority={i === 0 ? 'high' : 'normal'} />
+                  <ProductImage listing={{ image: uri, tileColor: listing.tileColor, icon: listing.icon }} style={[s.fill, { backgroundColor: c.card }]} iconSize={72} contentFit="contain" priority={i === 0 ? 'high' : 'normal'} maxWidth={1200} alt={`${listing.title}, photo ${i + 1} of ${photos.length}`} />
                 </View>
               ))}
             </View>
@@ -193,7 +194,7 @@ function Lightbox({
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={s.lightbox} accessibilityViewIsModal>
         <Pressable style={s.lightboxStage} onPress={onClose} accessibilityRole="button" accessibilityLabel="close the photo">
-          <Image key={photos[index]} source={{ uri: photos[index] }} style={s.fill} contentFit="contain" transition={160} accessibilityLabel={`${listing.title}, photo ${index + 1} of ${photos.length}`} />
+          <Image key={photos[index]} source={{ uri: shopifySized(photos[index], 1600) }} style={s.fill} contentFit="contain" transition={160} accessibilityLabel={`${listing.title}, photo ${index + 1} of ${photos.length}`} />
         </Pressable>
         {many && (
           <>
@@ -259,7 +260,7 @@ export function SwipeGallery({
   if (photos.length < 2) {
     return (
       <View style={[s.swipe, { width, height }]}>
-        <ProductImage listing={pictured(photos[0])} style={[s.fill, { backgroundColor: c.card }]} iconSize={72} contentFit="contain" priority="high" retryable />
+        <ProductImage listing={pictured(photos[0])} style={[s.fill, { backgroundColor: c.card }]} iconSize={72} contentFit="contain" priority="high" retryable maxWidth={1000} alt={listing.title} />
       </View>
     );
   }
@@ -274,7 +275,7 @@ export function SwipeGallery({
         scrollEventThrottle={16}
         accessibilityLabel={`${photos.length} product photos, swipe to browse`}>
         {photos.map((uri, i) => (
-          <ProductImage key={uri} listing={pictured(uri)} style={{ width, height, backgroundColor: c.card }} iconSize={72} contentFit="contain" priority={i === 0 ? 'high' : 'normal'} />
+          <ProductImage key={uri} listing={pictured(uri)} style={{ width, height, backgroundColor: c.card }} iconSize={72} contentFit="contain" priority={i === 0 ? 'high' : 'normal'} maxWidth={1000} alt={`${listing.title}, photo ${i + 1} of ${photos.length}`} />
         ))}
       </ScrollView>
       {/* One mark per photo; the one on screen is long and red. */}

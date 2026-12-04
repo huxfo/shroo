@@ -11,7 +11,25 @@
  */
 import { reportError } from '@/constants/errorReporting';
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '') || undefined;
+const CONFIGURED_API_URL = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '') || undefined;
+
+/**
+ * A server on the developer's own machine (`http://localhost:8787`) is only
+ * usable while developing. A production build that still carries it — e.g.
+ * one exported on the Mac with the local `.env` — would make every visitor's
+ * browser try to reach *their own* computer, get blocked, and silently fall
+ * back to the bundled list. So outside development, only a public https
+ * address counts.
+ */
+export function usableApiUrl(url: string | undefined, isDev: boolean): string | undefined {
+  if (!url) return undefined;
+  if (isDev) return url;
+  if (!/^https:\/\//i.test(url)) return undefined;
+  if (/^https:\/\/(localhost|127\.|0\.0\.0\.0|\[::1\]|192\.168\.|10\.)/i.test(url)) return undefined;
+  return url;
+}
+
+const API_URL = usableApiUrl(CONFIGURED_API_URL, typeof __DEV__ !== 'undefined' && __DEV__);
 
 const TIMEOUT_MS = 10_000;
 

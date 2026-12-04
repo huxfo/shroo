@@ -14,6 +14,7 @@ import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { headingLevel } from '@/constants/a11y';
 
 /**
  * Search, start to finish — the big field and everything under it. Shared by
@@ -334,7 +335,7 @@ export function SearchBody({
 function Heading({ children }: { children: string }) {
   const s = useThemedStyles(makeStyles);
   return (
-    <Text style={s.heading} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+    <Text style={s.heading} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
       {children}
     </Text>
   );

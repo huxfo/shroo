@@ -67,14 +67,15 @@ Checks: `npm test` (runs the real SQL against PGlite — no database needed) and
 
 ## Not done yet / follow-ups
 
-- **Hosting.** It runs on your Mac for now. To use it from the live site it
-  needs a public host (Render, Fly.io, Railway…), and its address added to
-  `connect-src` in `public/_headers`, `netlify.toml` and `vercel.json`.
+- **Hosting.** `render.yaml` at the project root sets it up on Render (New →
+  Blueprint). `connect-src` already allows `https://*.onrender.com` and
+  `https://api.shroo.uk`; any other host needs adding to `public/_headers`,
+  `netlify.toml` and `vercel.json`.
 - **The phone app** still uses its bundled list; only the website reads the
   server (swapping the list after start-up on native needs the index rebuilt
   in place).
-- **Live price/stock checks** on product pages still go straight to each shop
-  from the visitor's browser, as before — the server's prices feed sorting and
-  the product list, and the shop's own live answer is still what's shown as
-  confirmed.
+- **Live price/stock checks** go through the server once the website knows its
+  address (`GET /live/<shop domain>/<product handle>`, cached 5 minutes), so a
+  visitor's browser only ever talks to Shroo. Without a hosted server they
+  still go straight to each shop, as before.
 - Sections 2–5 of the brief: account sync, Brevo sign-up, error relay.

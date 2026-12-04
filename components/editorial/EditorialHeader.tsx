@@ -24,6 +24,7 @@ import type { Story } from '@/constants/editorial/stories';
 import { Dur, stagger, transition } from '@/constants/motion';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { headingLevel } from '@/constants/a11y';
 
 /** Every story opens its own Shroo page (`app/story/[id].tsx`). */
 export const readStory = (st: Story) => router.push({ pathname: '/story/[id]', params: { id: st.id } });
@@ -243,7 +244,7 @@ export function EditorialHeader({
         <View style={s.mcr}>
           <Text style={[s.mcrKicker, { paddingHorizontal: pad }]}>THE CITY</Text>
           {/* The section's title, as a slow ticker running the width of the wall. */}
-          <View accessibilityRole="header" accessibilityLabel="made in Manchester">
+          <View accessibilityRole="header" {...headingLevel(2)} accessibilityLabel="made in Manchester">
             <Marquee speed={wide ? 60 : 40} style={s.mcrMarquee}>
               <Display size={wide ? 148 : 66} color={Brand.offWhite} header={false}>
                 made in manchester

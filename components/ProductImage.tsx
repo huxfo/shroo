@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { RefreshIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { reportError } from '@/constants/errorReporting';
 import type { Icon } from '@/constants/catalog';
+import { shopifySized } from '@/constants/imageProxy';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 type Imageable = { image: string; tileColor?: string; icon: Icon };
@@ -41,6 +42,8 @@ export function ProductImage({
   contentFit = 'cover',
   onAspectRatio,
   retryable = false,
+  alt,
+  maxWidth = 640,
 }: {
   listing: Imageable;
   style?: StyleProp<ViewStyle>;
@@ -55,6 +58,14 @@ export function ProductImage({
   onAspectRatio?: (heightOverWidth: number) => void;
   /** Show a tap-to-retry control on error. Only where the photo isn't itself inside a button. */
   retryable?: boolean;
+  /**
+   * What the photo shows, for screen readers and search engines. Only where
+   * the photo stands alone (a product page's gallery); inside a tile or row
+   * that already has its own label, leave it out so it isn't read twice.
+   */
+  alt?: string;
+  /** Widest the photo is ever drawn, in px — shops on Shopify then send a smaller file. */
+  maxWidth?: number;
 }) {
   const reducedMotion = useReducedMotion();
   const [errored, setErrored] = useState(false);
@@ -68,15 +79,15 @@ export function ProductImage({
       {!errored && (
         <Image
           key={attempt}
-          source={{ uri: listing.image }}
+          source={{ uri: shopifySized(listing.image, maxWidth) }}
           style={StyleSheet.absoluteFill}
           contentFit={contentFit}
           cachePolicy="memory-disk"
           priority={priority}
           recyclingKey={recyclingKey ?? listing.image}
           transition={reducedMotion ? 0 : 140}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
+          accessibilityElementsHidden={!alt}
+          importantForAccessibility={alt ? 'yes' : 'no'}
           // `expo-image`'s web renderer doesn't honour
           // `accessibilityElementsHidden`/`importantForAccessibility` on web
           // at all — confirmed by reading `ExpoImage.web.tsx`/`ImageWrapper`
@@ -93,8 +104,8 @@ export function ProductImage({
           // starts preferring it. Harmless on native either way: this view
           // is already fully excluded from the accessibility tree by the
           // props above, regardless of what its label would have been.
-          accessibilityLabel=""
-          alt=""
+          accessibilityLabel={alt ?? ''}
+          alt={alt ?? ''}
           onLoad={(e) => {
             const { width, height } = e.source ?? {};
             if (onAspectRatio && width > 0 && height > 0) onAspectRatio(height / width);

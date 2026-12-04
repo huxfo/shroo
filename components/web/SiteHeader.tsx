@@ -13,6 +13,7 @@ import { useSearch } from '@/contexts/SearchContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 export type MainTab = 'index' | 'wardrobe' | 'profile';
 type Department = 'women' | 'men';
@@ -385,7 +386,7 @@ function MenuBody({
     <View key={dept} style={[s.groups, compact && s.groupsCompact]}>
       {groups.map((g, i) => (
         <View key={g.key} style={[s.group, compact && s.groupCompact, enter({ opacity: 0, transform: 'translateY(10px)' }, Dur.slow, stagger(i, 45))]}>
-          <Text style={s.groupLabel} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+          <Text style={s.groupLabel} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             {g.label}
           </Text>
           <View style={compact && s.kindsCompact}>

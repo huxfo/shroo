@@ -78,6 +78,15 @@ type RawCapture = {
   currency?: string;
 };
 
+/**
+ * A shop's internal sample or test listing rather than something a customer
+ * can buy — e.g. "SAMPLE-Blanca Dress". Real names that merely contain the word
+ * ("Test Drive Hoodie", "Sample Sale Top") are left alone.
+ */
+export function isPlaceholderListing(title: string): boolean {
+  return /^\s*(sample\s*[-–:]|sample\s*$|test\s+product\b|do\s+not\s+(buy|use|purchase)\b)/i.test(title);
+}
+
 const byBrand = new Map(SHOPIFY_STORES.map((s) => [s.brand, s]));
 
 function toEntry(r: RawCapture): IndexEntry | undefined {
@@ -90,6 +99,9 @@ function toEntry(r: RawCapture): IndexEntry | undefined {
 
   // Discover only garments and shoes — no bags, jewellery, beauty, home, etc.
   if (!isClothingOrShoes(r.type ?? undefined, title)) return undefined;
+
+  // Shops' own placeholder/test listings ("SAMPLE-Blanca Dress") aren't for sale.
+  if (isPlaceholderListing(title)) return undefined;
 
   // The capture ids these as `<domain>:<shopifyId>`; keep the numeric tail.
   const shopifyId = (r.id ?? '').split(':').pop();

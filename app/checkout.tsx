@@ -23,6 +23,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { describeTotal, formatTotal, UNSORTED, useWardrobe, wardrobeTotal, type WardrobeItem } from '@/contexts/WardrobeContext';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 /**
  * The "shopping list". Shroo has no payment or order integration, so this does
@@ -295,7 +296,7 @@ export default function ShoppingListScreen() {
                     <Reveal key={g.brand} delay={stagger(gi, 70)} style={s.group}>
                       <View style={s.groupHead}>
                         <BrandMark brand={g.brand} size={32} />
-                        <Text style={s.groupName} numberOfLines={1} accessibilityRole="header">
+                        <Text style={s.groupName} numberOfLines={1} accessibilityRole="header" {...headingLevel(3)}>
                           {g.brand}
                         </Text>
                         <Text style={s.groupMeta} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>

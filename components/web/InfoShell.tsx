@@ -11,6 +11,7 @@ import { Dur, Ease, enter, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 export const CONTACT_EMAIL = 'hello@shroo.uk';
 
@@ -103,7 +104,7 @@ export function InfoSection({ title, children }: { title: string; children: Reac
   const s = useThemedStyles(makeStyles);
   return (
     <Reveal style={s.section}>
-      <Text style={s.h2} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+      <Text style={s.h2} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
         {title}
       </Text>
       {children}

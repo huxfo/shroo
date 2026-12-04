@@ -31,6 +31,8 @@ import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { usePageScroll } from '@/hooks/usePageScroll';
+import { headingLevel } from '@/constants/a11y';
+import { usePageTitle } from '@/constants/pageTitle';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
@@ -84,6 +86,7 @@ export default function ListingScreen() {
   }, [similar, verify]);
 
   const listing = known ? resolve(known) : null;
+  usePageTitle(listing ? `${listing.title} by ${listing.brand}` : undefined);
   const checkFailure = id ? failures[id] : undefined;
 
   // If a well-formed catalogue id doesn't resolve, let the provider know.
@@ -373,7 +376,7 @@ export default function ListingScreen() {
       {/* 2. Size — every size on show, one tap to choose. */}
       <View style={[s.sizeBlock, rise(3)]}>
         <View style={s.sizeHead}>
-          <Text style={s.label} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+          <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             size
           </Text>
           {pickedSize && (
@@ -505,6 +508,7 @@ export default function ListingScreen() {
           <BagIcon size={18} color={Brand.red} />
           <Text style={s.promiseText}>delivery and returns are {listing.brand}’s — you’ll see them at their checkout</Text>
         </View>
+        <Text style={s.promiseText}>shroo may earn a small commission if you buy, at no extra cost to you.</Text>
       </View>
 
       {/* 5. The key facts at a glance. */}

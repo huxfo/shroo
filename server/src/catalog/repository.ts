@@ -1,6 +1,30 @@
 import type pg from 'pg';
 
+import { ALL_SHOPIFY_STORES, SHOPIFY_STORES } from '../../../constants/catalog/live/stores.ts';
 import type { CatalogProduct } from './types.ts';
+
+/**
+ * Only shops Shroo currently shows (UK storefronts priced in pounds — see
+ * `SHOPIFY_STORES`), and never a shop's own placeholder listing
+ * ("SAMPLE-Blanca Dress"). Rows from shops that were dropped stay in the
+ * database untouched; they're just never served.
+ */
+const SHOWN = new Set(SHOPIFY_STORES.map((s) => s.retailerId));
+/** Shops that used to be read but are no longer shown (overseas storefronts). */
+const HIDDEN_RETAILERS = ALL_SHOPIFY_STORES.map((s) => s.retailerId).filter((id) => !SHOWN.has(id));
+for (const id of HIDDEN_RETAILERS) if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`unexpected retailer id ${id}`);
+const PLACEHOLDER_TITLE = /^\s*(sample\s*[-–:]|sample\s*$|test\s+product\b|do\s+not\s+(buy|use|purchase)\b)/i;
+const SHOWN_SQL = [
+  'wearable and delisted_at is null',
+  HIDDEN_RETAILERS.length ? `retailer_id not in (${HIDDEN_RETAILERS.map((id) => `'${id}'`).join(', ')})` : '',
+  `title !~* '^\\s*(sample\\s*[-–:]|sample\\s*$|test\\s+product\\M|do\\s+not\\s+(buy|use|purchase)\\M)'`,
+]
+  .filter(Boolean)
+  .join(' and ');
+
+export function isShown(p: Pick<CatalogProduct, 'retailerId' | 'title' | 'wearable'>): boolean {
+  return p.wearable && !HIDDEN_RETAILERS.includes(p.retailerId) && !PLACEHOLDER_TITLE.test(p.title);
+}
 
 export type SearchParams = {
   query?: string;
@@ -156,16 +180,16 @@ export class PgRepository implements CatalogRepository {
       ? await this.pool.query<Row>(
           `select ${COLUMNS} from (
              select *, row_number() over (partition by retailer_id order by shop_created_at desc nulls last, id) as n
-             from catalog_products where wearable and delisted_at is null
+             from catalog_products where ${SHOWN_SQL}
            ) ranked where n <= $1 or id = any($2::text[]) order by retailer_id, id`,
           [perShop, alwaysInclude],
         )
-      : await this.pool.query<Row>(`select ${COLUMNS} from catalog_products where wearable and delisted_at is null order by retailer_id, id`);
+      : await this.pool.query<Row>(`select ${COLUMNS} from catalog_products where ${SHOWN_SQL} order by retailer_id, id`);
     return res.rows.map(fromRow);
   }
 
   async search(p: SearchParams): Promise<{ products: CatalogProduct[]; total: number }> {
-    const where = ['wearable', 'delisted_at is null'];
+    const where = [SHOWN_SQL];
     const args: unknown[] = [];
     const arg = (v: unknown) => {
       args.push(v);
@@ -187,7 +211,7 @@ export class PgRepository implements CatalogRepository {
 
   async get(id: string): Promise<CatalogProduct | undefined> {
     const res = await this.pool.query<Row>(
-      `select ${COLUMNS} from catalog_products where id = $1 and wearable and delisted_at is null`,
+      `select ${COLUMNS} from catalog_products where id = $1 and ${SHOWN_SQL}`,
       [id],
     );
     return res.rows[0] ? fromRow(res.rows[0]) : undefined;
@@ -266,7 +290,7 @@ export class MemoryRepository implements CatalogRepository {
     return open.length;
   }
   private live() {
-    return [...this.rows.values()].filter((r) => r.wearable && !r.delistedAt).map(({ delistedAt: _d, ...p }) => p);
+    return [...this.rows.values()].filter((r) => isShown(r) && !r.delistedAt).map(({ delistedAt: _d, ...p }) => p);
   }
   async listAll(perShop?: number, alwaysInclude: string[] = []) {
     const live = this.live();

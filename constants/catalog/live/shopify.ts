@@ -39,6 +39,7 @@
 import { decimalToMinor } from '@/constants/money';
 
 import { knownAvailability, unknownAvailability, type Availability } from '../availability';
+import { catalogApiUrl } from './catalogApi';
 import { SHOPIFY_STORES, storeBase, type ShopifyStore } from './stores';
 
 // ---------------------------------------------------------------------------
@@ -614,7 +615,13 @@ function hostOf(url: string): string {
  * anyone is shown it (see `doRevalidate` in `liveProvider.ts`).
  */
 export async function fetchProduct(store: ShopifyStore, handle: string, options?: { fresh?: boolean }): Promise<RawProduct> {
-  const url = `${storeBase(store)}/products/${encodeURIComponent(handle)}.js${options?.fresh ? `?shroo=${Date.now()}` : ''}`;
+  // With Shroo's server online, ask it rather than the shop: the visitor's
+  // browser then only ever talks to Shroo (no IP shared with 20+ shops, and
+  // one cached read serves everyone). Without one, read the shop directly.
+  const api = catalogApiUrl();
+  const url = api
+    ? `${api}/live/${store.domain}/${encodeURIComponent(handle)}${options?.fresh ? '?fresh=1' : ''}`
+    : `${storeBase(store)}/products/${encodeURIComponent(handle)}.js${options?.fresh ? `?shroo=${Date.now()}` : ''}`;
   let body: unknown;
   try {
     body = await getJson(url);
@@ -629,6 +636,9 @@ export async function fetchProduct(store: ShopifyStore, handle: string, options?
 
 /** The shop's trading currency. Falls back to the configured guess if unreachable. */
 export async function fetchCurrency(store: ShopifyStore): Promise<string> {
+  // Every shown shop prices in pounds (see SHOPIFY_STORES), and with the
+  // server online the browser shouldn't contact shops at all.
+  if (store.currency === 'GBP' || catalogApiUrl()) return store.currency;
   try {
     const body: any = await getJson(`https://${store.domain}/meta.json`, 6_000);
     const code = typeof body?.currency === 'string' ? body.currency.trim().toUpperCase() : '';

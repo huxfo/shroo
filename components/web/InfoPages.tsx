@@ -13,6 +13,8 @@ import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
+import { OPERATOR, TERMS_EFFECTIVE } from '@/constants/legal';
 
 /**
  * The housekeeping pages that are words rather than a form: about, how it
@@ -99,7 +101,7 @@ export function AboutPage() {
       </InfoSection>
 
       <Reveal style={s.shops}>
-        <Text style={s.label} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           the shops shroo searches
         </Text>
         <Marquee speed={38} style={s.ticker}>
@@ -173,7 +175,7 @@ export function HowItWorksPage() {
             </View>
             <View style={[s.stepCard, wide && s.stepCardWide]}>
               <View style={s.stepHead}>
-                <Text style={[s.stepTitle, wide && s.stepTitleWide]} accessibilityRole="header">
+                <Text style={[s.stepTitle, wide && s.stepTitleWide]} accessibilityRole="header" {...headingLevel(3)}>
                   {step.title}
                 </Text>
                 <View style={s.stepIcon}>{step.icon(Brand.red)}</View>
@@ -201,7 +203,7 @@ export function FaqPage() {
   return (
     <InfoShell title="questions" intro="the things people ask first. if yours isn’t here, write to us.">
       <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           buying
         </Text>
         <View style={s.faqList}>
@@ -224,7 +226,7 @@ export function FaqPage() {
       </Reveal>
 
       <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           the shops
         </Text>
         <View style={s.faqList}>
@@ -240,7 +242,7 @@ export function FaqPage() {
       </Reveal>
 
       <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           your wardrobe and your fit
         </Text>
         <View style={s.faqList}>
@@ -285,24 +287,69 @@ function Unfinished({ children }: { children: string }) {
 
 export function TermsPage() {
   return (
-    <InfoShell title="terms of use" intro="the formal terms for using shroo haven’t been written yet. until they are, this is how things stand, in plain words.">
-      <Unfinished>this page is a plain description, not a legal document. when formal terms are published they’ll replace it, with a date at the top.</Unfinished>
+    <InfoShell title="terms of use" intro="the rules for using shroo, in plain words." note={`in effect from ${TERMS_EFFECTIVE}`}>
+      <InfoSection title="who we are">
+        <P>
+          shroo ({OPERATOR.name ?? 'an independent project based in Manchester, UK'}) runs this website and the shroo app.
+          {OPERATOR.registration ? ` ${OPERATOR.registration}.` : ''}
+          {OPERATOR.address ? ` postal address: ${OPERATOR.address}.` : ''} you can reach us at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>.
+        </P>
+      </InfoSection>
 
       <InfoSection title="what shroo does">
-        <P>shroo shows you clothes from other shops and links you to them. it doesn’t sell anything, hold stock or take payment.</P>
+        <P>shroo is a search and discovery service. it shows you clothes and shoes from UK shops and links you to them. shroo doesn’t sell anything itself, doesn’t hold stock and never takes payment.</P>
+      </InfoSection>
+
+      <InfoSection title="prices and stock">
+        <P>
+          every shop shown on shroo sells in pounds on a UK storefront. prices and sizes are checked with the shop when you open a product, but shops change them all the time, so the price and stock on the
+          shop’s own page when you check out are the ones that count. delivery costs are set by each shop and aren’t included in the prices shown here.
+        </P>
       </InfoSection>
 
       <InfoSection title="when you buy something">
-        <P>you buy from the shop, on the shop’s own site. the price, delivery, returns and everything else about that order are set by that shop’s own terms, and the shop is who to contact about it.</P>
-      </InfoSection>
-
-      <InfoSection title="what you see here">
-        <P>prices and stock are read from each shop while you browse. we work to keep them right, but the shop’s own page always has the final word.</P>
-      </InfoSection>
-
-      <InfoSection title="your information">
         <P>
-          what’s kept, and where, is on the <InfoLink href="/privacy">privacy page</InfoLink>.
+          when you tap “buy”, you leave shroo for the shop’s own site. your contract is with that shop, under its own terms: price, delivery, returns, refunds and faulty items are all the shop’s responsibility,
+          and your statutory rights as a UK consumer apply to that shop. contact the shop about an order; if you get stuck, write to us and we’ll try to help.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="how shroo earns money">
+        <P>
+          some links to shops are affiliate links. if you buy something after following one, shroo may earn a small commission from the shop or an affiliate network. it never costs you anything extra, and
+          it doesn’t change which products we show or the order they appear in.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="photos, names and trademarks">
+        <P>
+          product photos, names, descriptions and logos belong to the shops and brands that made them. they’re shown only to help you find the product and link you to the shop that sells it. if you own
+          content shown here and want it changed or removed, email <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink> and we’ll act on it promptly.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="using shroo fairly">
+        <P>please don’t copy the catalogue in bulk, scrape the site, try to break or overload it, or use it for anything unlawful. we may block access that does.</P>
+      </InfoSection>
+
+      <InfoSection title="accounts and your saved things">
+        <P>
+          your wardrobe, fit and searches are saved on your device. where an account is offered, you’re responsible for keeping your sign-in safe, and you can delete your account at any time from the account
+          page. how your information is handled is on the <InfoLink href="/privacy">privacy page</InfoLink>.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="our responsibility to you">
+        <P>
+          we work hard to keep shroo accurate and available, but it’s provided as it is, and we can’t promise it will always be error-free or online. we aren’t responsible for the shops’ products, sites or
+          orders. nothing in these terms limits any right you have by law that can’t be limited, including liability for death or personal injury caused by negligence, or for fraud.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="changes and law">
+        <P>
+          if these terms change, we’ll update this page and the date at the top. these terms are governed by the law of England and Wales; if you live elsewhere in the UK, you can also bring a claim in your
+          own country’s courts.
         </P>
       </InfoSection>
 
@@ -325,7 +372,7 @@ export function CookiesPage() {
       </InfoSection>
 
       <InfoSection title="what isn’t here">
-        <P>no analytics and no advertising trackers.</P>
+        <P>no analytics and no advertising trackers on shroo itself. when you tap “buy”, the link may pass through an affiliate network, which can set a cookie on its own site to record that shroo sent you; see the <InfoLink href="/privacy">privacy page</InfoLink>.</P>
       </InfoSection>
 
       <InfoSection title="signing in">

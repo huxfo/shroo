@@ -24,9 +24,10 @@ const MAX_AGE_DAYS = 540;
 
 /** Shop list straight from `shopify.ts`, so there's one source of truth. */
 function stores() {
-  const src = readFileSync(join(ROOT, 'constants/catalog/live/shopify.ts'), 'utf8');
+  // The list moved to stores.ts; only shops priced in pounds are shown (SHOPIFY_STORES).
+  const src = readFileSync(join(ROOT, 'constants/catalog/live/stores.ts'), 'utf8');
   const rx = /\{\s*retailerId:\s*'[^']+',\s*brand:\s*(['"])(.+?)\1,\s*domain:\s*'([^']+)'[^}]*\}/g;
-  return [...src.matchAll(rx)].map((m) => ({
+  return [...src.matchAll(rx)].filter((m) => /currency:\s*'GBP'/.test(m[0])).map((m) => ({
     brand: m[2],
     domain: m[3],
     locale: /locale:\s*'([^']+)'/.exec(m[0])?.[1] ?? '',
@@ -158,7 +159,12 @@ async function complete(entry) {
  * from its public feed; same rules as the shops: headline, a short excerpt,
  * the cover image, a link to the full piece.
  */
-const MANCHESTER_SOURCES = [
+// Switched off (Dec 2026): republishing these publishers' excerpts and photos
+// needs their permission. Once a publisher agrees, move its line back into
+// MANCHESTER_SOURCES and add its name to PERMITTED_PRESS in
+// constants/editorial/stories.ts.
+const MANCHESTER_SOURCES = [];
+const MANCHESTER_SOURCES_NEEDING_PERMISSION = [
   { brand: 'Creative Tourist', feed: 'https://www.creativetourist.com/feed/', domain: 'www.creativetourist.com', filter: true },
   { brand: "Manchester's Finest", feed: 'https://www.manchestersfinest.com/feed/', domain: 'www.manchestersfinest.com', filter: true },
   { brand: 'Afflecks', feed: 'https://afflecks.com/blogs/news.atom', domain: 'afflecks.com', filter: false },

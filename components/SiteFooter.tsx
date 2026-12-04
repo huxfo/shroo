@@ -10,6 +10,7 @@ import { Display } from '@/components/ui/Display';
 import { Dur, Ease, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
 import { useIsWideWeb } from '@/hooks/useResponsive';
+import { headingLevel } from '@/constants/a11y';
 
 /**
  * The site footer — about, contact, privacy and the other housekeeping pages,
@@ -87,7 +88,7 @@ export function SiteFooter() {
           <View style={[s.columns, wide && s.columnsWide]}>
             {SITE_SECTIONS.map((sec) => (
               <View key={sec.title} style={s.column}>
-                <Text style={s.heading} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                <Text style={s.heading} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                   {sec.title}
                 </Text>
                 {sec.links.map((l) => (
