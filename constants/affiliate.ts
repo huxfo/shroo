@@ -81,31 +81,6 @@ export function affiliateUrl(
   return url;
 }
 
-/**
- * Shops that earn Shroo money, with a small ranking boost each, keyed by
- * domain. Search adds the boost to an item's relevance score (one matched
- * word = 1, so a boost never beats a better match), and the browse feed
- * leans these shops a little earlier. Other shops are never hidden.
- * Checked against Sovrn's merchant list on 2026-12-04:
- *   - pays per sale (CPA): Oh Polly 1–8%, Public Desire 1–6%, Represent
- *   - pays per click only (CPC): Jigsaw, Percival (Femme Luxe, Missy Empire and Rebellious
- *     Fashion are also CPC but were taken off Shroo in Dec 2026)
- * Raise a shop when Awin or Rakuten approves it at a better rate; set 0 or
- * delete a line to stop boosting it. The search page says that the order
- * includes this boost (CMA rules on paid ranking), so keep that wording if
- * you change how it works.
- */
-export const EARNING_SHOP_BOOST: Record<string, number> = {
-  // Empty on purpose (Dec 2026, Sam's call): every shop is ranked on the same
-  // terms, whatever it pays. The legal page says so; change both together.
-};
-
-/** The ranking boost for a shop (by domain), or 0 when it earns nothing or no network is switched on. */
-export function shopBoost(domain: string | undefined): number {
-  if (!domain || !affiliateLinksEnabled()) return 0;
-  return EARNING_SHOP_BOOST[domain.toLowerCase()] ?? 0;
-}
-
 /** Whether any affiliate network is switched on — for the disclosure wording. */
 export function affiliateLinksEnabled(): boolean {
   return Boolean(

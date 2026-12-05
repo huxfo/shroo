@@ -22,7 +22,6 @@ import { FILTERS, isKind, kindByKey, NO_FILTERS, sortAndFilter, SORTS, type Shop
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LandingPage } from '@/components/web/LandingPage';
 import type { RailCategory } from '@/components/home/CategoryRail';
-import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { browseProducts, getCatalogProduct, listRetailers, retryCatalog, searchProducts } from '@/constants/catalog';
 import { reportError } from '@/constants/errorReporting';
 import { fitFilterActive, fitsProfile } from '@/constants/fitFilter';
@@ -541,7 +540,6 @@ const makeStyles = (c: Palette) =>
     searchTitle: { marginTop: 6 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderColor: c.line },
     chipLabel: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
-    rankNote: { fontFamily: Fonts.sans, fontSize: 12, color: c.textFaint, marginTop: 12 },
     chipDivider: { width: 1, height: 20, backgroundColor: c.lineStrong, marginHorizontal: 4 },
     filterEmpty: { alignItems: 'center', gap: 12, paddingVertical: 48 },
     listContent: { paddingHorizontal: EDGE - GAP / 2, paddingTop: GAP },

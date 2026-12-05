@@ -106,7 +106,7 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
 
 /**
  * The shops Shroo actually shows: only storefronts that price in pounds,
- * minus `REMOVED_STORES` and shops still in `AWAITING_OK`.
+ * minus shops still in `AWAITING_OK`.
  *
  * US, Australian and EU storefronts were removed from the feed (Dec 2026):
  * converting a US clearance price to pounds and labelling it "price checked"
