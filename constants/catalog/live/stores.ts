@@ -72,10 +72,41 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'represent', brand: 'Represent', domain: 'representclo.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'private-white-vc', brand: 'Private White V.C.', domain: 'www.privatewhitevc.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'oi-polloi', brand: 'Oi Polloi', domain: 'www.oipolloi.com', currency: 'GBP', city: 'Manchester' },
+  // Independent UK labels lined up for Shroo's indie niche (Dec 2026); hidden until `AWAITING_OK` clears them.
+  { retailerId: 'lucy-and-yak', brand: 'Lucy & Yak', domain: 'lucyandyak.com', currency: 'GBP' },
+  { retailerId: 'lazy-oaf', brand: 'Lazy Oaf', domain: 'www.lazyoaf.com', currency: 'GBP' },
+  { retailerId: 'damson-madder', brand: 'Damson Madder', domain: 'damsonmadder.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'nobodys-child', brand: 'Nobody\'s Child', domain: 'www.nobodyschild.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'never-fully-dressed', brand: 'Never Fully Dressed', domain: 'www.neverfullydressed.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'thought', brand: 'Thought', domain: 'www.wearethought.com', currency: 'GBP' },
+  { retailerId: 'rokit', brand: 'Rokit', domain: 'www.rokit.co.uk', currency: 'GBP' },
+  { retailerId: 'wax-london', brand: 'Wax London', domain: 'www.waxlondon.com', currency: 'GBP' },
+  { retailerId: 'oliver-spencer', brand: 'Oliver Spencer', domain: 'www.oliverspencer.co.uk', currency: 'GBP', department: 'men' },
+  { retailerId: 'universal-works', brand: 'Universal Works', domain: 'www.universalworks.co.uk', currency: 'GBP' },
+  { retailerId: 'folk', brand: 'Folk', domain: 'www.folkclothing.com', currency: 'GBP' },
+  { retailerId: 'albam', brand: 'Albam', domain: 'albamclothing.com', currency: 'GBP', department: 'men' },
+  { retailerId: 'finisterre', brand: 'Finisterre', domain: 'finisterre.com', currency: 'GBP' },
+  // Indie UK labels with open Awin programmes (checked 4 Dec 2026).
+  { retailerId: 'sugarhill-brighton', brand: 'Sugarhill Brighton', domain: 'www.sugarhillbrighton.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'soot-and-ty', brand: 'Soot and Ty', domain: 'www.sootandty.com', currency: 'GBP' },
+  { retailerId: 'stuart-trevor', brand: 'Stuart Trevor', domain: 'stuarttrevor.com', currency: 'GBP' },
+  { retailerId: 'bound', brand: 'bound', domain: 'wearebound.co.uk', currency: 'GBP', department: 'men' },
+  { retailerId: 'second-stories', brand: 'Second Stories', domain: 'secondstories.co.uk', currency: 'GBP', department: 'women' },
+  { retailerId: 'busby-and-fox', brand: 'Busby & Fox', domain: 'www.busbyandfox.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'aym-studio', brand: 'AYM Studio', domain: 'www.aym-studio.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'peregrine', brand: 'Peregrine Clothing', domain: 'www.peregrineclothing.co.uk', currency: 'GBP' },
+  { retailerId: 'bee-inspired', brand: 'Bee Inspired', domain: 'beeinspiredclothing.com', currency: 'GBP' },
+  { retailerId: 'baukjen', brand: 'Baukjen', domain: 'www.baukjen.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'aspiga', brand: 'Aspiga', domain: 'www.aspiga.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'maebe', brand: 'Maebe', domain: 'maebe.co.uk', currency: 'GBP' },
+  { retailerId: 'jaded-london', brand: 'Jaded London', domain: 'www.jadedldn.com', currency: 'GBP' },
+  { retailerId: 'hudson-shoes', brand: 'Hudson Shoes', domain: 'hudsonshoes.com', currency: 'GBP' },
+  { retailerId: 'drakes', brand: 'Drake\'s', domain: 'www.drakes.com', currency: 'GBP', department: 'men' },
 ];
 
 /**
- * The shops Shroo actually shows: only storefronts that price in pounds.
+ * The shops Shroo actually shows: only storefronts that price in pounds,
+ * minus shops still in `AWAITING_OK`.
  *
  * US, Australian and EU storefronts were removed from the feed (Dec 2026):
  * converting a US clearance price to pounds and labelling it "price checked"
@@ -84,4 +115,44 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
  * this too). To bring one back, point its entry at the shop's UK storefront
  * with `currency: 'GBP'` — never re-enable a converted price.
  */
-export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter((s) => s.currency === 'GBP');
+/**
+ * Indie shops lined up but not shown yet, each with what it's waiting on.
+ * Shroo shows a shop's products only with its permission, or once its
+ * affiliate programme (whose product feed comes licensed) approves Shroo.
+ * Delete a line to switch the shop on, then add its domain to the CSP
+ * `connect-src` in `public/_headers` and re-run `captureShops`.
+ */
+export const AWAITING_OK: Record<string, string> = {
+  'lucy-and-yak': 'Your permission (Sovrn pays 1-9%)',
+  'lazy-oaf': 'Your permission',
+  'damson-madder': 'Your permission',
+  'nobodys-child': 'Your permission',
+  'never-fully-dressed': 'Awin approval (programme 21908)',
+  'thought': 'Rakuten approval (MID 39253)',
+  'rokit': 'Your permission (Affiliate Future pays up to 7%)',
+  'wax-london': 'Awin approval (programme 31261); also on Sovrn',
+  'oliver-spencer': 'Your permission (Sovrn pays 7%)',
+  'universal-works': 'Your permission',
+  'folk': 'Your permission',
+  'albam': 'Your permission',
+  'finisterre': 'Your permission',
+  'sugarhill-brighton': 'Awin approval (programme 77924)',
+  'soot-and-ty': 'Awin approval (programme 22323)',
+  'stuart-trevor': 'Awin approval (programme 112972)',
+  'bound': 'Awin approval (programme 22626)',
+  'second-stories': 'Awin approval (programme 114506)',
+  'busby-and-fox': 'Awin approval (programme 99149)',
+  'aym-studio': 'Awin approval (programme 73153)',
+  'peregrine': 'Awin approval (programme 80262)',
+  'bee-inspired': 'Awin approval (programme 126701)',
+  'baukjen': 'Awin approval (programme 117651)',
+  'aspiga': 'Awin approval (programme 30353)',
+  'maebe': 'Awin approval (programme 125114)',
+  'jaded-london': 'Awin approval (programme 35137)',
+  'hudson-shoes': 'Awin approval (programme 125558)',
+  'drakes': 'Awin approval (programme 16843)',
+};
+
+export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
+  (s) => s.currency === 'GBP' && !(s.retailerId in AWAITING_OK),
+);

@@ -73,7 +73,7 @@ describe('store config', () => {
   });
 
   it('keeps the overseas storefronts on file, but never shows them', () => {
-    expect(ALL_SHOPIFY_STORES).toHaveLength(29);
+    expect(ALL_SHOPIFY_STORES).toHaveLength(57);
     expect(storeFor('princess-polly')).toBeUndefined();
     expect(hasLiveSource('Princess Polly')).toBe(false);
   });
