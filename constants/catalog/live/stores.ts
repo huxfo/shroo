@@ -161,6 +161,8 @@ export const REMOVED_STORES = new Set<string>([
  * rather than wait for each one's yes. Add a line to hold a shop back.
  */
 export const AWAITING_OK: Record<string, string> = {
+  bound: 'Its shop blocks automated reads (HTTP 403, 5 Dec 2026), so Shroo can\'t load its products',
+  komodo: 'Its shop blocks automated reads (HTTP 403, 5 Dec 2026), so Shroo can\'t load its products',
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
