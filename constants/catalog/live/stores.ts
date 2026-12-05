@@ -136,7 +136,9 @@ export const REMOVED_STORES = new Set<string>([
  * since 5 Dec 2026: Sam chose to show every lined-up indie shop at launch
  * rather than wait for each one's yes. Add a line to hold a shop back.
  */
-export const AWAITING_OK: Record<string, string> = {};
+export const AWAITING_OK: Record<string, string> = {
+  bound: 'Its product list could not be read on 5 Dec 2026 (0 products); recheck before showing',
+};
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
   (s) => s.currency === 'GBP' && !REMOVED_STORES.has(s.retailerId) && !(s.retailerId in AWAITING_OK),

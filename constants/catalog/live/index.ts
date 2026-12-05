@@ -89,7 +89,8 @@ export function isPlaceholderListing(title: string): boolean {
 
 const byBrand = new Map(SHOPIFY_STORES.map((s) => [s.brand, s]));
 
-function toEntry(r: RawCapture): IndexEntry | undefined {
+/** Exported for tests only. */
+export function toEntry(r: RawCapture): IndexEntry | undefined {
   const store = r.brand ? byBrand.get(r.brand) : undefined;
   if (!store) return undefined;
 

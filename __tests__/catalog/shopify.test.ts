@@ -46,8 +46,8 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows every independent UK shop that sells in pounds (38)', () => {
-    expect(SHOPIFY_STORES).toHaveLength(38);
+  it('shows every independent UK shop that sells in pounds (37)', () => {
+    expect(SHOPIFY_STORES).toHaveLength(37);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
@@ -56,7 +56,6 @@ describe('store config', () => {
         'aym-studio',
         'baukjen',
         'bee-inspired',
-        'bound',
         'busby-and-fox',
         'damson-madder',
         'disturbia',

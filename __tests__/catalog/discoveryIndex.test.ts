@@ -1,5 +1,4 @@
-import { indexEntries, indexEntry } from '@/constants/catalog/live/index';
-import RAW from '@/public/curated-products.json';
+import { indexEntries, toEntry } from '@/constants/catalog/live/index';
 
 /**
  * `createdAt` comes straight off the shop's own `created_at` on the raw
@@ -17,10 +16,18 @@ describe('discovery index — createdAt', () => {
   });
 
   it('leaves createdAt absent, never defaulted, for a raw entry with none', () => {
-    const missing = (RAW as { id?: string; createdAt?: string }[]).filter((r) => !r.createdAt && r.id);
-    expect(missing.length).toBeGreaterThan(0);
-    const matched = missing.map((r) => indexEntry(`cur:${r.id}`)).filter((e) => e !== undefined);
-    expect(matched.length).toBeGreaterThan(0);
-    for (const e of matched) expect(e!.createdAt).toBeUndefined();
+    // A synthetic entry: the nightly refresh gives every real product a date,
+    // so the capture can't be relied on to contain one without.
+    const raw = {
+      id: 'www.oipolloi.com:123456789',
+      brand: 'Oi Polloi',
+      name: 'Heavyweight Crew Neck T-Shirt',
+      url: 'https://www.oipolloi.com/products/heavyweight-crew-neck-t-shirt',
+      image: 'https://cdn.shopify.com/s/files/1/0000/0000/files/tee.jpg',
+      type: 'T-Shirt',
+    };
+    const entry = toEntry(raw);
+    expect(entry).toBeDefined();
+    expect(entry!.createdAt).toBeUndefined();
   });
 });
