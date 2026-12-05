@@ -1,0 +1,13 @@
+# The sign-up notification Worker. Deploy from this folder with `npx wrangler deploy`.
+name = "shroo-notify"
+main = "index.js"
+compatibility_date = "2026-12-01"
+# No public URL: the site's Pages Functions reach it through the NOTIFY service binding only.
+workers_dev = false
+
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+NOTIFY_TO = "contact@shroo.uk"
+NOTIFY_FROM = "notifications@shroo.uk"
