@@ -15,6 +15,7 @@ export const OPERATOR: {
   /** ICO registration number, once registered (ico.org.uk/fee). */
   icoNumber?: string;
 } = {
+  name: 'Shroo',
   address: 'Apartment 98, 1 Advent House, 2 Isaac Way, Manchester M4 7EP',
 };
 
