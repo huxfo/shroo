@@ -106,7 +106,7 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
 
 /**
  * The shops Shroo actually shows: only storefronts that price in pounds,
- * minus `REMOVED_STORES` and shops still in `AWAITING_OK`.
+ * minus shops still in `AWAITING_OK`.
  *
  * US, Australian and EU storefronts were removed from the feed (Dec 2026):
  * converting a US clearance price to pounds and labelling it "price checked"
@@ -115,14 +115,6 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
  * this too). To bring one back, point its entry at the shop's UK storefront
  * with `currency: 'GBP'` — never re-enable a converted price.
  */
-/**
- * UK fast-fashion shops taken off Shroo (Dec 2026): Shroo's niche is
- * independent, indie-style clothing. Oh Polly and Public Desire stay (they
- * pay commission per sale). Kept on file in `ALL_SHOPIFY_STORES`; delete an
- * id here to bring a shop back.
- */
-export const REMOVED_STORES = new Set<string>(['femme-luxe', 'lounge', 'missy-empire', 'rebellious-fashion']);
-
 /**
  * Indie shops lined up but not shown yet, each with what it's waiting on.
  * Shroo shows a shop's products only with its permission, or once its
@@ -162,5 +154,5 @@ export const AWAITING_OK: Record<string, string> = {
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
-  (s) => s.currency === 'GBP' && !REMOVED_STORES.has(s.retailerId) && !(s.retailerId in AWAITING_OK),
+  (s) => s.currency === 'GBP' && !(s.retailerId in AWAITING_OK),
 );
