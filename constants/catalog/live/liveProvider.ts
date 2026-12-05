@@ -40,7 +40,7 @@ import type {
   SearchOptions,
 } from '../types';
 import { cacheGet, cacheHydrate, cachePut, FRESH_MS, isFresh } from './cache';
-import { ensureIndexLoaded, indexEntries, indexEntry, indexEntryByUrl, indexSize, type IndexEntry } from './index';
+import { ensureIndexLoaded, indexEntries, indexEntry, indexEntryByUrl, indexSize, isIndexReady, type IndexEntry } from './index';
 import {
   cartPermalink,
   colorOf,
@@ -275,7 +275,18 @@ async function confirmSoldOut(entry: IndexEntry, first: Product, at: number): Pr
 }
 
 async function doRevalidate(id: string): Promise<RevalidateResult> {
-  const entry = indexEntry(id);
+  let entry = indexEntry(id);
+  // Opened straight onto a page that checks prices (the shopping list, say),
+  // the product list may still be downloading. Wait for it rather than
+  // reporting "couldn't check" for a product that's simply not loaded yet.
+  if (!entry && !isIndexReady()) {
+    try {
+      await ensureIndexLoaded();
+    } catch {
+      // Falls through to "not checked" below; the page shows its own load error.
+    }
+    entry = indexEntry(id);
+  }
   if (!entry) return { ok: false, reason: hasLiveSource(id) ? 'not-checked' : 'no-live-source' };
 
   const at = Date.now();

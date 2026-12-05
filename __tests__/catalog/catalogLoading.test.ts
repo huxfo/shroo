@@ -149,3 +149,18 @@ describe('the website loader (catalogData.web) after a failure', () => {
     warn.mockRestore();
   });
 });
+
+it('a price check asked for before the list has downloaded waits for it, instead of failing', async () => {
+  const { catalog, loader } = catalogWithLoader();
+  loader.failing = false;
+  // Not hydrated yet: the shopping list asks straight away on a direct visit.
+  global.fetch = jest.fn(async () => ({
+    ok: true,
+    status: 200,
+    headers: { get: () => null },
+    json: async () => ({ id: 111, title: 'Satin Slip Dress', handle: 'satin-slip-dress', price: 5500, available: true, options: [], variants: [{ id: 9, price: 5500, available: true }], images: [], type: 'Dresses' }),
+  })) as unknown as typeof fetch;
+  const result = await catalog.revalidateProduct('cur:www.oipolloi.com:111');
+  expect(loader.attempts).toBe(1);
+  expect(result.ok).toBe(true);
+});
