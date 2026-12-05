@@ -238,6 +238,11 @@ export function FaqPage() {
               tell us which one at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>. we can’t promise, but we read everything.
             </Text>
           </Accordion>
+          <Accordion question title="i run a shop. can it be on shroo?">
+            <Text style={s.answer}>
+              if you’re an independent UK clothing shop, <InfoLink href="/list-your-shop">apply to be listed</InfoLink>. it takes a couple of minutes and we read every one.
+            </Text>
+          </Accordion>
         </View>
       </Reveal>
 
