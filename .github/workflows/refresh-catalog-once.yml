@@ -1,0 +1,25 @@
+# One-off: build catalogue files for the newly shown indie shops on this branch, then remove itself.
+name: Refresh catalogue (indie branch, one-off)
+on:
+  push:
+    branches: ['claude/indie-shops-visible-1796468597']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --experimental-strip-types scripts/refreshCatalog.mjs
+      - run: |
+          git config user.name "shroo-catalogue"
+          git config user.email "shroo-catalogue@users.noreply.github.com"
+          git add public/catalog public/curated-products.json
+          git diff --cached --quiet || git commit -m "Catalogue files for the indie shops"
+          git rm -q .github/workflows/refresh-catalog-once.yml
+          git commit -m "Remove the one-off catalogue workflow"
+          git push
