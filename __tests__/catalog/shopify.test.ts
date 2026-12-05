@@ -46,8 +46,8 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows every independent UK shop that sells in pounds (61)', () => {
-    expect(SHOPIFY_STORES).toHaveLength(61);
+  it('shows every independent UK shop that sells in pounds (59)', () => {
+    expect(SHOPIFY_STORES).toHaveLength(59);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
@@ -59,7 +59,6 @@ describe('store config', () => {
         'beaumont-organic',
         'bee-inspired',
         'blackhorse-lane',
-        'bound',
         'busby-and-fox',
         'clints',
         'collectif',
@@ -76,7 +75,6 @@ describe('store config', () => {
         'jigsaw',
         'kates-clothing',
         'killstar',
-        'komodo',
         'lazy-oaf',
         'lucy-and-yak',
         'maebe',
