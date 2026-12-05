@@ -14,7 +14,9 @@ export const OPERATOR: {
   address?: string;
   /** ICO registration number, once registered (ico.org.uk/fee). */
   icoNumber?: string;
-} = {};
+} = {
+  address: 'Apartment 98, 1 Advent House, 2 Isaac Way, Manchester M4 7EP',
+};
 
 /** The date the current terms took effect. Change it whenever the terms change. */
 export const TERMS_EFFECTIVE = '4 December 2026';
