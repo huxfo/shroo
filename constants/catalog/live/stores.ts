@@ -90,7 +90,7 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'sugarhill-brighton', brand: 'Sugarhill Brighton', domain: 'www.sugarhillbrighton.com', currency: 'GBP', department: 'women' },
   { retailerId: 'soot-and-ty', brand: 'Soot and Ty', domain: 'www.sootandty.com', currency: 'GBP' },
   { retailerId: 'stuart-trevor', brand: 'Stuart Trevor', domain: 'stuarttrevor.com', currency: 'GBP' },
-  { retailerId: 'bound', brand: 'bound', domain: 'wearebound.co.uk', currency: 'GBP', department: 'men' },
+  { retailerId: 'bound', brand: 'bound', domain: 'wearebound.com', currency: 'GBP', department: 'men' },
   { retailerId: 'second-stories', brand: 'Second Stories', domain: 'secondstories.co.uk', currency: 'GBP', department: 'women' },
   { retailerId: 'busby-and-fox', brand: 'Busby & Fox', domain: 'www.busbyandfox.com', currency: 'GBP', department: 'women' },
   { retailerId: 'aym-studio', brand: 'AYM Studio', domain: 'www.aym-studio.com', currency: 'GBP', department: 'women' },
@@ -102,6 +102,30 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'jaded-london', brand: 'Jaded London', domain: 'www.jadedldn.com', currency: 'GBP' },
   { retailerId: 'hudson-shoes', brand: 'Hudson Shoes', domain: 'hudsonshoes.com', currency: 'GBP' },
   { retailerId: 'drakes', brand: 'Drake\'s', domain: 'www.drakes.com', currency: 'GBP', department: 'men' },
+  // More indie UK shops (5 Dec 2026), Manchester first. Shown from launch like the rest.
+  { retailerId: 'steranko', brand: 'Steranko', domain: 'www.steranko.co.uk', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'yards-store', brand: 'Yards Store', domain: 'www.yardsstore.com', currency: 'GBP', department: 'men', city: 'Manchester' },
+  { retailerId: 'parasol-store', brand: 'Parasol Store', domain: 'www.parasolstore.co.uk', currency: 'GBP' },
+  { retailerId: 'beaumont-organic', brand: 'Beaumont Organic', domain: 'www.beaumontorganic.com', currency: 'GBP', department: 'women', city: 'Manchester' },
+  { retailerId: 'the-norah-store', brand: 'The Norah Store', domain: 'thenorahstore.com', currency: 'GBP', department: 'women', city: 'Manchester' },
+  { retailerId: 'mcqueen-independent', brand: 'McQueen Independent', domain: 'mcqueenindependent.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'pop-boutique', brand: 'Pop Boutique', domain: 'pop-boutique.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'room-14', brand: 'Room 14 Menswear', domain: 'room14menswear.co.uk', currency: 'GBP', department: 'men' },
+  { retailerId: 'this-thing-of-ours', brand: 'This Thing Of Ours', domain: 'thisthingofours.co.uk', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'clints', brand: 'Clints', domain: 'clints.co', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'permanent-orbit', brand: 'Permanent Orbit', domain: 'permanentorbit.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'sylk', brand: 'SYLK', domain: 'sylk-store.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'community-clothing', brand: 'Community Clothing', domain: 'communityclothing.co.uk', currency: 'GBP' },
+  { retailerId: '2tall', brand: '2tall.com', domain: 'www.2tall.com', currency: 'GBP', department: 'men' },
+  { retailerId: 'blackhorse-lane', brand: 'Blackhorse Lane Ateliers', domain: 'blackhorselane.com', currency: 'GBP' },
+  { retailerId: 'collectif', brand: 'Collectif', domain: 'www.collectif.co.uk', currency: 'GBP' },
+  { retailerId: 'hell-bunny', brand: 'Hell Bunny', domain: 'www.hellbunny.com', currency: 'GBP' },
+  { retailerId: 'monkee-genes', brand: 'Monkee Genes', domain: 'monkeegenes.com', currency: 'GBP' },
+  { retailerId: 'sister-jane', brand: 'Sister Jane', domain: 'www.sisterjane.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'howies', brand: 'howies', domain: 'www.howies.co.uk', currency: 'GBP' },
+  { retailerId: 'komodo', brand: 'Komodo', domain: 'www.komodo.co.uk', currency: 'GBP' },
+  { retailerId: 'run-and-fly', brand: 'Run & Fly', domain: 'www.runandfly.co.uk', currency: 'GBP' },
+  { retailerId: 'silverstick', brand: 'Silverstick', domain: 'www.silverstick.co.uk', currency: 'GBP' },
 ];
 
 /**
@@ -137,7 +161,6 @@ export const REMOVED_STORES = new Set<string>([
  * rather than wait for each one's yes. Add a line to hold a shop back.
  */
 export const AWAITING_OK: Record<string, string> = {
-  bound: 'Its product list could not be read on 5 Dec 2026 (0 products); recheck before showing',
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
