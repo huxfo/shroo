@@ -116,6 +116,22 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
  * with `currency: 'GBP'` — never re-enable a converted price.
  */
 /**
+ * Fast-fashion and big online shops taken off Shroo (Dec 2026, Sam's call):
+ * Shroo is independent UK shops, and the catalogue has to say so on its own.
+ * Jigsaw stays as a premium UK label. Kept on file in `ALL_SHOPIFY_STORES`;
+ * delete an id here to bring a shop back.
+ */
+export const REMOVED_STORES = new Set<string>([
+  'femme-luxe',
+  'lounge',
+  'missy-empire',
+  'rebellious-fashion',
+  'oh-polly',
+  'motel-rocks',
+  'public-desire',
+]);
+
+/**
  * Indie shops lined up but not shown yet, each with what it's waiting on.
  * Shroo shows a shop's products only with its permission, or once its
  * affiliate programme (whose product feed comes licensed) approves Shroo.
@@ -154,5 +170,5 @@ export const AWAITING_OK: Record<string, string> = {
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
-  (s) => s.currency === 'GBP' && !(s.retailerId in AWAITING_OK),
+  (s) => s.currency === 'GBP' && !REMOVED_STORES.has(s.retailerId) && !(s.retailerId in AWAITING_OK),
 );

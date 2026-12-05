@@ -1,7 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { ErrorScreen } from '@/components/ErrorScreen';
 import { ProductTile, tileImageHeight, type TileItem } from '@/components/ProductTile';
@@ -147,6 +147,24 @@ function RealDiscoverScreen() {
   const { sizeTop, sizeBottom, measurements } = useStylePreferences();
   const fit = useMemo(() => ({ sizeTop, sizeBottom, measurements }), [sizeTop, sizeBottom, measurements]);
   const { entries: searchHistory, record } = useSearchHistory();
+
+  // Searches have their own address (`/?q=denim+jacket`), so a result can be
+  // shared or bookmarked. A link with ?q= runs that search; running or
+  // clearing one keeps the address bar in step.
+  const { q: linkedQuery } = useLocalSearchParams<{ q?: string }>();
+  const fromLink = typeof linkedQuery === 'string' ? linkedQuery.trim().slice(0, 200) : '';
+  const appliedLink = useRef(false);
+  useEffect(() => {
+    if (appliedLink.current) return;
+    appliedLink.current = true;
+    if (fromLink && !(submitted && query === fromLink)) setSearch(fromLink, []);
+  }, [fromLink, submitted, query, setSearch]);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined' || !appliedLink.current) return;
+    if (window.location.pathname !== '/') return;
+    const want = submitted && query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : '/';
+    if (`${window.location.pathname}${window.location.search}` !== want) window.history.replaceState(window.history.state, '', want);
+  }, [submitted, query]);
 
   const COLS = useGridColumns(2, 5);
   // The menu, search and wardrobe / profile live in the top bar

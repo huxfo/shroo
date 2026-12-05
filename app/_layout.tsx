@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
 import { Notice } from '@/components/Notice';
 import { StorageNotice } from '@/components/StorageNotice';
+import { ConsentBanner } from '@/components/ConsentBanner';
 import { WardrobePickerProvider } from '@/components/WardrobePicker';
 import { SiteHeader } from '@/components/web/SiteHeader';
 import { webSafeTokenCache } from '@/constants/auth';
@@ -162,7 +163,7 @@ function ThemedNavigator() {
     if (Platform.OS !== 'web') return;
     if (SELF_TITLED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return; // the page names itself (usePageTitle)
     const name = INFO_PAGES[pathname] ?? APP_PAGES[pathname];
-    document.title = name ? `${name} · Shroo` : pathname.startsWith('/wardrobe/') ? 'Wardrobe · Shroo' : 'Shroo · every shop in one place';
+    document.title = name ? `${name} · Shroo` : pathname.startsWith('/wardrobe/') ? 'Wardrobe · Shroo' : 'Shroo · every retailer, all in one place';
   }, [pathname]);
 
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked
@@ -212,6 +213,7 @@ function ThemedNavigator() {
         </Stack>
       </View>
       {introDone && <StorageNotice />}
+      {introDone && <ConsentBanner />}
       <Notice />
       {!introDone && <BootSplash onDone={() => setIntroDone(true)} />}
     </>

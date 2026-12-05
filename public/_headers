@@ -20,3 +20,8 @@
 
 /health.txt
   Cache-Control: no-store
+
+# The catalogue files change once a night (scripts/refreshCatalog.mjs): let
+# browsers reuse them for an hour instead of re-downloading on every page.
+/catalog/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

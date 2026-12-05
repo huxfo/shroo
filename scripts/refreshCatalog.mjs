@@ -1,0 +1,122 @@
+/**
+ * Rebuilds the catalogue Shroo searches, from every shop it shows.
+ *
+ *   node --experimental-strip-types scripts/refreshCatalog.mjs
+ *
+ * Reads each visible shop's public Shopify `products.json` and writes one file
+ * per shop to `public/catalog/<retailerId>.json`, plus `public/catalog/index.json`
+ * listing the shops and when each was read. Runs every night from
+ * `.github/workflows/refresh-catalog.yml`, so the list of pieces is never more
+ * than a day old. Prices and stock a shopper actually sees are still read live
+ * from the shop as each piece appears (`functions/api/live`); the prices here
+ * only order search results until that live answer arrives.
+ *
+ * A shop that can't be read keeps yesterday's file rather than vanishing.
+ */
+
+import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { SHOPIFY_STORES, storeBase } from '../constants/catalog/live/stores.ts';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = join(ROOT, 'public/catalog');
+const MAX_PAGES = 6;
+const PER_SHOP = 700;
+
+async function products(store) {
+  const all = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const res = await fetch(`${storeBase(store)}/products.json?limit=250&page=${page}`, {
+      headers: { 'User-Agent': 'Shroo catalogue (+https://shroo.uk/how-it-works)', accept: 'application/json' },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) {
+      if (page === 1) throw new Error(`HTTP ${res.status}`);
+      break;
+    }
+    const batch = (await res.json()).products ?? [];
+    all.push(...batch);
+    if (batch.length < 250) break;
+    // Be gentle: small shops rate-limit fast paging.
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return all;
+}
+
+const SIZE_OPTION = /^(size|taille|waist|shoe size)$/i;
+const COLOUR_OPTION = /^(colou?r|couleur)$/i;
+
+export function toEntry(p, store) {
+  const images = (p.images ?? []).map((i) => i.src).filter(Boolean).slice(0, 6);
+  if (!images.length) return null;
+  const variants = p.variants ?? [];
+  if (!variants.some((v) => v.available)) return null; // nothing to buy
+  const sizeIdx = (p.options ?? []).findIndex((o) => SIZE_OPTION.test(o.name));
+  const colourIdx = (p.options ?? []).findIndex((o) => COLOUR_OPTION.test(o.name));
+  const sizeOf = (v) => (sizeIdx >= 0 ? v[`option${sizeIdx + 1}`] : undefined);
+  const prices = variants.map((v) => Number(v.price)).filter((n) => n > 0);
+  const compare = variants.map((v) => Number(v.compare_at_price)).filter((n) => n > 0);
+  const price = prices.length ? Math.min(...prices) : undefined;
+  const was = compare.length && price !== undefined && Math.max(...compare) > price ? Math.max(...compare) : undefined;
+  const tags = (Array.isArray(p.tags) ? p.tags.join(' ') : p.tags ?? '').toLowerCase();
+  const meta = `${p.product_type ?? ''} ${tags}`;
+  const gender = /\bwom[ae]n'?s?\b|\bladies\b/.test(meta) ? 'women' : /\bm[ae]n'?s?\b/.test(meta) ? 'men' : undefined;
+  return {
+    id: `${store.domain}:${p.id}`,
+    brand: store.brand,
+    name: p.title.trim(),
+    url: `${storeBase(store)}/products/${p.handle}`,
+    image: images[0],
+    images,
+    type: p.product_type || null,
+    createdAt: p.created_at,
+    ...(gender ? { gender } : {}),
+    ...(price !== undefined
+      ? {
+          price,
+          wasPrice: was ?? null,
+          onSale: !!was,
+          currency: 'GBP',
+          color: colourIdx >= 0 ? variants[0]?.[`option${colourIdx + 1}`] ?? null : null,
+          sizes: sizeIdx >= 0 ? [...new Set(variants.map(sizeOf).filter(Boolean))] : [],
+          sizesInStock: sizeIdx >= 0 ? [...new Set(variants.filter((v) => v.available).map(sizeOf).filter(Boolean))] : [],
+        }
+      : {}),
+  };
+}
+
+async function main() {
+  const indexFile = join(DIR, 'index.json');
+  const previous = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { shops: [] };
+  const shops = [];
+  for (const store of SHOPIFY_STORES) {
+    const file = `${store.retailerId}.json`;
+    try {
+      const got = (await products(store)).map((p) => toEntry(p, store)).filter(Boolean).slice(0, PER_SHOP);
+      if (!got.length) throw new Error('no products');
+      writeFileSync(join(DIR, file), JSON.stringify(got));
+      shops.push({ id: store.retailerId, file, count: got.length, readAt: new Date().toISOString() });
+      console.log(`${store.brand.padEnd(22)} ${got.length}`);
+    } catch (e) {
+      const old = previous.shops.find((s) => s.id === store.retailerId);
+      if (old && existsSync(join(DIR, file))) {
+        shops.push(old);
+        console.warn(`${store.brand.padEnd(22)} kept yesterday's file (${e.message})`);
+      } else {
+        console.warn(`${store.brand.padEnd(22)} skipped (${e.message})`);
+      }
+    }
+  }
+  // Shops no longer shown leave the catalogue completely.
+  const keep = new Set(shops.map((s) => s.file).concat('index.json'));
+  for (const f of readdirSync(DIR)) if (f.endsWith('.json') && !keep.has(f)) unlinkSync(join(DIR, f));
+  writeFileSync(indexFile, JSON.stringify({ builtAt: new Date().toISOString(), shops }, null, 1));
+  // The phone app bundles one combined file (`constants/catalog/live/catalogData.ts`); keep it in step.
+  const combined = shops.flatMap((s) => JSON.parse(readFileSync(join(DIR, s.file), 'utf8')));
+  writeFileSync(join(ROOT, 'public/curated-products.json'), JSON.stringify(combined));
+  if (!shops.length) process.exit(1);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

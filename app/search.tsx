@@ -1,4 +1,5 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,6 +21,11 @@ export default function SearchScreen() {
   const close = useClose('/');
   const wide = useIsWideWeb();
   const s = useThemedStyles(makeStyles);
+  // A shared /search?q=... link goes straight to the results, which live on the home page.
+  const { q } = useLocalSearchParams<{ q?: string }>();
+  useEffect(() => {
+    if (typeof q === 'string' && q.trim()) router.replace({ pathname: '/', params: { q: q.trim().slice(0, 200) } });
+  }, [q, router]);
 
   return (
     <SafeAreaView style={s.screen} edges={Platform.OS === 'web' ? [] : ['top', 'bottom']}>

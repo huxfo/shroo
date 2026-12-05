@@ -24,10 +24,10 @@ describe('routeKeyForFile', () => {
 
 describe('homeDescription', () => {
   it('is built from the live retailer count, never a hardcoded name list', () => {
-    expect(homeDescription(27)).toContain('27 retailers');
+    expect(homeDescription(27)).toContain('27 independent UK clothing shops');
     expect(homeDescription(27)).not.toMatch(/Princess Polly|Edikted|White Fox|Motel Rocks|Oh Polly/);
     // Changing the count changes the copy — proves it's computed, not frozen text.
-    expect(homeDescription(30)).toContain('30 retailers');
+    expect(homeDescription(30)).toContain('30 independent UK clothing shops');
   });
 });
 
@@ -83,7 +83,7 @@ describe('applyMetadataToHtml', () => {
   it('replaces title, description, canonical and OG/Twitter tags for an indexable route', () => {
     const out = applyMetadataToHtml(SHELL, routes['/search']);
     expect(out).toContain('<title>Search — Shroo</title>');
-    expect(out).toContain('content="Search real stock and prices across every shop Shroo reads, in one place."');
+    expect(out).toContain('content="Search independent UK clothing shops in one place, with prices and stock checked live with each shop."');
     expect(out).toContain('href="https://shroo.uk/search"');
     expect(out).not.toContain('OLD TITLE');
     expect(out).not.toContain('OLD DESC');

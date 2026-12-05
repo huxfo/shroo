@@ -22,11 +22,11 @@ export function ClosingBand({ wide, pad, onDepartment, onShop }: { wide: boolean
       <View style={s.tape} importantForAccessibility="no-hide-descendants" aria-hidden>
         <Marquee speed={wide ? 52 : 38} reverse>
           <Display size={wide ? 34 : 22} color={Brand.red} header={false} style={s.tapeText}>
-            find your fit
+            shop independent
           </Display>
           <View style={s.tapeDot} />
           <Display size={wide ? 34 : 22} color={Brand.red} header={false} style={s.tapeText}>
-            define your style
+            buy direct
           </Display>
           <View style={s.tapeDot} />
         </Marquee>
@@ -35,7 +35,7 @@ export function ClosingBand({ wide, pad, onDepartment, onShop }: { wide: boolean
       <Reveal style={[s.inner, { paddingHorizontal: pad, paddingVertical: wide ? 88 : 52 }]}>
         <Kicker>that’s the magazine</Kicker>
         <Display size={wide ? 104 : 46} color={Brand.red} align="center" style={s.title}>
-          {'now go\nfind your fit.'}
+          {'now go\nshop independent.'}
         </Display>
         <View style={[s.doors, { flexDirection: wide ? 'row' : 'column', alignSelf: wide ? 'center' : 'stretch' }]}>
           <Button label="shop women" onPress={() => onDepartment('women')} variant="outline" size="lg" arrow role="link" full={!wide} />

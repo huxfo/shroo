@@ -199,10 +199,10 @@ export function DepartmentShop({ department }: { department: Department }) {
   const title = kind ? kind.label : department === 'all' ? 'everything' : department;
   const kicker = kind
     ? department === 'all'
-      ? 'every shop'
+      ? 'every indie shop'
       : `${department}’s`
     : department === 'all'
-      ? 'every shop, one place'
+      ? 'independent shops, one place'
       : `the ${department}’s shop`;
   // Noot's capitals are a little over half as wide as they are tall: the biggest
   // size that keeps the title on one line on a desktop, two on a phone.

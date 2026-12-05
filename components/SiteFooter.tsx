@@ -11,6 +11,7 @@ import { Dur, Ease, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
+import { TAGLINE } from '@/constants/positioning';
 
 /**
  * The site footer — about, contact, privacy and the other housekeeping pages,
@@ -28,6 +29,7 @@ export const SITE_SECTIONS: { title: string; links: { label: string; href: Href 
   {
     title: 'shroo',
     links: [
+      { label: 'the shops', href: '/shops' },
       { label: 'about', href: '/about' },
       { label: 'how it works', href: '/how-it-works' },
       { label: 'contact', href: '/contact' },
@@ -79,9 +81,9 @@ export function SiteFooter() {
         <View style={[s.top, wide && s.topWide]}>
           <Reveal style={[s.pitch, wide && s.pitchWide]}>
             <Display size={wide ? 58 : 36} color={Brand.offWhite} header={false}>
-              {'every shop.\none place.'}
+              {'independent shops.\none place.'}
             </Display>
-            <Text style={s.pitchText}>shroo searches the shops so you don’t have to. find it here, then buy it from the shop itself.</Text>
+            <Text style={s.pitchText}>independent UK shops, Manchester first, searched in one go. find it here, then buy it from the shop itself.</Text>
             <Button label="shop everything" onPress={() => router.push('/shop/all')} variant="onRed" arrow role="link" style={s.pitchButton} />
           </Reveal>
 
@@ -122,7 +124,7 @@ export function SiteFooter() {
 
         <View style={[s.bottom, wide && s.bottomWide]}>
           <Text style={s.copy} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            © {new Date().getFullYear()} Shroo · find your fit, define your style
+            © {new Date().getFullYear()} Shroo · {TAGLINE}
           </Text>
           {Platform.OS === 'web' && (
             <Pressable onPress={toTop} accessibilityRole="button" accessibilityLabel="back to the top of the page" style={s.topLink}>

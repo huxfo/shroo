@@ -105,7 +105,9 @@ export default function ShoppingListScreen() {
         // shop no longer carries, naturally falls out via `excluded` below —
         // never silently assumed to still be buyable.
         const lines = rows.map((r) => ({
-          product: verified[r.item.id] ?? r.item,
+          // The live product carries the variant ids; the saved item carries
+          // the size the shopper chose. The cart link needs both.
+          product: verified[r.item.id] ? { ...verified[r.item.id], size: r.item.size } : r.item,
           quantity: 1,
         }));
         return {
@@ -130,8 +132,8 @@ export default function ShoppingListScreen() {
   const checkLine = checking
     ? `re-checking · ${answered} of ${list.length}`
     : unreached
-      ? `${list.length - unreached} of ${list.length} re-checked · ${unreached} unreachable`
-      : `all ${list.length} re-checked`;
+      ? `${list.length - unreached} of ${list.length} live · ${unreached} couldn’t be checked`
+      : `all ${list.length} prices live`;
 
   // Pass anything we can tell has drifted back to the catalog provider.
   useEffect(() => {
@@ -383,7 +385,7 @@ export default function ShoppingListScreen() {
                                       {r.notListed && <Text style={[s.flag, s.flagWarn]}>{g.brand} no longer lists this</Text>}
                                       {r.soldOut && <Text style={[s.flag, s.flagWarn]}>sold out at {g.brand}</Text>}
                                       {r.sizeGone && <Text style={[s.flag, s.flagWarn]}>size {r.item.size} is sold out</Text>}
-                                      {r.checkFailed && <Text style={s.flag}>couldn’t check {g.brand} just now</Text>}
+                                      {r.checkFailed && <Text style={s.flag}>{g.brand} didn’t answer just now. open it to see the price at the shop.</Text>}
                                     </View>
                                   )}
                                 </>
@@ -434,6 +436,11 @@ export default function ShoppingListScreen() {
                               : `adds everything to ${g.brand}’s own cart at once — you still pay ${g.brand} directly, with whatever payment methods they offer.`}
                           </Text>
                         </View>
+                      )}
+                      {!g.cartLink && g.rows.some((r) => !r.item.size) && (
+                        <Text style={s.buyAllNote}>
+                          pick a size on {g.rows.length === 1 ? 'this piece' : 'each piece'} and save it again to use “buy all” at {g.brand}, or open {g.rows.length === 1 ? 'it' : 'them'} above.
+                        </Text>
                       )}
                       {g.cartLink && g.cartLink.excluded.length > 0 && (
                         <Text style={s.buyAllNote}>

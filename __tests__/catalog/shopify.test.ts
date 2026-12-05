@@ -19,7 +19,7 @@ import {
   variantIdFor,
   variantIdsBySize,
 } from '@/constants/catalog/live/shopify';
-import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
+import { ALL_SHOPIFY_STORES, REMOVED_STORES } from '@/constants/catalog/live/stores';
 
 import LIST from '../fixtures/shopifyList.json';
 import DETAIL from '../fixtures/shopifyDetail.json';
@@ -46,30 +46,30 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows only the seventeen shops that sell in pounds on a UK storefront', () => {
-    expect(SHOPIFY_STORES).toHaveLength(17);
+  it('shows only the ten independent shops that sell in pounds on a UK storefront', () => {
+    expect(SHOPIFY_STORES).toHaveLength(10);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
         'disturbia',
-        'femme-luxe',
         'jigsaw',
         'kates-clothing',
         'killstar',
-        'lounge',
-        'missy-empire',
-        'motel-rocks',
-        'oh-polly',
         'oi-polloi',
         'percival',
         'private-white-vc',
-        'public-desire',
         'punk-rock-shop',
-        'rebellious-fashion',
         'represent',
         'rollersnakes',
       ].sort(),
     );
+  });
+
+  it('keeps the fast-fashion shops on file but never shows them', () => {
+    for (const id of REMOVED_STORES) {
+      expect(ALL_SHOPIFY_STORES.some((s) => s.retailerId === id)).toBe(true);
+      expect(storeFor(id)).toBeUndefined();
+    }
   });
 
   it('keeps the overseas storefronts on file, but never shows them', () => {
@@ -79,13 +79,14 @@ describe('store config', () => {
   });
 
   it('resolves a store by id, brand or domain', () => {
-    expect(storeFor('oh-polly')?.brand).toBe('Oh Polly');
-    expect(storeFor('Oh Polly')?.domain).toBe('www.ohpolly.com');
-    expect(storeFor('www.ohpolly.com')?.retailerId).toBe('oh-polly');
+    expect(storeFor('oi-polloi')?.brand).toBe('Oi Polloi');
+    expect(storeFor('Oi Polloi')?.domain).toBe('www.oipolloi.com');
+    expect(storeFor('www.oipolloi.com')?.retailerId).toBe('oi-polloi');
   });
 
   it('knows which retailers it cannot read', () => {
-    expect(hasLiveSource('Oh Polly')).toBe(true);
+    expect(hasLiveSource('Oi Polloi')).toBe(true);
+    expect(hasLiveSource('Oh Polly')).toBe(false);
     // H&M and Zara publish no readable stock — they must never look checkable.
     expect(hasLiveSource('H&M')).toBe(false);
     expect(hasLiveSource('Zara')).toBe(false);
@@ -93,8 +94,8 @@ describe('store config', () => {
 
   it('records the right currency per shop', () => {
     expect(ALL_SHOPIFY_STORES.find((s) => s.retailerId === 'princess-polly')?.currency).toBe('USD');
-    expect(storeFor('motel-rocks')?.currency).toBe('GBP');
-    expect(storeFor('oh-polly')?.currency).toBe('GBP');
+    expect(storeFor('percival')?.currency).toBe('GBP');
+    expect(storeFor('jigsaw')?.currency).toBe('GBP');
   });
 });
 

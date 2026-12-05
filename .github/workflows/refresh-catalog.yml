@@ -1,0 +1,38 @@
+# Every night, re-read every shop Shroo shows and commit the fresh catalogue.
+# The commit lands on main, so Cloudflare Pages redeploys the site with it.
+name: Refresh catalogue
+
+on:
+  schedule:
+    - cron: '17 3 * * *' # 03:17 UTC, every night
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read every shop
+        run: node --experimental-strip-types scripts/refreshCatalog.mjs
+      - name: Commit if anything changed
+        run: |
+          git config user.name "shroo-catalogue"
+          git config user.email "shroo-catalogue@users.noreply.github.com"
+          git add public/catalog public/curated-products.json
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Nightly catalogue refresh"
+            git push
+          fi

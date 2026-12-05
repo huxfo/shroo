@@ -39,7 +39,7 @@
 import { decimalToMinor } from '@/constants/money';
 
 import { knownAvailability, unknownAvailability, type Availability } from '../availability';
-import { catalogApiUrl } from './catalogApi';
+import { catalogApiUrl, liveCheckBase } from './catalogApi';
 import { SHOPIFY_STORES, storeBase, type ShopifyStore } from './stores';
 
 // ---------------------------------------------------------------------------
@@ -618,7 +618,7 @@ export async function fetchProduct(store: ShopifyStore, handle: string, options?
   // With Shroo's server online, ask it rather than the shop: the visitor's
   // browser then only ever talks to Shroo (no IP shared with 20+ shops, and
   // one cached read serves everyone). Without one, read the shop directly.
-  const api = catalogApiUrl();
+  const api = liveCheckBase();
   const url = api
     ? `${api}/live/${store.domain}/${encodeURIComponent(handle)}${options?.fresh ? '?fresh=1' : ''}`
     : `${storeBase(store)}/products/${encodeURIComponent(handle)}.js${options?.fresh ? `?shroo=${Date.now()}` : ''}`;

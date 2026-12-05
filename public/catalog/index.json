@@ -1,0 +1,65 @@
+{
+ "builtAt": "2026-12-04T12:13:02.000Z",
+ "shops": [
+  {
+   "id": "jigsaw",
+   "file": "jigsaw.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "percival",
+   "file": "percival.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "killstar",
+   "file": "killstar.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "disturbia",
+   "file": "disturbia.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "kates-clothing",
+   "file": "kates-clothing.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "punk-rock-shop",
+   "file": "punk-rock-shop.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "rollersnakes",
+   "file": "rollersnakes.json",
+   "count": 649,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "represent",
+   "file": "represent.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "private-white-vc",
+   "file": "private-white-vc.json",
+   "count": 238,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  },
+  {
+   "id": "oi-polloi",
+   "file": "oi-polloi.json",
+   "count": 700,
+   "readAt": "2026-12-04T12:13:02.000Z"
+  }
+ ]
+}

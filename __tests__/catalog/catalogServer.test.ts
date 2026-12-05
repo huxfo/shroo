@@ -32,10 +32,41 @@ function loadWebCapture(apiUrl: string | undefined, answer: (url: string) => Rep
 const SERVER_LIST = [{ id: 'shop.example:1', name: 'Fresh from the server' }];
 const BUNDLED_LIST = [{ id: 'shop.example:2', name: 'Bundled snapshot' }];
 
-it('uses only the bundled list when no server is configured', async () => {
-  const { load, urls } = loadWebCapture(undefined, () => reply(200, BUNDLED_LIST));
+const SHOP_A = [{ id: 'a.example:1', name: 'From shop A' }];
+const SHOP_B = [{ id: 'b.example:1', name: 'From shop B' }];
+
+it('loads one small file per shop when no server is configured', async () => {
+  const { load, urls } = loadWebCapture(undefined, (url) =>
+    url === '/catalog/index.json'
+      ? reply(200, { shops: [{ file: 'shop-a.json' }, { file: 'shop-b.json' }] })
+      : url === '/catalog/shop-a.json'
+        ? reply(200, SHOP_A)
+        : url === '/catalog/shop-b.json'
+          ? reply(200, SHOP_B)
+          : reply(200, BUNDLED_LIST),
+  );
+  expect(await load()).toEqual([...SHOP_A, ...SHOP_B]);
+  expect(urls).toEqual(['/catalog/index.json', '/catalog/shop-a.json', '/catalog/shop-b.json']);
+});
+
+it('leaves out a shop whose file fails, rather than failing the page', async () => {
+  const { load } = loadWebCapture(undefined, (url) =>
+    url === '/catalog/index.json' ? reply(200, { shops: [{ file: 'shop-a.json' }, { file: 'shop-b.json' }] }) : url === '/catalog/shop-a.json' ? reply(200, SHOP_A) : reply(503, {}),
+  );
+  expect(await load()).toEqual(SHOP_A);
+});
+
+it('ignores a file name in the index that is not a plain shop file', async () => {
+  const { load, urls } = loadWebCapture(undefined, (url) =>
+    url === '/catalog/index.json' ? reply(200, { shops: [{ file: '../secrets.json' }, { file: 'shop-a.json' }] }) : url === '/catalog/shop-a.json' ? reply(200, SHOP_A) : reply(404, {}),
+  );
+  expect(await load()).toEqual(SHOP_A);
+  expect(urls).not.toContain('/catalog/../secrets.json');
+});
+
+it('falls back to the single bundled list when the per-shop files are missing', async () => {
+  const { load } = loadWebCapture(undefined, (url) => (url === '/curated-products.json' ? reply(200, BUNDLED_LIST) : reply(404, {})));
   expect(await load()).toEqual(BUNDLED_LIST);
-  expect(urls).toEqual(['/curated-products.json']);
 });
 
 it('uses the server\'s fresh list when one is configured', async () => {

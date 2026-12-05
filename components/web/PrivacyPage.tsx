@@ -1,7 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
-import { catalogApiUrl } from '@/constants/catalog/live/catalogApi';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { OPERATOR } from '@/constants/legal';
 import { Fonts, type Palette } from '@/constants/theme';
@@ -18,7 +17,8 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 const LAST_UPDATED = '4 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
-const VIA_SERVER = Boolean(catalogApiUrl());
+// The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
+const VIA_SERVER = true;
 
 export function PrivacyPage() {
   const s = useThemedStyles(makeStyles);
@@ -46,12 +46,12 @@ export function PrivacyPage() {
       <InfoSection title="on this website">
         <P>
           {VIA_SERVER
-            ? 'on this website, prices, sizes and stock are checked by shroo’s own server, which asks each shop on your behalf. your browser only talks to shroo, so the shops don’t see your IP address while you browse. like any website, the server’s hosting provider keeps basic request logs (IP address, time and page) for a short time to keep the service secure.'
+            ? 'on this website, prices, sizes and stock are checked by shroo’s own price checker, which asks each shop on your behalf. your browser only talks to shroo, so the shops don’t see your IP address while you browse. like any website, the server’s hosting provider keeps basic request logs (IP address, time and page) for a short time to keep the service secure.'
             : 'on this website, your browser reads prices, sizes and stock straight from each shop’s own site while you browse, the same as visiting their site directly, so each shop can see your IP address. nothing about that passes through us.'}
         </P>
         <P>
           tapping “buy” takes you to the shop’s own page to finish there; this site doesn’t process payments. some of those links go through an affiliate network (such as Skimlinks, Sovrn or Rakuten
-          Advertising) so that shroo can earn a commission if you buy. the network records that you followed the link, usually with a cookie on its own site, under its own privacy policy. it doesn’t cost you anything.
+          Advertising) so that shroo can earn a commission if you buy, but only if you’ve said yes to affiliate links on the cookie banner. the network records that you followed the link, usually with a cookie on its own site, under its own privacy policy. it doesn’t cost you anything.
         </P>
         <P>
           beyond that, this site doesn’t collect anything from you right now — no analytics, no advertising trackers — though whoever hosts this site may keep basic server logs (like any website does) that we
