@@ -454,11 +454,6 @@ function RealDiscoverScreen() {
                       <FilterChip key={f.key} label={f.label} on={filters[f.key]} onPress={() => setFilters((x) => ({ ...x, [f.key]: !x[f.key] }))} />
                     ))}
                   </View>
-                  {affiliateLinksEnabled() && sort === 'relevance' ? (
-                    <Text style={s.rankNote} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                      shops that pay shroo a commission get a small boost in this order. closer matches always come first.
-                    </Text>
-                  ) : null}
                 </View>
               ) : (
                 <View style={s.fullBleed}>

@@ -38,6 +38,22 @@ export function catalogApiUrl(): string | undefined {
 }
 
 /**
+ * Where live price and stock checks go. The catalogue server when one is
+ * configured; otherwise, on the published website, Shroo's own price checker
+ * (`/api/live/...`, a Cloudflare Pages Function in `functions/`), which ships
+ * with the site itself. Only in development, or in the native app with no
+ * server, does the browser or phone ask each shop directly.
+ */
+export function liveCheckBase(
+  isWeb = typeof document !== 'undefined',
+  isDev = typeof __DEV__ !== 'undefined' && __DEV__,
+): string | undefined {
+  if (API_URL) return API_URL;
+  if (isWeb && !isDev) return '/api';
+  return undefined;
+}
+
+/**
  * The server's current product list, or `undefined` if there's no server
  * configured or it didn't answer properly in time — the caller then falls
  * back to the bundled list. Never throws.

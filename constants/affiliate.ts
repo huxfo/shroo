@@ -96,11 +96,8 @@ export function affiliateUrl(
  * you change how it works.
  */
 export const EARNING_SHOP_BOOST: Record<string, number> = {
-  'www.ohpolly.com': 0.5,
-  'www.publicdesire.com': 0.5,
-  'representclo.com': 0.5,
-  'www.jigsaw-online.com': 0.25,
-  'www.percivalclo.com': 0.25,
+  // Empty on purpose (Dec 2026, Sam's call): every shop is ranked on the same
+  // terms, whatever it pays. The legal page says so; change both together.
 };
 
 /** The ranking boost for a shop (by domain), or 0 when it earns nothing or no network is switched on. */
