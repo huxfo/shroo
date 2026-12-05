@@ -46,28 +46,56 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows only the seventeen shops that sell in pounds on a UK storefront', () => {
-    expect(SHOPIFY_STORES).toHaveLength(17);
+  it('shows every UK shop that sells in pounds', () => {
+    expect(SHOPIFY_STORES).toHaveLength(45);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
+        'albam',
+        'aspiga',
+        'aym-studio',
+        'baukjen',
+        'bee-inspired',
+        'bound',
+        'busby-and-fox',
+        'damson-madder',
         'disturbia',
+        'drakes',
         'femme-luxe',
+        'finisterre',
+        'folk',
+        'hudson-shoes',
+        'jaded-london',
         'jigsaw',
         'kates-clothing',
         'killstar',
+        'lazy-oaf',
         'lounge',
+        'lucy-and-yak',
+        'maebe',
         'missy-empire',
         'motel-rocks',
+        'never-fully-dressed',
+        'nobodys-child',
         'oh-polly',
         'oi-polloi',
+        'oliver-spencer',
         'percival',
+        'peregrine',
         'private-white-vc',
         'public-desire',
         'punk-rock-shop',
         'rebellious-fashion',
         'represent',
+        'rokit',
         'rollersnakes',
+        'second-stories',
+        'soot-and-ty',
+        'stuart-trevor',
+        'sugarhill-brighton',
+        'thought',
+        'universal-works',
+        'wax-london',
       ].sort(),
     );
   });
