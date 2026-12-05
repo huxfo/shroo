@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
 import { affiliateUrl } from '@/constants/affiliate';
+import { affiliateConsent } from '@/constants/consent';
 import { reportError } from '@/constants/errorReporting';
 import { tell } from '@/constants/notice';
 
@@ -29,8 +30,10 @@ type OpenOpts = {
  */
 export async function openExternal(url: unknown, opts: OpenOpts = {}): Promise<boolean> {
   const plain = isValidHttpUrl(url) ? url : isValidHttpUrl(opts.fallbackUrl) ? opts.fallbackUrl : null;
-  // Links to a listed shop go via the affiliate network when one is set up (see `constants/affiliate.ts`).
-  const target = plain ? affiliateUrl(plain) : null;
+  // Links to a listed shop go via the affiliate network when one is set up
+  // (see `constants/affiliate.ts`), and only if the shopper has agreed to it
+  // (`constants/consent.ts`). Otherwise straight to the shop.
+  const target = plain ? (affiliateConsent() === 'yes' ? affiliateUrl(plain) : plain) : null;
   const what = opts.label ? `“${opts.label}”` : 'this item';
 
   if (!target) {

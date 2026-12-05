@@ -77,13 +77,16 @@ describe('before anything is checked', () => {
     const ids = liveCatalog.listRetailers().map((r) => r.id);
     expect(ids).not.toContain('hm');
     expect(ids).not.toContain('zara');
-    expect(ids).toContain('oh-polly');
+    expect(ids).toContain('oi-polloi');
+    // Fast-fashion shops were taken off Shroo.
+    expect(ids).not.toContain('oh-polly');
     // Overseas storefronts are no longer shown (prices weren't UK prices).
     expect(ids).not.toContain('princess-polly');
   });
 
   it('reports which retailers are verifiable', () => {
-    expect(canVerifyRetailer('oh-polly')).toBe(true);
+    expect(canVerifyRetailer('oi-polloi')).toBe(true);
+    expect(canVerifyRetailer('oh-polly')).toBe(false);
     expect(canVerifyRetailer('princess-polly')).toBe(false);
     expect(canVerifyRetailer('hm')).toBe(false);
   });

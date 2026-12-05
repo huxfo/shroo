@@ -15,6 +15,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 import { OPERATOR, TERMS_EFFECTIVE } from '@/constants/legal';
+import { setAffiliateConsent, useAffiliateConsent } from '@/constants/consent';
 
 /**
  * The housekeeping pages that are words rather than a form: about, how it
@@ -65,17 +66,17 @@ export function AboutPage() {
   const s = useThemedStyles(makeStyles);
   const wide = useIsWideWeb();
   return (
-    <InfoShell title="about" intro="shroo is one place to look through a lot of clothes shops at once. you find the piece here; you buy it from the shop that sells it.">
+    <InfoShell title="about" intro="shroo puts independent UK clothing shops in one place, Manchester first. you find the piece here; you buy it from the shop that sells it.">
       <Reveal style={[s.facts, wide && s.factsWide]}>
         <View style={[s.fact, wide && s.factWide]}>
           <CountUp value={SHOPIFY_STORES.length} style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
-          <Text style={s.factText}>shops in one search</Text>
+          <Text style={s.factText}>independent shops in one search</Text>
         </View>
         <View style={[s.fact, wide && s.factWide]}>
           <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             LIVE
           </Text>
-          <Text style={s.factText}>prices and stock, read from each shop as you browse</Text>
+          <Text style={s.factText}>prices and stock, checked with each shop as a piece appears</Text>
         </View>
         <View style={[s.fact, wide && s.factWide]}>
           <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -87,16 +88,16 @@ export function AboutPage() {
 
       <InfoSection title="what it is">
         <P>
-          looking for one jacket can mean opening a dozen shops in a dozen tabs. shroo does the looking for you: one search, one feed, {SHOPIFY_STORES.length} shops — mainstream and alternative fashion side by
-          side.
+          the best clothes in the UK are often in small shops that are hard to find and harder to browse together. shroo brings {SHOPIFY_STORES.length} independent UK shops into one search, starting with
+          Manchester, so you can shop them side by side without opening a dozen tabs.
         </P>
-        <P>when you find something, save it to a wardrobe, see how it sits with the rest of an outfit, or go straight to the shop to buy it.</P>
+        <P>when you find something, save it to a wardrobe and build an outfit from several shops. then “buy all” puts everything from one shop into that shop’s own basket in one tap, shop by shop.</P>
       </InfoSection>
 
       <InfoSection title="what it isn’t">
         <P>
-          shroo isn’t a shop. we don’t sell anything, hold stock or take payment, and there’s no shared checkout. every piece belongs to the shop it came from, and the button on its page takes you to that shop
-          to finish there — their checkout, their delivery, their returns.
+          shroo isn’t a shop. we don’t sell anything, hold stock or take payment. every piece belongs to the shop it came from, and buying always finishes on that shop’s own site: their checkout, their
+          delivery, their returns. “buy all” fills each shop’s basket for you, but you still pay each shop yourself.
         </P>
       </InfoSection>
 
@@ -362,6 +363,21 @@ export function TermsPage() {
   );
 }
 
+/** Change your mind about affiliate links, any time. */
+function ConsentChoice() {
+  const consent = useAffiliateConsent();
+  const now = consent === 'yes' ? 'you said yes to affiliate links.' : consent === 'no' ? 'you said no to affiliate links.' : 'you haven’t chosen yet, so links go straight to the shop.';
+  return (
+    <View style={{ gap: 10, marginTop: 6 }}>
+      <P>{now}</P>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Button label="allow affiliate links" size="sm" variant={consent === 'yes' ? 'primary' : 'outline'} onPress={() => setAffiliateConsent('yes')} />
+        <Button label="links straight to shops" size="sm" variant={consent === 'no' ? 'primary' : 'outline'} onPress={() => setAffiliateConsent('no')} />
+      </View>
+    </View>
+  );
+}
+
 export function CookiesPage() {
   return (
     <InfoShell title="cookies" intro="what this website keeps in your browser, and why.">
@@ -372,7 +388,15 @@ export function CookiesPage() {
       </InfoSection>
 
       <InfoSection title="what isn’t here">
-        <P>no analytics and no advertising trackers on shroo itself. when you tap “buy”, the link may pass through an affiliate network, which can set a cookie on its own site to record that shroo sent you; see the <InfoLink href="/privacy">privacy page</InfoLink>.</P>
+        <P>no analytics and no advertising trackers on shroo itself.</P>
+      </InfoSection>
+
+      <InfoSection title="affiliate links, only if you agree">
+        <P>
+          when you go to a shop, shroo can send you through an affiliate network, which sets a cookie on its own site to record that shroo sent you, so shroo may earn a small commission. we only do this if
+          you say yes on the banner. say no, or don’t answer, and every link goes straight to the shop. your answer is kept in this browser only.
+        </P>
+        <ConsentChoice />
       </InfoSection>
 
       <InfoSection title="signing in">

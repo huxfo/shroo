@@ -13,10 +13,10 @@ afterEach(() => {
 
 const SAMPLE = [
   {
-    id: 'www.ohpolly.com:111',
-    brand: 'Oh Polly',
+    id: 'www.oipolloi.com:111',
+    brand: 'Oi Polloi',
     name: 'Satin Slip Dress',
-    url: 'https://www.ohpolly.com/products/satin-slip-dress',
+    url: 'https://www.oipolloi.com/products/satin-slip-dress',
     image: 'https://cdn.example/dress.jpg',
     type: 'Dresses',
   },
@@ -126,7 +126,8 @@ describe('the website loader (catalogData.web) after a failure', () => {
     expect(mod.isRawCaptureLoaded()).toBe(false);
     up = true;
     await expect(mod.loadRawCapture()).resolves.toEqual(SAMPLE);
-    expect(urls).toEqual(['/curated-products.json', '/curated-products.json']);
+    // Per-shop files first (the index answers but lists none here), then the single-file list.
+    expect(urls).toEqual(['/catalog/index.json', '/curated-products.json', '/catalog/index.json', '/curated-products.json']);
   });
 
   it('with the server down, a retry still tries the server first, then falls back to the bundled list', async () => {
@@ -139,8 +140,10 @@ describe('the website loader (catalogData.web) after a failure', () => {
     await expect(mod.loadRawCapture()).resolves.toEqual(SAMPLE);
     expect(urls).toEqual([
       'https://api.shroo.example/catalog/capture',
+      '/catalog/index.json',
       '/curated-products.json',
       'https://api.shroo.example/catalog/capture',
+      '/catalog/index.json',
       '/curated-products.json',
     ]);
     warn.mockRestore();

@@ -74,6 +74,16 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
 
   return (
     <Sheet title="save to a wardrobe" note={product.title} onClose={onClose}>
+      {/* No need to organise first: one tap saves it, and it can be sorted into a wardrobe later. */}
+      <Button
+        label="just save it"
+        onPress={() => {
+          toggle(product);
+          onClose();
+        }}
+        full
+        style={{ marginBottom: 14 }}
+      />
       {wardrobes.length > 0 && (
         <ScrollView style={s.list} contentContainerStyle={s.listContent}>
           {wardrobes.map((w) => {

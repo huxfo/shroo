@@ -29,7 +29,7 @@ export function SearchBand({ wide, pad, shops, onSearch }: { wide: boolean; pad:
     <View style={[s.band, { paddingHorizontal: pad, paddingVertical: wide ? 72 : 48 }]}>
       <Reveal style={s.inner}>
         <Text style={s.kicker} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          {shops > 0 ? `${shops} SHOPS · ONE SEARCH` : 'EVERY SHOP · ONE SEARCH'}
+          {shops > 0 ? `${shops} INDEPENDENT SHOPS · ONE SEARCH` : 'INDEPENDENT SHOPS · ONE SEARCH'}
         </Text>
         <Display size={wide ? 64 : 34} color={c.text} align="center" style={s.title} header={1}>
           {wide ? 'what are you looking for?' : 'what are you\nlooking for?'}

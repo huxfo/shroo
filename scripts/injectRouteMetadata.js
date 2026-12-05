@@ -46,7 +46,10 @@ const SITE_URL = 'https://shroo.uk';
  * of zero is treated as "the list moved again" rather than written into the
  * home page's description as "0 retailers").
  */
-function countShopifyStores(repoRoot) {
+function countShopifyStores(repoRoot, distDir) {
+  // The catalogue index lists exactly the shops on show (scripts/refreshCatalog.mjs).
+  const shops = readCatalogShops(repoRoot, distDir);
+  if (shops.length) return shops.length;
   let count = 0;
   for (const file of ['constants/catalog/live/stores.ts', 'constants/catalog/live/shopify.ts']) {
     const full = path.join(repoRoot, file);
@@ -58,9 +61,38 @@ function countShopifyStores(repoRoot) {
   return count;
 }
 
+/** The shops on show, `{ id, brand }`, from the catalogue index and each shop's file. */
+function readCatalogShops(repoRoot, distDir) {
+  for (const dir of [distDir && path.join(distDir, 'catalog'), path.join(repoRoot, 'public/catalog')].filter(Boolean)) {
+    const indexFile = path.join(dir, 'index.json');
+    if (!fs.existsSync(indexFile)) continue;
+    const index = JSON.parse(fs.readFileSync(indexFile, 'utf8'));
+    return (index.shops || []).map((s) => {
+      let brand = s.id;
+      try {
+        brand = JSON.parse(fs.readFileSync(path.join(dir, s.file), 'utf8'))[0]?.brand || s.id;
+      } catch {}
+      return { id: s.id, brand };
+    });
+  }
+  return [];
+}
+
+/** A shop's own page (`shops/<id>.html`), pre-rendered once per shop. */
+function shopMeta(routeKey, shops) {
+  const id = routeKey.slice('/shops/'.length);
+  const brand = shops.find((s) => s.id === id)?.brand || id;
+  return {
+    title: `${brand} on Shroo · independent UK shops`,
+    description: `Shop ${brand} on Shroo, alongside other independent UK clothing shops. Prices and stock are checked live with ${brand}, and you buy on their own site.`,
+    index: true,
+    canonicalPath: routeKey,
+  };
+}
+
 /** The home description is the one piece of copy that actually goes stale — built from the live store count, never a hand-typed list of names. */
 function homeDescription(retailerCount) {
-  return `Browse real stock and prices from ${retailerCount} retailers — mainstream and alternative fashion — in one feed, read live from each shop. Buying happens on each shop's own site.`;
+  return `Shop ${retailerCount} independent UK clothing shops in one place, Manchester first. Prices and stock are checked live with each shop, and you buy direct on the shop's own site.`;
 }
 
 /**
@@ -70,10 +102,10 @@ function homeDescription(retailerCount) {
  */
 function buildRoutes(retailerCount) {
   return withDefaultCanonicalPaths({
-    '/': { title: 'Shroo — browse everywhere at once', description: homeDescription(retailerCount), index: true },
+    '/': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: true },
     '/search': {
       title: 'Search — Shroo',
-      description: 'Search real stock and prices across every shop Shroo reads, in one place.',
+      description: 'Search independent UK clothing shops in one place, with prices and stock checked live with each shop.',
       index: true,
     },
     '/style': {
@@ -90,12 +122,12 @@ function buildRoutes(retailerCount) {
     '/contact': { title: 'Contact — Shroo', description: 'Get in touch with Shroo.', index: true },
     '/about': {
       title: 'About — Shroo',
-      description: 'Shroo is one place to look through a lot of clothes shops at once. You find the piece here; you buy it from the shop that sells it.',
+      description: 'Shroo puts independent UK clothing shops in one place, Manchester first. You find the piece here; you buy it from the shop that sells it.',
       index: true,
     },
     '/how-it-works': {
       title: 'How it works — Shroo',
-      description: "Search every shop at once, see real prices and stock, keep what you like, then buy on the shop's own site.",
+      description: "Search independent UK shops at once, see live prices and stock, build an outfit, then buy on each shop's own site.",
       index: true,
     },
     '/faq': {
@@ -104,20 +136,31 @@ function buildRoutes(retailerCount) {
       index: true,
     },
     '/terms': { title: 'Terms of use — Shroo', description: 'How using Shroo works, in plain words.', index: true },
+    '/shops': {
+      title: 'The shops — Shroo',
+      description: `Every independent UK shop on Shroo, Manchester first: ${retailerCount} shops, with live prices and stock, and you buy direct from each one.`,
+      index: true,
+    },
+    '/shops/index': {
+      title: 'The shops — Shroo',
+      description: `Every independent UK shop on Shroo, Manchester first: ${retailerCount} shops, with live prices and stock, and you buy direct from each one.`,
+      index: true,
+      canonicalPath: '/shops',
+    },
     '/cookies': { title: 'Cookies — Shroo', description: 'What the Shroo website keeps in your browser, and why.', index: true },
     '/shop/all': {
       title: 'Shop everything — Shroo',
-      description: `Every piece from all ${retailerCount} shops in one place, with prices and stock read live from each one.`,
+      description: `Every piece from ${retailerCount} independent UK shops in one place, with prices and stock checked live with each one.`,
       index: true,
     },
     '/shop/women': {
       title: 'Shop women — Shroo',
-      description: "Women's clothes from every shop Shroo reads, in one place, with prices and stock read live from each one.",
+      description: "Women's clothes from independent UK shops, in one place, with prices and stock checked live with each one.",
       index: true,
     },
     '/shop/men': {
       title: 'Shop men — Shroo',
-      description: "Men's clothes from every shop Shroo reads, in one place, with prices and stock read live from each one.",
+      description: "Men's clothes from independent UK shops, in one place, with prices and stock checked live with each one.",
       index: true,
     },
 
@@ -143,6 +186,7 @@ function buildRoutes(retailerCount) {
 
     // Dynamic routes: no per-param pre-rendering, so no real canonical URL exists for the static file itself.
     '/listing/[id]': { title: 'Listing — Shroo', description: 'A product on Shroo.', index: false, noCanonical: true },
+    '/shops/[id]': { title: 'Shop — Shroo', description: 'An independent shop on Shroo.', index: false, noCanonical: true },
     '/wardrobe/[category]': {
       title: 'Your wardrobe — Shroo',
       description: 'Everything you have saved on Shroo.',
@@ -154,7 +198,7 @@ function buildRoutes(retailerCount) {
     // literally contains "(tabs)"), present only because the static
     // exporter writes one file per route-tree node. Canonicalise to the
     // real path rather than index them as if they were their own page.
-    '/(tabs)': { title: 'Shroo — browse everywhere at once', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
+    '/(tabs)': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
     '/(tabs)/profile': { title: 'Your profile — Shroo', description: 'Your Shroo profile.', index: false, canonicalPath: '/profile' },
     '/(tabs)/wardrobe': {
       title: 'Your wardrobe — Shroo',
@@ -255,8 +299,9 @@ function applyMetadataToHtml(html, meta) {
 }
 
 function run(distDir, repoRoot) {
-  const retailerCount = countShopifyStores(repoRoot);
+  const retailerCount = countShopifyStores(repoRoot, distDir);
   const routes = buildRoutes(retailerCount);
+  const shops = readCatalogShops(repoRoot, distDir);
 
   const htmlFiles = [];
   (function walk(dir) {
@@ -273,7 +318,8 @@ function run(distDir, repoRoot) {
     const key = routeKeyForFile(rel.split(path.sep).join('/'));
     const full = path.join(distDir, rel);
     const html = fs.readFileSync(full, 'utf8');
-    const meta = routes[key] ?? (key.startsWith('/story/') ? storyMeta(key, html) : undefined);
+    const meta =
+      routes[key] ?? (key.startsWith('/story/') ? storyMeta(key, html) : key.startsWith('/shops/') && key !== '/shops/[id]' ? shopMeta(key, shops) : undefined);
     if (!meta) {
       skipped.push(rel);
       continue;
@@ -282,13 +328,22 @@ function run(distDir, repoRoot) {
     changed++;
   }
 
+  // Every shop's page goes in the sitemap, so search engines find the shops themselves.
+  const sitemap = path.join(distDir, 'sitemap.xml');
+  if (fs.existsSync(sitemap) && shops.length) {
+    const urls = ['/shops', ...shops.map((s) => `/shops/${s.id}`)]
+      .map((p) => `  <url>\n    <loc>${SITE_URL}${p}</loc>\n    <changefreq>daily</changefreq>\n  </url>\n`)
+      .join('');
+    fs.writeFileSync(sitemap, fs.readFileSync(sitemap, 'utf8').replace('</urlset>', `${urls}</urlset>`));
+  }
+
   console.log(`injectRouteMetadata: updated ${changed} file(s).`);
   if (skipped.length) {
     console.log(`injectRouteMetadata: no metadata entry for ${skipped.length} file(s) — left untouched:`, skipped);
   }
 }
 
-module.exports = { buildRoutes, routeKeyForFile, applyMetadataToHtml, countShopifyStores, homeDescription, storyMeta };
+module.exports = { buildRoutes, routeKeyForFile, applyMetadataToHtml, countShopifyStores, homeDescription, storyMeta, shopMeta, readCatalogShops };
 
 if (require.main === module) {
   const distDir = path.resolve(process.argv[2] || 'dist');

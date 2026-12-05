@@ -3,7 +3,7 @@ import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowIcon, BagIcon, CloseIcon, DefineYourStyleLettering, GridIcon, MenuIcon, ProfileIcon, RulerIcon, SearchIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { ArrowIcon, BagIcon, CloseIcon, DefineYourStyleLettering, GridIcon, MenuIcon, PinIcon, ProfileIcon, RulerIcon, SearchIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { SearchBody } from '@/components/search/SearchBody';
 import { LOGO_BAR_H, LogoBar } from '@/components/web/LogoBar';
 import { Dur, Ease, enter, Moves, play, stagger, transition, web } from '@/constants/motion';
@@ -374,6 +374,7 @@ function MenuBody({
   const around = (
     <>
       <QuickLink Icon={GridIcon} label="shop everything" onPress={go('/shop/all')} />
+      <QuickLink Icon={PinIcon} label="the shops" onPress={go('/shops')} />
       <QuickLink Icon={WardrobeIcon} label="your wardrobe" note={saved > 0 ? String(saved) : undefined} onPress={then(onWardrobe)} />
       <QuickLink Icon={BagIcon} label="shopping list" onPress={go('/checkout')} />
       <QuickLink Icon={ProfileIcon} label="your profile" onPress={then(onProfile)} />

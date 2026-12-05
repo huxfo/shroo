@@ -335,7 +335,7 @@ export function SearchBody({
         <View style={s.footNote}>
           <View style={s.live} />
           <Text style={s.footText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            {retailerCount} shops, searched at once
+            {retailerCount} independent shops, searched at once
           </Text>
         </View>
         <Button label="search" onPress={() => run(draft, tags)} disabled={!draft.trim()} arrow accessibilityLabel={`search all ${retailerCount} shops at once`} />

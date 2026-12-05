@@ -130,8 +130,8 @@ export default function ShoppingListScreen() {
   const checkLine = checking
     ? `re-checking · ${answered} of ${list.length}`
     : unreached
-      ? `${list.length - unreached} of ${list.length} re-checked · ${unreached} unreachable`
-      : `all ${list.length} re-checked`;
+      ? `${list.length - unreached} of ${list.length} live · ${unreached} couldn’t be checked`
+      : `all ${list.length} prices live`;
 
   // Pass anything we can tell has drifted back to the catalog provider.
   useEffect(() => {
@@ -383,7 +383,7 @@ export default function ShoppingListScreen() {
                                       {r.notListed && <Text style={[s.flag, s.flagWarn]}>{g.brand} no longer lists this</Text>}
                                       {r.soldOut && <Text style={[s.flag, s.flagWarn]}>sold out at {g.brand}</Text>}
                                       {r.sizeGone && <Text style={[s.flag, s.flagWarn]}>size {r.item.size} is sold out</Text>}
-                                      {r.checkFailed && <Text style={s.flag}>couldn’t check {g.brand} just now</Text>}
+                                      {r.checkFailed && <Text style={s.flag}>{g.brand} didn’t answer just now. open it to see the price at the shop.</Text>}
                                     </View>
                                   )}
                                 </>

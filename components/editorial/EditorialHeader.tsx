@@ -25,6 +25,8 @@ import { Dur, stagger, transition } from '@/constants/motion';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { headingLevel } from '@/constants/a11y';
+import { PITCH } from '@/constants/positioning';
+import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /** Every story opens its own Shroo page (`app/story/[id].tsx`). */
 export const readStory = (st: Story) => router.push({ pathname: '/story/[id]', params: { id: st.id } });
@@ -113,9 +115,12 @@ export function EditorialHeader({
   const inner = width - pad * 2;
   const cols = (n: number, gap: number) => (wide ? (inner - gap * (n - 1)) / n : inner);
   // One piece at a time, alternating sides, spread through the stories.
-  const show = (i: number, kicker?: string) => (
-    <Showcase piece={showcase[i]} width={width} wide={wide} pad={pad} flipped={i % 2 === 1} kicker={kicker} index={i} total={showcase.length} />
-  );
+  const show = (i: number, kicker?: string) => {
+    // A "made in Manchester" label only ever sits on a piece from a Manchester shop.
+    const fromManchester = SHOPIFY_STORES.some((st) => st.brand === showcase[i]?.brand && st.city === 'Manchester');
+    const label = kicker?.includes('MANCHESTER') && !fromManchester ? 'ON DISPLAY' : kicker;
+    return <Showcase piece={showcase[i]} width={width} wide={wide} pad={pad} flipped={i % 2 === 1} kicker={label} index={i} total={showcase.length} />;
+  };
   // The journal in thirds, with a piece on display between each.
   const third = Math.ceil(journal.length / 3);
   const journalPart = (from: number, title?: string) => {
@@ -161,15 +166,21 @@ export function EditorialHeader({
       {wide && (
       <Ticker
         items={[
-          'Shroo · Manchester',
-          shops > 0 ? `${shops} shops, searched at once` : 'every shop, searched at once',
-          'define your style',
-          'prices checked with the shop',
-          'save it to your wardrobe',
+          'independent UK shops',
+          'Manchester first',
+          shops > 0 ? `${shops} indie shops, one search` : 'indie shops, one search',
+          'live prices from each shop',
+          'buy a whole outfit, shop by shop',
         ]}
       />
       )}
 
+      {/* What Shroo is, in one sentence, before anything else. */}
+      <View style={[s.pitchBar, { paddingHorizontal: pad }]}>
+        <Text style={[s.pitchText, wide && s.pitchTextWide]}>
+          {PITCH}
+        </Text>
+      </View>
       <HeroPanels width={width} wide={wide} departments={departments} onDepartment={onDepartment} />
       <SearchBand wide={wide} pad={pad} shops={shops} onSearch={onSearch} />
       {/* The first listings, straight under search: real pieces, one tap from their product pages. */}
@@ -380,6 +391,9 @@ const makeStyles = (c: Palette) =>
     phoneHead: { paddingTop: 64, paddingBottom: 20, gap: 6 },
     culture: { justifyContent: 'flex-end', backgroundColor: Brand.red, overflow: 'hidden' },
     cultureTitle: { marginTop: 6 },
+    pitchBar: { paddingVertical: 14, backgroundColor: c.bg },
+    pitchText: { fontFamily: Fonts.sansBold, fontSize: 15, lineHeight: 21, color: c.text, textAlign: 'center' },
+    pitchTextWide: { fontSize: 18, lineHeight: 26 },
     coverText: { position: 'absolute' },
     kicker: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 3, color: '#fff', marginBottom: 10 },
     coverHeadline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1 },

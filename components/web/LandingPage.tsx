@@ -67,11 +67,11 @@ export function LandingPage() {
       <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
         <Kicker>shroo</Kicker>
         <Display size={54} color={Brand.red} style={s.pitch}>
-          browse everywhere at once
+          independent shops, one place
         </Display>
         <Text style={s.explain}>
-          one feed across {SHOPIFY_STORES.length} shops — mainstream and alternative fashion, prices and stock read live from each one, so what you see is what’s actually there. we don’t sell anything ourselves and
-          there’s no shared checkout: tap buy and you pay on that shop’s own site, with their own payment methods — not here.
+          {SHOPIFY_STORES.length} independent UK shops in one feed, Manchester first, with prices and stock checked live with each one. we don’t sell anything ourselves: tap buy, or “buy all” in your wardrobe,
+          and you pay on that shop’s own site, with their own payment methods. not here.
         </Text>
       </View>
 

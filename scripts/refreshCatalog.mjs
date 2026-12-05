@@ -60,6 +60,9 @@ export function toEntry(p, store) {
   const compare = variants.map((v) => Number(v.compare_at_price)).filter((n) => n > 0);
   const price = prices.length ? Math.min(...prices) : undefined;
   const was = compare.length && price !== undefined && Math.max(...compare) > price ? Math.max(...compare) : undefined;
+  const tags = (Array.isArray(p.tags) ? p.tags.join(' ') : p.tags ?? '').toLowerCase();
+  const meta = `${p.product_type ?? ''} ${tags}`;
+  const gender = /\bwom[ae]n'?s?\b|\bladies\b/.test(meta) ? 'women' : /\bm[ae]n'?s?\b/.test(meta) ? 'men' : undefined;
   return {
     id: `${store.domain}:${p.id}`,
     brand: store.brand,
@@ -68,6 +71,8 @@ export function toEntry(p, store) {
     image: images[0],
     images,
     type: p.product_type || null,
+    createdAt: p.created_at,
+    ...(gender ? { gender } : {}),
     ...(price !== undefined
       ? {
           price,
