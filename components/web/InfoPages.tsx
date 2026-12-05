@@ -291,7 +291,7 @@ export function TermsPage() {
     <InfoShell title="terms of use" intro="the rules for using shroo, in plain words." note={`in effect from ${TERMS_EFFECTIVE}`}>
       <InfoSection title="who we are">
         <P>
-          shroo ({OPERATOR.name ?? 'an independent project based in Manchester, UK'}) runs this website and the shroo app.
+          shroo{OPERATOR.name && OPERATOR.name.toLowerCase() !== 'shroo' ? ` (${OPERATOR.name})` : ', an independent project based in Manchester, UK,'} runs this website and the shroo app.
           {OPERATOR.registration ? ` ${OPERATOR.registration}.` : ''}
           {OPERATOR.address ? ` postal address: ${OPERATOR.address}.` : ''} you can reach us at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>.
         </P>
