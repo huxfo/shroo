@@ -105,7 +105,9 @@ export default function ShoppingListScreen() {
         // shop no longer carries, naturally falls out via `excluded` below —
         // never silently assumed to still be buyable.
         const lines = rows.map((r) => ({
-          product: verified[r.item.id] ?? r.item,
+          // The live product carries the variant ids; the saved item carries
+          // the size the shopper chose. The cart link needs both.
+          product: verified[r.item.id] ? { ...verified[r.item.id], size: r.item.size } : r.item,
           quantity: 1,
         }));
         return {
@@ -434,6 +436,11 @@ export default function ShoppingListScreen() {
                               : `adds everything to ${g.brand}’s own cart at once — you still pay ${g.brand} directly, with whatever payment methods they offer.`}
                           </Text>
                         </View>
+                      )}
+                      {!g.cartLink && g.rows.some((r) => !r.item.size) && (
+                        <Text style={s.buyAllNote}>
+                          pick a size on {g.rows.length === 1 ? 'this piece' : 'each piece'} and save it again to use “buy all” at {g.brand}, or open {g.rows.length === 1 ? 'it' : 'them'} above.
+                        </Text>
                       )}
                       {g.cartLink && g.cartLink.excluded.length > 0 && (
                         <Text style={s.buyAllNote}>

@@ -144,7 +144,9 @@ export default function ListingScreen() {
   const [copied, setCopied] = useState(false);
   const saved = listing ? isSaved(listing.id) : false;
   const saveToWardrobe = useSaveToWardrobe();
-  const toggleSave = () => listing && saveToWardrobe(listing);
+  // Save the size the shopper picked, so "buy all" can put that exact variant
+  // in the shop's cart. With no size picked it saves the piece alone.
+  const toggleSave = () => listing && saveToWardrobe(pickedSize ? { ...listing, size: pickedSize } : listing);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   // The buy bar slides in once the buy button itself has scrolled away
