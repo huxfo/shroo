@@ -72,7 +72,7 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'represent', brand: 'Represent', domain: 'representclo.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'private-white-vc', brand: 'Private White V.C.', domain: 'www.privatewhitevc.com', currency: 'GBP', city: 'Manchester' },
   { retailerId: 'oi-polloi', brand: 'Oi Polloi', domain: 'www.oipolloi.com', currency: 'GBP', city: 'Manchester' },
-  // Independent UK labels lined up for Shroo's indie niche (Dec 2026); hidden until `AWAITING_OK` clears them.
+  // Independent UK labels added for Shroo's indie niche (Dec 2026). Shown from launch (Sam, 5 Dec 2026); a shop that asks to be removed goes into `REMOVED_STORES`.
   { retailerId: 'lucy-and-yak', brand: 'Lucy & Yak', domain: 'lucyandyak.com', currency: 'GBP' },
   { retailerId: 'lazy-oaf', brand: 'Lazy Oaf', domain: 'www.lazyoaf.com', currency: 'GBP' },
   { retailerId: 'damson-madder', brand: 'Damson Madder', domain: 'damsonmadder.com', currency: 'GBP', department: 'women' },
@@ -132,41 +132,12 @@ export const REMOVED_STORES = new Set<string>([
 ]);
 
 /**
- * Indie shops lined up but not shown yet, each with what it's waiting on.
- * Shroo shows a shop's products only with its permission, or once its
- * affiliate programme (whose product feed comes licensed) approves Shroo.
- * Delete a line to switch the shop on, then add its domain to the CSP
- * `connect-src` in `public/_headers` and re-run `captureShops`.
+ * Shops on file but not shown yet, each with what it's waiting on. Empty
+ * since 5 Dec 2026: Sam chose to show every lined-up indie shop at launch
+ * rather than wait for each one's yes. Add a line to hold a shop back.
  */
 export const AWAITING_OK: Record<string, string> = {
-  'lucy-and-yak': 'Your permission (Sovrn pays 1-9%)',
-  'lazy-oaf': 'Your permission',
-  'damson-madder': 'Your permission',
-  'nobodys-child': 'Your permission',
-  'never-fully-dressed': 'Awin approval (programme 21908)',
-  'thought': 'Rakuten approval (MID 39253)',
-  'rokit': 'Your permission (Affiliate Future pays up to 7%)',
-  'wax-london': 'Awin approval (programme 31261); also on Sovrn',
-  'oliver-spencer': 'Your permission (Sovrn pays 7%)',
-  'universal-works': 'Your permission',
-  'folk': 'Your permission',
-  'albam': 'Your permission',
-  'finisterre': 'Your permission',
-  'sugarhill-brighton': 'Awin approval (programme 77924)',
-  'soot-and-ty': 'Awin approval (programme 22323)',
-  'stuart-trevor': 'Awin approval (programme 112972)',
-  'bound': 'Awin approval (programme 22626)',
-  'second-stories': 'Awin approval (programme 114506)',
-  'busby-and-fox': 'Awin approval (programme 99149)',
-  'aym-studio': 'Awin approval (programme 73153)',
-  'peregrine': 'Awin approval (programme 80262)',
-  'bee-inspired': 'Awin approval (programme 126701)',
-  'baukjen': 'Awin approval (programme 117651)',
-  'aspiga': 'Awin approval (programme 30353)',
-  'maebe': 'Awin approval (programme 125114)',
-  'jaded-london': 'Awin approval (programme 35137)',
-  'hudson-shoes': 'Awin approval (programme 125558)',
-  'drakes': 'Awin approval (programme 16843)',
+  bound: 'Its product list could not be read on 5 Dec 2026 (0 products); recheck before showing',
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(
