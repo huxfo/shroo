@@ -46,22 +46,30 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows every independent UK shop that sells in pounds (37)', () => {
-    expect(SHOPIFY_STORES).toHaveLength(37);
+  it('shows every independent UK shop that sells in pounds (59)', () => {
+    expect(SHOPIFY_STORES).toHaveLength(59);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
+        '2tall',
         'albam',
         'aspiga',
         'aym-studio',
         'baukjen',
+        'beaumont-organic',
         'bee-inspired',
+        'blackhorse-lane',
         'busby-and-fox',
+        'clints',
+        'collectif',
+        'community-clothing',
         'damson-madder',
         'disturbia',
         'drakes',
         'finisterre',
         'folk',
+        'hell-bunny',
+        'howies',
         'hudson-shoes',
         'jaded-london',
         'jigsaw',
@@ -70,24 +78,38 @@ describe('store config', () => {
         'lazy-oaf',
         'lucy-and-yak',
         'maebe',
+        'mcqueen-independent',
+        'monkee-genes',
         'never-fully-dressed',
         'nobodys-child',
         'oi-polloi',
         'oliver-spencer',
+        'parasol-store',
         'percival',
         'peregrine',
+        'permanent-orbit',
+        'pop-boutique',
         'private-white-vc',
         'punk-rock-shop',
         'represent',
         'rokit',
         'rollersnakes',
+        'room-14',
+        'run-and-fly',
         'second-stories',
+        'silverstick',
+        'sister-jane',
         'soot-and-ty',
+        'steranko',
         'stuart-trevor',
         'sugarhill-brighton',
+        'sylk',
+        'the-norah-store',
+        'this-thing-of-ours',
         'thought',
         'universal-works',
         'wax-london',
+        'yards-store',
       ].sort(),
     );
   });
@@ -100,7 +122,7 @@ describe('store config', () => {
   });
 
   it('keeps the overseas storefronts on file, but never shows them', () => {
-    expect(ALL_SHOPIFY_STORES).toHaveLength(57);
+    expect(ALL_SHOPIFY_STORES).toHaveLength(80);
     expect(storeFor('princess-polly')).toBeUndefined();
     expect(hasLiveSource('Princess Polly')).toBe(false);
   });

@@ -63,3 +63,14 @@ describe('smaller product photos', () => {
     expect(shopifySized('https://cdn.shopify.com/a.jpg?width=300', 640)).toBe('https://cdn.shopify.com/a.jpg?width=300');
   });
 });
+
+describe('deploy limits', () => {
+  it('keeps every file in public/ under Cloudflare Pages’ 25 MiB per-file limit', () => {
+    const fs = require('node:fs') as typeof import('node:fs');
+    const path = require('node:path') as typeof import('node:path');
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(path.join(dir, d.name)) : [path.join(dir, d.name)]));
+    const tooBig = walk(path.join(__dirname, '../../public')).filter((f) => fs.statSync(f).size > 25 * 1024 * 1024);
+    expect(tooBig).toEqual([]);
+  });
+});

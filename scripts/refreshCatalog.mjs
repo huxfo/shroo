@@ -24,6 +24,13 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'public/catalog');
 const MAX_PAGES = 6;
 const PER_SHOP = 700;
+/**
+ * The combined fallback file (`public/curated-products.json`) takes only this
+ * many pieces per shop: Cloudflare Pages refuses any single file over 25 MiB,
+ * and with 60 shops at 700 pieces the full set is about 30 MB. The website
+ * searches the per-shop files, so it still sees every piece.
+ */
+const COMBINED_PER_SHOP = 200;
 
 async function products(store) {
   const all = [];
@@ -114,7 +121,7 @@ async function main() {
   for (const f of readdirSync(DIR)) if (f.endsWith('.json') && !keep.has(f)) unlinkSync(join(DIR, f));
   writeFileSync(indexFile, JSON.stringify({ builtAt: new Date().toISOString(), shops }, null, 1));
   // The phone app bundles one combined file (`constants/catalog/live/catalogData.ts`); keep it in step.
-  const combined = shops.flatMap((s) => JSON.parse(readFileSync(join(DIR, s.file), 'utf8')));
+  const combined = shops.flatMap((s) => JSON.parse(readFileSync(join(DIR, s.file), 'utf8')).slice(0, COMBINED_PER_SHOP));
   writeFileSync(join(ROOT, 'public/curated-products.json'), JSON.stringify(combined));
   if (!shops.length) process.exit(1);
 }
