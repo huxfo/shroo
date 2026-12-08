@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
-import { DataStatusPill } from '@/components/DataStatusPill';
 import { ArrowIcon, BagIcon, CloseIcon, PlusIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -55,19 +54,12 @@ export default function WardrobeScreen() {
           {/* The page's name, what's in it, and the two things you can do from here. */}
           <View style={[s.head, wide && s.headWide]}>
             <View style={[s.headWords, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)]}>
-              <Kicker>everything you’ve saved</Kicker>
               <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
                 wardrobe
               </Display>
               <Text style={s.sub}>
-                {empty ? 'save pieces from any shop, sort them into wardrobes, buy a whole wardrobe at once.' : `${items.length} ${items.length === 1 ? 'thing' : 'things'} · ${describeTotal(total)} saved`}
+                {empty ? 'save pieces from any shop, sort them into wardrobes, buy a whole wardrobe at once.' : `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${describeTotal(total)}`}
               </Text>
-              {items.length > 0 && (
-                <View style={s.basisRow}>
-                  <DataStatusPill status="stale" inline />
-                  <Text style={s.basisText}>totals use the price when you saved it — the shopping list re-checks each one</Text>
-                </View>
-              )}
             </View>
             <View style={[s.headActions, !wide && s.headActionsNarrow, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 140)]}>
               <Button
@@ -207,7 +199,7 @@ function WardrobeCard({
   onList: () => void;
 }) {
   const s = useThemedStyles(makeStyles);
-  const things = `${items.length} ${items.length === 1 ? 'thing' : 'things'}`;
+  const things = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
   // What's in it at a glance: each section that has something, with a few small photos.
   const sections = PIECE_KINDS.map((k) => ({ ...k, pieces: items.filter((it) => kindOf(it.title) === k.key) })).filter((k) => k.pieces.length > 0);
   const summary = sections.map((k) => `${k.pieces.length} ${k.label}`).join(', ');
@@ -307,8 +299,6 @@ const makeStyles = (c: Palette) =>
     headWords: { flexShrink: 1 },
     title: { marginTop: 8 },
     sub: { fontFamily: Fonts.sansSemi, fontSize: 15, color: c.text, marginTop: 12 },
-    basisRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8, flexWrap: 'wrap' },
-    basisText: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim, flexShrink: 1 },
     headActions: { flexDirection: 'row', gap: 10 },
     headActionsNarrow: { flexDirection: 'column' },
 

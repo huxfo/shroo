@@ -60,7 +60,7 @@ export default function CategoryScreen() {
 
   const items = itemsIn(cat);
   const sorted = sortWardrobe(items, sort);
-  const things = `${items.length} ${items.length === 1 ? 'thing' : 'things'}`;
+  const things = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
   const spoken = describeTotal(categoryTotal(cat));
 
   const pad = wide ? 48 : 20;
