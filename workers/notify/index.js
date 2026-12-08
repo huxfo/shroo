@@ -13,7 +13,8 @@
  *
  * Bindings and settings (wrangler.toml, or Worker → Settings in the dashboard):
  *   EMAIL       send email binding
- *   NOTIFY_TO   where notifications go (default contact@shroo.uk). On the free
+ *   NOTIFY_TO   where notifications go (default contact@shroo.uk), set in the
+ *               dashboard. On the free
  *               plan this must be a verified destination address in Email
  *               Routing; if contact@shroo.uk is refused, use the address it
  *               forwards to.

@@ -35,10 +35,9 @@ sign-up list needs, and sending to your own verified address is free.
    Variable name `SIGNUPS_DB`, database `shroo-signups`. Do it for Production (and Preview if you want previews to work).
 3. **Set the export password.** Same project → Settings → Variables and Secrets → Add → type *Secret*,
    name `ADMIN_TOKEN`, value: a long random password (16+ characters).
-4. **Create the notify Worker.** Either:
-   - from a terminal: `cd workers/notify && npx wrangler deploy`, or
-   - in the dashboard: Workers & Pages → Create → Worker → name `shroo-notify` → paste `workers/notify/index.js` → Deploy;
-     then Settings → Bindings → Add → *Send email*, name `EMAIL`; and turn off its workers.dev address under Domains & Routes.
+4. **Create the notify Worker.** The dashboard can't add a *Send email* binding, so deploy it from a terminal:
+   `cd workers/notify && npx wrangler login && npx wrangler deploy`. Then in the dashboard, `shroo-notify` →
+   Settings → Variables and Secrets → add text variable `NOTIFY_TO` = the verified address contact@shroo.uk forwards to.
 5. **Connect the site to it.** `shroo` → Settings → Bindings → Add → Service binding, variable name `NOTIFY`, service `shroo-notify`.
 6. **Redeploy** the latest `shroo` deployment so the new bindings take effect, then sign up once yourself on `/join` to check.
 
