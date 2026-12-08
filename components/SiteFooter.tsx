@@ -33,6 +33,8 @@ export const SITE_SECTIONS: { title: string; links: { label: string; href: Href 
       { label: 'about', href: '/about' },
       { label: 'how it works', href: '/how-it-works' },
       { label: 'contact', href: '/contact' },
+      { label: 'get the emails', href: '/join' },
+      { label: 'list your shop', href: '/list-your-shop' },
     ],
   },
   {

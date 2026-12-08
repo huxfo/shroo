@@ -1,0 +1,12 @@
+# The sign-up notification Worker. Deploy from this folder with `npx wrangler deploy`.
+# The dashboard can't add a "send email" binding, so this file is how it gets one.
+name = "shroo-notify"
+main = "index.js"
+compatibility_date = "2026-12-01"
+# No public URL: the site's Pages Functions reach it through the NOTIFY service binding only.
+workers_dev = false
+# Keep variables set in the dashboard (NOTIFY_TO: the verified address notifications go to).
+keep_vars = true
+
+[[send_email]]
+name = "EMAIL"

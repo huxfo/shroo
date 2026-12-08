@@ -14,7 +14,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  * `SHOPIFY_STORES.length` rather than hand-typed — the "in the app" section
  * used to name five retailers against twenty-seven real ones.
  */
-const LAST_UPDATED = '4 December 2026';
+const LAST_UPDATED = '5 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
 // The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
@@ -26,7 +26,7 @@ export function PrivacyPage() {
   return (
     <InfoShell
       title="privacy"
-      intro="the short version: the app keeps your stuff on your device unless you tell it otherwise, and this website doesn’t collect anything from you right now. the rest of this page is the specifics."
+      intro="the short version: the app keeps your stuff on your device unless you tell it otherwise, and this website only collects what you choose to give us: your email if you sign up for emails, or your shop’s details if you apply to be listed. the rest of this page is the specifics."
       note={`last updated ${LAST_UPDATED}`}>
       <InfoSection title="in the app">
         <P>
@@ -54,16 +54,46 @@ export function PrivacyPage() {
           Advertising) so that shroo can earn a commission if you buy, but only if you’ve said yes to affiliate links on the cookie banner. the network records that you followed the link, usually with a cookie on its own site, under its own privacy policy. it doesn’t cost you anything.
         </P>
         <P>
-          beyond that, this site doesn’t collect anything from you right now — no analytics, no advertising trackers — though whoever hosts this site may keep basic server logs (like any website does) that we
-          don’t control.
+          beyond that and the two forms below, this site doesn’t collect anything from you — no analytics, no advertising trackers — though whoever hosts this site may keep basic server logs (like any website
+          does) that we don’t control.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="if you sign up for emails">
+        <P>
+          on <InfoLink href="/join">the sign-up form</InfoLink> we ask for your email address, and, if you want to give them, your first name and town or city. we also save the wording you agreed to, when you
+          signed up, and which page you signed up from.
+        </P>
+        <P>
+          we use it only to email you about shroo, such as new shops as they join, and to greet you by name or tell you about shops near you. our reason for using it (the “lawful basis”) is your consent: you
+          tick the box yourself, and you can take that back at any time with the unsubscribe link in every email, or by writing to us. when you unsubscribe we delete your details from the list straight away.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="if you apply to list your shop">
+        <P>
+          on <InfoLink href="/list-your-shop">the list-your-shop form</InfoLink> we ask for your shop’s details and your name and work email. we use them to review your application, reply to you, and, if your
+          shop is listed, to stay in touch about the listing. our lawful basis is our legitimate interest in running shroo and the steps you’ve asked us to take. the permission you give to list your shop can be
+          withdrawn at any time, and we’ll take your shop off.
+        </P>
+        <P>if we don’t list your shop, we delete the application within 12 months. if we do, we keep your details for as long as you’re listed.</P>
+      </InfoSection>
+
+      <InfoSection title="where your details are kept">
+        <P>
+          both forms save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
+          when it does, it uses the safeguards UK data protection law requires. we never sell your details or share them with the shops or anyone else.
+        </P>
+        <P>
+          to stop spam, the forms briefly keep a scrambled code made from your IP address (never the address itself), and delete it within a day.
         </P>
       </InfoSection>
 
       <InfoSection title="who is responsible">
         <P>
           {OPERATOR.name ?? 'shroo'} is responsible for the information described here.{OPERATOR.address ? ` postal address: ${OPERATOR.address}.` : ''}
-          {OPERATOR.icoNumber ? ` registered with the Information Commissioner’s Office, number ${OPERATOR.icoNumber}.` : ''} you can ask what we hold about you, or for it to be deleted, at any time, and you can
-          complain to the ICO (ico.org.uk) if you’re unhappy with how we handle it.
+          {OPERATOR.icoNumber ? ` registered with the Information Commissioner’s Office, number ${OPERATOR.icoNumber}.` : ''} you can ask what we hold about you, to correct it, or for it to be deleted, at any time,
+          and you can complain to the ICO (ico.org.uk) if you’re unhappy with how we handle it.
         </P>
       </InfoSection>
 

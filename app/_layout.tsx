@@ -226,6 +226,8 @@ const INFO_PAGES: Record<string, string> = {
   '/how-it-works': 'How it works',
   '/faq': 'Questions',
   '/contact': 'Contact',
+  '/list-your-shop': 'List your shop',
+  '/join': 'Get the emails',
   '/privacy': 'Privacy',
   '/terms': 'Terms of use',
   '/cookies': 'Cookies',

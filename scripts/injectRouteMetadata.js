@@ -120,6 +120,12 @@ function buildRoutes(retailerCount) {
       index: true,
     },
     '/contact': { title: 'Contact — Shroo', description: 'Get in touch with Shroo.', index: true },
+    '/list-your-shop': {
+      title: 'List your shop — Shroo',
+      description: 'Run an independent UK clothing shop? Apply to be listed on Shroo, alongside other small shops in one place.',
+      index: true,
+    },
+    '/join': { title: 'Get the emails — Shroo', description: 'New independent UK shops as they join Shroo, Manchester first.', index: true },
     '/about': {
       title: 'About — Shroo',
       description: 'Shroo puts independent UK clothing shops in one place, Manchester first. You find the piece here; you buy it from the shop that sells it.',

@@ -1,0 +1,41 @@
+-- The same tables functions/_lib/store.ts creates on first use. Only needed if
+-- you'd rather set the database up by hand in the Cloudflare D1 console.
+CREATE TABLE IF NOT EXISTS subscribers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  first_name TEXT,
+  city TEXT,
+  consent_text TEXT NOT NULL,
+  consent_version TEXT NOT NULL,
+  source TEXT,
+  unsubscribe_token TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+  );
+
+CREATE TABLE IF NOT EXISTS shop_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_name TEXT NOT NULL,
+  website TEXT NOT NULL,
+  contact_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  city TEXT NOT NULL,
+  sells TEXT NOT NULL,
+  instagram TEXT,
+  on_shopify TEXT,
+  price_range TEXT,
+  sizes TEXT,
+  physical_shop TEXT,
+  notes TEXT,
+  listing_consent_text TEXT NOT NULL,
+  contact_consent_text TEXT NOT NULL,
+  consent_version TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+  );
+
+CREATE TABLE IF NOT EXISTS submission_log (
+  key TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+  );
+
+CREATE INDEX IF NOT EXISTS submission_log_key ON submission_log (key, created_at);
