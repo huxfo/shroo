@@ -4,18 +4,17 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BagIcon, EditIcon, MoveIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
-import { Reveal } from '@/components/motion/Reveal';
 import { PieceCard } from '@/components/product/PieceCard';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { Sheet } from '@/components/ui/Sheet';
-import { OutfitModel } from '@/components/wardrobe/OutfitModel';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
+import { kindOf, PIECE_KINDS } from '@/constants/pieceKinds';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -36,7 +35,7 @@ const PAGE_MAX = 1240;
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /**
- * One wardrobe, opened: its name, the model wearing it, and every piece in
+ * One wardrobe, opened: its name, and every piece in
  * it as a card you can open, move to another wardrobe, or take out. Rename
  * and delete sit under the name; the shopping list for just this wardrobe is
  * the red button.
@@ -160,19 +159,6 @@ export default function CategoryScreen() {
             </View>
           ) : (
             <>
-              {/* The model, wearing this wardrobe. */}
-              <Reveal style={s.section}>
-                <View style={s.sectionHead}>
-                  <View>
-                    <Kicker>the fitting room</Kicker>
-                    <Display size={wide ? 42 : 28} color={c.text} style={s.sectionTitle}>
-                      try it on
-                    </Display>
-                  </View>
-                </View>
-                <OutfitModel items={items} wide={wide} width={inner} priceNote="prices from when you saved each piece" onOpen={open} />
-              </Reveal>
-
               {/* Everything in it. */}
               <View style={s.section}>
                 <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
@@ -201,25 +187,45 @@ export default function CategoryScreen() {
                     })}
                   </View>
                 </View>
-                <View style={[s.grid, { columnGap: gap, rowGap: wide ? 36 : 24 }]}>
-                  {sorted.map((item, i) => (
-                    <View key={item.id} style={[{ width: cardWidth }, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, stagger(i, 45, 12))]}>
-                      <PieceCard item={item} width={cardWidth} saved pending="price not confirmed" onPress={() => open(item)} onToggleSave={() => (isUnsorted ? remove(item.id) : takeOut(item.id, cat, { dropIfLast: true }))} />
-                      {/* Laid over the photo beside the hanger — a sibling of the card, not a child. */}
-                      <Pressable
-                        onPress={() => openPicker(item)}
-                        hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={`choose which wardrobes ${item.title} is in`}
-                        style={({ hovered, pressed }) => [s.move, transition('transform, background-color', Dur.base, Ease.spring), hovered && s.moveHover, pressed && s.movePressed]}>
-                        <MoveIcon size={14} color={Brand.red} weight={2.2} />
-                        <Text style={s.moveText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} importantForAccessibility="no">
-                          {item.wardrobes.length > 1 ? `in ${item.wardrobes.length}` : 'wardrobes'}
+                {/* Grouped under a few plain headings — coats, tops, bottoms, shoes, extras. */}
+                {PIECE_KINDS.map(({ key, label }) => {
+                  const group = sorted.filter((it) => kindOf(it.title) === key);
+                  if (group.length === 0) return null;
+                  return (
+                    <View key={key} style={s.kind}>
+                      <View style={s.kindHead}>
+                        <Text style={s.kindLabel} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          {label}
                         </Text>
-                      </Pressable>
+                        <Text style={s.kindCount} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          {group.length}
+                        </Text>
+                      </View>
+                      <View style={[s.grid, { columnGap: gap, rowGap: wide ? 36 : 24 }]}>
+                        {group.map((item, i) => (
+                          <View key={item.id} style={[{ width: cardWidth }, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, stagger(i, 45, 12))]}>
+                            <PieceCard item={item} width={cardWidth} saved pending="price not confirmed" onPress={() => open(item)} onToggleSave={() => (isUnsorted ? remove(item.id) : takeOut(item.id, cat, { dropIfLast: true }))} />
+                            {/* Laid over the photo beside the hanger — a sibling of the card, not a child. */}
+                            <Pressable
+                              onPress={() => openPicker(item)}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel={`choose which wardrobes ${item.title} is in`}
+                              style={({ hovered, pressed }) => [s.move, transition('transform, background-color', Dur.base, Ease.spring), hovered && s.moveHover, pressed && s.movePressed]}>
+                              <MoveIcon size={14} color={Brand.red} weight={2.2} />
+                              {/* On a phone the word would crowd the hanger beside it; the icon says it. */}
+                              {(wide || item.wardrobes.length > 1) && (
+                                <Text style={s.moveText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} importantForAccessibility="no">
+                                  {item.wardrobes.length > 1 ? `in ${item.wardrobes.length}` : 'wardrobes'}
+                                </Text>
+                              )}
+                            </Pressable>
+                          </View>
+                        ))}
+                      </View>
                     </View>
-                  ))}
-                </View>
+                  );
+                })}
               </View>
             </>
           )}
@@ -360,6 +366,10 @@ const makeStyles = (c: Palette) =>
     totalBarAmount: { fontFamily: Fonts.display, fontSize: 18, color: c.text, marginTop: 1 },
 
     deleteChoices: { gap: 8 },
+    kind: { marginTop: 8, marginBottom: 36 },
+    kindHead: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingBottom: 12, marginBottom: 18, borderBottomWidth: 1, borderBottomColor: c.line },
+    kindLabel: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.8, color: Brand.red, textTransform: 'uppercase' },
+    kindCount: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
     choices: { flexDirection: 'row', gap: 10, marginTop: 6 },
     choice: { flex: 1, alignSelf: 'auto' },
 
