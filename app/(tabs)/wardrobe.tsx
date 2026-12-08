@@ -12,6 +12,7 @@ import { Kicker } from '@/components/ui/Kicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { kindOf, PIECE_KINDS } from '@/constants/pieceKinds';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { describeTotal, formatTotal, SUGGESTED_CATEGORIES, UNSORTED, useWardrobe, type WardrobeItem } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
@@ -183,12 +184,8 @@ export default function WardrobeScreen() {
   );
 }
 
-/** Up to three photos, fanned like cards in a hand; they spread when the card is pointed at. */
-const FAN = [
-  { rest: [{ translateX: -46 }, { translateY: 6 }, { rotate: '-9deg' }], spread: [{ translateX: -78 }, { translateY: 2 }, { rotate: '-14deg' }] },
-  { rest: [{ translateX: 46 }, { translateY: 6 }, { rotate: '9deg' }], spread: [{ translateX: 78 }, { translateY: 2 }, { rotate: '14deg' }] },
-  { rest: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }], spread: [{ translateX: 0 }, { translateY: -10 }, { scale: 1.04 }] },
-];
+/** Small photos shown per section on a wardrobe card before it rolls up into "+n". */
+const THUMBS = 4;
 
 function WardrobeCard({
   name,
@@ -211,10 +208,9 @@ function WardrobeCard({
 }) {
   const s = useThemedStyles(makeStyles);
   const things = `${items.length} ${items.length === 1 ? 'thing' : 'things'}`;
-  // The newest piece goes on top of the fan, in the middle.
-  const shown = items.slice(0, 3);
-  const fan = shown.length === 1 ? [FAN[2]] : shown.length === 2 ? [FAN[0], FAN[1]] : FAN;
-  const photos = shown.length === 3 ? [shown[1], shown[2], shown[0]] : shown;
+  // What's in it at a glance: each section that has something, with a few small photos.
+  const sections = PIECE_KINDS.map((k) => ({ ...k, pieces: items.filter((it) => kindOf(it.title) === k.key) })).filter((k) => k.pieces.length > 0);
+  const summary = sections.map((k) => `${k.pieces.length} ${k.label}`).join(', ');
 
   if (items.length === 0) {
     return (
@@ -240,23 +236,9 @@ function WardrobeCard({
     // The card opens the wardrobe; its shopping-list button sits under it
     // as a sibling — on the web a button can't hold another button.
     <View style={[s.card, { width }, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.slow, stagger(order, 80))]}>
-      <Pressable onPress={onOpen} accessible accessibilityRole="button" accessibilityLabel={`${name}, ${things}, ${spoken}`} accessibilityHint="opens the wardrobe">
+      <Pressable onPress={onOpen} accessible accessibilityRole="button" accessibilityLabel={`${name}, ${things}: ${summary}. ${spoken}`} accessibilityHint="opens the wardrobe">
         {({ hovered }) => (
           <>
-            <View style={s.fan} importantForAccessibility="no-hide-descendants">
-              {photos.map((it, i) => (
-                <View key={it.id} style={[s.fanCard, transition('transform', Dur.slow, Ease.out), { transform: hovered ? fan[i].spread : fan[i].rest }]}>
-                  <ProductImage listing={it} style={s.fanPhoto} iconSize={18} radius={6} />
-                </View>
-              ))}
-              {items.length > 3 && (
-                <View style={s.more}>
-                  <Text style={s.moreText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                    +{items.length - 3}
-                  </Text>
-                </View>
-              )}
-            </View>
             <View style={s.cardBody}>
               <View style={s.cardWords}>
                 <Display size={28} color={Brand.red} lines={1} header={false}>
@@ -267,6 +249,32 @@ function WardrobeCard({
               <View style={[s.go, transition('background-color, transform', Dur.base, Ease.out), hovered && s.goHover]}>
                 <ArrowIcon size={18} color={hovered ? Brand.offWhite : Brand.red} weight={2.2} />
               </View>
+            </View>
+            <View style={s.sections} importantForAccessibility="no-hide-descendants">
+              {sections.map((k) => (
+                <View key={k.key} style={s.section2}>
+                  <View style={s.sectionWords}>
+                    <Text style={s.sectionLabel} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                      {k.label}
+                    </Text>
+                    <Text style={s.sectionCount} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                      {k.pieces.length}
+                    </Text>
+                  </View>
+                  <View style={s.thumbs}>
+                    {k.pieces.slice(0, THUMBS).map((it) => (
+                      <ProductImage key={it.id} listing={it} style={s.thumb} iconSize={12} radius={5} />
+                    ))}
+                    {k.pieces.length > THUMBS && (
+                      <View style={[s.thumb, s.thumbMore]}>
+                        <Text style={s.thumbMoreText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          +{k.pieces.length - THUMBS}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                </View>
+              ))}
             </View>
           </>
         )}
@@ -331,14 +339,18 @@ const makeStyles = (c: Palette) =>
 
 
     list: { flexDirection: 'row', flexWrap: 'wrap' },
-    card: { backgroundColor: c.card, borderRadius: 18, overflow: 'hidden' },
+    card: { backgroundColor: c.card, borderRadius: 18, overflow: 'hidden', justifyContent: 'space-between' },
     cardEmpty: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 14, padding: 22, backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong, ...web({ cursor: 'pointer' }) },
     cardEmptyHover: { borderColor: Brand.red },
-    fan: { height: 214, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bgSunk, overflow: 'hidden' },
-    fanCard: { position: 'absolute', width: 116, height: 150, borderRadius: 8, backgroundColor: c.card, padding: 4, boxShadow: '0 8px 22px rgba(30,27,24,0.16)' },
-    fanPhoto: { flex: 1, borderRadius: 6, backgroundColor: c.bgSunk },
-    more: { position: 'absolute', right: 12, top: 12, height: 28, paddingHorizontal: 10, borderRadius: 14, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    moreText: { fontFamily: Fonts.sansBold, fontSize: 12, color: Brand.offWhite },
+    sections: { paddingHorizontal: 20, paddingBottom: 16, gap: 10 },
+    section2: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    sectionWords: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8, minWidth: 0 },
+    sectionLabel: { flexShrink: 1, fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 1.4, color: c.text, textTransform: 'uppercase' },
+    sectionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim },
+    thumbs: { flexDirection: 'row', gap: 4 },
+    thumb: { width: 34, height: 42, borderRadius: 5, backgroundColor: c.bgSunk },
+    thumbMore: { alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+    thumbMoreText: { fontFamily: Fonts.sansBold, fontSize: 11, color: Brand.red },
     cardBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 },
     cardWords: { flex: 1, gap: 3 },
     cardMeta: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.textDim },
