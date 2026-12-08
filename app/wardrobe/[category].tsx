@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ArrowIcon, BagIcon, EditIcon, MoveIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { BagIcon, EditIcon, MoveIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
 import { PieceCard } from '@/components/product/PieceCard';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -26,7 +26,6 @@ import {
   UNSORTED,
   useWardrobe,
   WARDROBE_SORTS,
-  type WardrobeItem,
   type WardrobeSort,
 } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
@@ -86,8 +85,8 @@ export default function CategoryScreen() {
     if (categoryExists(norm)) setMergeInto(norm);
     else applyRename(norm);
   };
-  const doDelete = () => {
-    removeCategory(cat);
+  const doDelete = (withPieces: boolean) => {
+    removeCategory(cat, { withPieces });
     closeSheet();
     if (router.canGoBack()) router.back();
     else router.replace('/wardrobe');
@@ -256,18 +255,20 @@ export default function CategoryScreen() {
       )}
 
       {sheet === 'delete' && (
-        <Sheet
-          title="delete this wardrobe?"
-          note={
-            items.length
-              ? `“${cat}” will be removed. its ${items.length} ${items.length === 1 ? 'piece stays' : 'pieces stay'} saved — in your other wardrobes, or Unsorted. you can undo straight after.`
-              : `“${cat}” will be removed. you can undo straight after.`
-          }
-          onClose={closeSheet}>
-          <View style={s.choices}>
-            <Button label="cancel" onPress={closeSheet} variant="outline" style={s.choice} />
-            <Button label="delete" onPress={doDelete} icon={(color) => <TrashIcon size={16} color={color} weight={2} />} style={s.choice} />
-          </View>
+        <Sheet title="delete this wardrobe?" note={`“${cat}” — you can undo straight after.`} onClose={closeSheet}>
+          {items.length > 0 ? (
+            // Bought it? Then the pieces can go too, so old wardrobes don't pile up.
+            <View style={s.deleteChoices}>
+              <Button label="bought it · delete all" onPress={() => doDelete(true)} full icon={(color) => <TrashIcon size={16} color={color} weight={2} />} accessibilityLabel={`bought it: delete ${cat} and the pieces only in it`} />
+              <Button label="delete, keep pieces" onPress={() => doDelete(false)} variant="outline" full accessibilityLabel={`delete ${cat}, keep its pieces saved`} />
+              <Button label="cancel" onPress={closeSheet} variant="quiet" full />
+            </View>
+          ) : (
+            <View style={s.choices}>
+              <Button label="cancel" onPress={closeSheet} variant="outline" style={s.choice} />
+              <Button label="delete" onPress={() => doDelete(false)} icon={(color) => <TrashIcon size={16} color={color} weight={2} />} style={s.choice} />
+            </View>
+          )}
         </Sheet>
       )}
 
@@ -358,6 +359,7 @@ const makeStyles = (c: Palette) =>
     totalBarCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim },
     totalBarAmount: { fontFamily: Fonts.display, fontSize: 18, color: c.text, marginTop: 1 },
 
+    deleteChoices: { gap: 8 },
     choices: { flexDirection: 'row', gap: 10, marginTop: 6 },
     choice: { flex: 1, alignSelf: 'auto' },
 

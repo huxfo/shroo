@@ -166,6 +166,21 @@ describe('categories', () => {
     expect(result.current.itemsIn('Doomed')).toHaveLength(2);
   });
 
+  it('removeCategory withPieces (a bought wardrobe) unsaves pieces only in it, keeps shared ones, and undoes', async () => {
+    const { result } = await mountWardrobe();
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1' }), 'Bought'));
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:2' }), 'Bought'));
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:2' }), 'Work'));
+
+    await act(async () => result.current.removeCategory('Bought', { withPieces: true }));
+    expect(result.current.items.map((i) => i.id)).toEqual(['cur:2']);
+    expect(result.current.items[0].wardrobes).toEqual(['Work']);
+    expect(result.current.categoryExists('Bought')).toBe(false);
+
+    await act(async () => result.current.undoLast());
+    expect(result.current.itemsIn('Bought').map((i) => i.id).sort()).toEqual(['cur:1', 'cur:2']);
+  });
+
   it('cannot rename or delete Unsorted', async () => {
     const { result } = await mountWardrobe();
     await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Unsorted'));

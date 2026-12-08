@@ -4,21 +4,21 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronIcon, ShuffleIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
 import { Button } from '@/components/ui/Button';
-import { Mannequin, mannequinHeight, type Zone } from '@/components/wardrobe/Mannequin';
+import { Mannequin, type Zone } from '@/components/wardrobe/Mannequin';
 import type { Product } from '@/constants/catalog';
 import { categoryFor } from '@/constants/catalog/categories';
 import { describeMoneyTotal, sumMoney } from '@/constants/money';
-import { Dur, Ease, enter, Moves, play, transition, web } from '@/constants/motion';
+import { Dur, Ease, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /** The model's five parts, in the order the cards are read: head to toe. */
-const ZONES: { key: Zone; label: string; none: string }[] = [
-  { key: 'layer', label: 'outer layer', none: 'no jackets or coats here yet' },
-  { key: 'top', label: 'top or dress', none: 'no tops or dresses here yet' },
-  { key: 'bottom', label: 'bottoms', none: 'no trousers or skirts here yet' },
-  { key: 'shoes', label: 'shoes', none: 'no shoes here yet' },
-  { key: 'extras', label: 'extras', none: 'no bags or extras here yet' },
+const ZONES: { key: Zone; label: string }[] = [
+  { key: 'layer', label: 'outer layer' },
+  { key: 'top', label: 'top or dress' },
+  { key: 'bottom', label: 'bottoms' },
+  { key: 'shoes', label: 'shoes' },
+  { key: 'extras', label: 'extras' },
 ];
 
 const ONE_PIECE = /dress|jumpsuit|playsuit|romper/i;
@@ -49,11 +49,9 @@ export function zoneOf(title: string): Zone {
 const NONE_PICKED: Record<Zone, number> = { layer: 0, top: 0, bottom: 0, shoes: 0, extras: 0 };
 
 /**
- * A wardrobe, tried on. The pieces are sorted onto the model's five parts;
- * each part shows one piece at a time on a card beside the figure, and the
- * arrows (or the round buttons on the figure itself) swap it for the next.
- * "Shuffle" picks a whole new outfit. Pointing at a card lights its part of
- * the model, and the other way round, so it's always plain what goes where.
+ * A wardrobe, tried on: a plain figure coloured in where it's wearing
+ * something, and beside it one row per piece it's wearing (head to toe), with
+ * arrows to try the next piece of that kind. "Shuffle" picks a new outfit.
  *
  * The total under it is for the outfit showing, from the prices the pieces
  * carry — the caller says where those came from in `priceNote`.
@@ -89,9 +87,6 @@ export function OutfitModel({
   }, [items]);
 
   const [picks, setPicks] = useState(NONE_PICKED);
-  const [hot, setHot] = useState<Zone | null>(null);
-  // Bumped by "shuffle", so the figure and the cards replay their little entrance.
-  const [spin, setSpin] = useState(0);
 
   const pieceIn = (zone: Zone): Product | undefined => {
     const list = groups[zone];
@@ -113,68 +108,42 @@ export function OutfitModel({
       }
       return next;
     });
-    setSpin((n) => n + 1);
   };
 
-  const showing = ZONES.map(({ key }) => (key === 'bottom' && dress ? undefined : pieceIn(key))).filter((p): p is Product => !!p);
+  // Only the parts that have something on them; a dress covers the legs.
+  const parts = ZONES.filter(({ key }) => !(key === 'bottom' && dress) && !!pieceIn(key));
+  const showing = parts.map(({ key }) => pieceIn(key)!);
   const total = sumMoney(showing);
   const canShuffle = ZONES.some(({ key }) => groups[key].length > 1);
   const worn = { layer: !!pieceIn('layer'), top: !!top, bottom: !!pieceIn('bottom'), shoes: !!pieceIn('shoes'), extras: !!pieceIn('extras') };
-  const labels = Object.fromEntries(
-    ZONES.map(({ key, label }) => [key, groups[key].length > 1 ? `next ${label}, ${groups[key].length} to choose from` : `${label}: ${pieceIn(key)?.title ?? 'nothing yet'}`]),
-  ) as Record<Zone, string>;
 
-  const figureW = wide ? Math.min(250, Math.max(200, Math.round(width * 0.22))) : 150;
-  const card = (zone: Zone) => {
-    const meta = ZONES.find((z) => z.key === zone)!;
-    return (
-      <SlotCard
-        key={zone}
-        label={meta.label}
-        none={zone === 'bottom' && dress ? 'the dress covers this' : meta.none}
-        piece={zone === 'bottom' && dress ? undefined : pieceIn(zone)}
-        at={groups[zone].length ? (picks[zone] % groups[zone].length) + 1 : 0}
-        of={zone === 'bottom' && dress ? 0 : groups[zone].length}
-        hot={hot === zone}
-        wide={wide}
-        spin={spin}
-        saved={onSave && pieceIn(zone) ? savedIds?.has(pieceIn(zone)!.id) : undefined}
-        onOpen={onOpen}
-        onSave={onSave}
-        onStep={(by) => step(zone, by)}
-        onHover={(on) => setHot(on ? zone : null)}
-      />
-    );
-  };
-  const figure = (
-    <View style={[s.stage, wide ? s.stageWide : s.stageNarrow]}>
-      <View key={spin} style={spin ? play(Moves.hop, 520, Ease.out) : undefined}>
-        <Mannequin width={figureW} worn={worn} dress={dress} hot={hot} labels={labels} onZone={(z) => step(z, 1)} onHover={setHot} />
-      </View>
-    </View>
-  );
+  const figureW = wide ? Math.min(220, Math.max(180, Math.round(width * 0.18))) : 120;
 
   return (
     <View>
-      {wide ? (
-        <View style={[s.row, { minHeight: mannequinHeight(figureW) + 48 }]}>
-          <View style={[s.column, s.columnLeft]}>
-            {card('layer')}
-            {card('bottom')}
-          </View>
-          {figure}
-          <View style={s.column}>
-            {card('top')}
-            {card('extras')}
-            {card('shoes')}
-          </View>
+      <View style={[s.row, !wide && s.rowNarrow]}>
+        <View style={[s.stage, wide ? s.stageWide : s.stageNarrow]}>
+          <Mannequin width={figureW} worn={worn} dress={dress} />
         </View>
-      ) : (
-        <View style={s.stack}>
-          {figure}
-          {ZONES.map(({ key }) => card(key))}
+        <View style={[s.list, wide && s.listWide]}>
+          {parts.map(({ key, label }) => {
+            const piece = pieceIn(key)!;
+            const n = groups[key].length;
+            return (
+              <PieceRow
+                key={key}
+                label={n > 1 ? `${label} · ${(picks[key] % n) + 1} of ${n}` : label}
+                piece={piece}
+                many={n > 1}
+                saved={onSave ? savedIds?.has(piece.id) : undefined}
+                onOpen={onOpen}
+                onSave={onSave}
+                onStep={(by) => step(key, by)}
+              />
+            );
+          })}
         </View>
-      )}
+      </View>
 
       <View style={[s.bar, !wide && s.barNarrow]}>
         <View style={s.barWords}>
@@ -185,19 +154,16 @@ export function OutfitModel({
           <Text style={s.barNote}>{priceNote}</Text>
         </View>
         <View style={[s.barActions, !wide && s.barActionsNarrow]}>
-          <Button
-            label="shuffle the outfit"
-            onPress={shuffle}
-            variant="outline"
-            disabled={!canShuffle}
-            full={!wide}
-            icon={(color) => (
-              <View key={spin} style={spin ? play(Moves.swing, Dur.slow) : undefined}>
-                <ShuffleIcon size={18} color={color} weight={2} />
-              </View>
-            )}
-            accessibilityHint="picks a different piece for each part of the model"
-          />
+          {canShuffle && (
+            <Button
+              label="shuffle"
+              onPress={shuffle}
+              variant="outline"
+              full={!wide}
+              icon={(color) => <ShuffleIcon size={18} color={color} weight={2} />}
+              accessibilityHint="picks a different piece for each part of the outfit"
+            />
+          )}
           {actions}
         </View>
       </View>
@@ -205,87 +171,59 @@ export function OutfitModel({
   );
 }
 
-/** One part of the model: the piece on it now, and the arrows to try the next. */
-function SlotCard({
+/** One piece the model is wearing: its photo, what it is, and arrows to try the next. */
+function PieceRow({
   label,
-  none,
   piece,
-  at,
-  of,
-  hot,
-  wide,
-  spin,
+  many,
   saved,
   onOpen,
   onSave,
   onStep,
-  onHover,
 }: {
   label: string;
-  none: string;
-  piece?: Product;
-  at: number;
-  of: number;
-  hot: boolean;
-  wide: boolean;
-  spin: number;
+  piece: Product;
+  many: boolean;
   saved?: boolean;
   onOpen: (piece: Product) => void;
   onSave?: (piece: Product) => void;
   onStep: (by: number) => void;
-  onHover: (on: boolean) => void;
 }) {
   const s = useThemedStyles(makeStyles);
-  if (!piece) {
-    return (
-      <View style={[s.card, s.cardEmpty, wide && s.cardWide]}>
-        <Text style={s.slot} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          {label}
-        </Text>
-        <Text style={s.none}>{none}</Text>
-      </View>
-    );
-  }
   return (
-    // The card opens the piece; the arrows and the hanger sit over it as
+    // The row opens the piece; the arrows and the hanger sit beside it as
     // siblings — on the web a button can't hold another button.
-    <View style={[s.card, wide && s.cardWide, transition('border-color, box-shadow', Dur.base), hot && s.cardHot]} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
+    <View style={s.piece}>
       <Pressable
         onPress={() => onOpen(piece)}
         accessibilityRole="link"
         accessibilityLabel={`${label}: ${piece.title}, ${piece.brand}${piece.price ? `, ${piece.price}` : ''}`}
         accessibilityHint="opens the piece"
-        style={s.cardMain}>
-        <View key={`${piece.id}:${spin}`} style={[s.cardInner, enter({ opacity: 0, transform: 'translate3d(0, 10px, 0)' }, Dur.base)]}>
-          <ProductImage listing={piece} style={s.photo} radius={8} iconSize={20} recyclingKey={piece.id} />
-          <View style={s.words}>
-            <Text style={s.slot} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {label}
-              {of > 1 ? ` · ${at} of ${of}` : ''}
-            </Text>
-            <Text style={s.title} numberOfLines={2}>
-              {piece.title}
-            </Text>
-            <Text style={s.brand} numberOfLines={1}>
-              {piece.brand}
-            </Text>
-            <Text style={[s.price, !piece.price && s.priceUnknown]}>{piece.price ?? 'price not confirmed'}</Text>
-          </View>
+        style={s.pieceMain}>
+        <ProductImage listing={piece} style={s.photo} radius={8} iconSize={18} recyclingKey={piece.id} />
+        <View style={s.words}>
+          <Text style={s.slot} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            {label}
+          </Text>
+          <Text style={s.title} numberOfLines={1}>
+            {piece.title}
+          </Text>
+          <Text style={[s.price, !piece.price && s.priceUnknown]}>{piece.price ?? 'price not confirmed'}</Text>
         </View>
       </Pressable>
       <View style={s.controls}>
         {onSave && (
           <Round label={saved ? `${piece.title}, in your wardrobes, tap to change` : `add ${piece.title} to wardrobe`} onPress={() => onSave(piece)}>
-            <WardrobeIcon size={18} color={Brand.red} filled={saved} />
+            <WardrobeIcon size={17} color={Brand.red} filled={saved} />
           </Round>
         )}
-        {of > 1 && (
+        {many && (
           <>
-            <Round label={`previous ${label}`} onPress={() => onStep(-1)}>
-              <ChevronIcon direction="left" size={16} color={Brand.red} weight={2.2} />
+            <Round label="previous" onPress={() => onStep(-1)}>
+              <ChevronIcon direction="left" size={15} color={Brand.red} weight={2.2} />
             </Round>
-            <Round label={`next ${label}`} onPress={() => onStep(1)}>
-              <ChevronIcon direction="right" size={16} color={Brand.red} weight={2.2} />
+            <Round label="next" onPress={() => onStep(1)}>
+              <ChevronIcon direction="right" size={15} color={Brand.red} weight={2.2} />
             </Round>
           </>
         )}
@@ -310,31 +248,25 @@ function Round({ label, onPress, children }: { label: string; onPress: () => voi
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'stretch', justifyContent: 'center', gap: 28 },
-    column: { flex: 1, maxWidth: 380, justifyContent: 'space-around', gap: 16, paddingVertical: 12 },
-    columnLeft: { alignItems: 'flex-end' },
-    stack: { gap: 10 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 32 },
+    rowNarrow: { flexDirection: 'column', alignItems: 'stretch', gap: 12 },
 
     stage: { alignItems: 'center', justifyContent: 'center', backgroundColor: c.card, borderRadius: 20 },
-    stageWide: { paddingHorizontal: 36, paddingVertical: 24 },
-    stageNarrow: { paddingVertical: 20, marginBottom: 4 },
+    stageWide: { paddingHorizontal: 32, paddingVertical: 24 },
+    stageNarrow: { paddingVertical: 16 },
 
-    card: { width: '100%', minHeight: 112, backgroundColor: c.card, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent' },
-    cardWide: { minHeight: 132 },
-    cardHot: { borderColor: Brand.red, boxShadow: '0 10px 28px rgba(200,36,43,0.14)' },
-    cardEmpty: { backgroundColor: 'transparent', borderColor: c.lineStrong, borderStyle: 'dashed', justifyContent: 'center', paddingHorizontal: 18, gap: 5 },
-    cardMain: { flex: 1, ...web({ cursor: 'pointer' }) },
-    cardInner: { flex: 1, flexDirection: 'row', gap: 14, padding: 10 },
-    photo: { width: 84, alignSelf: 'stretch', minHeight: 92, backgroundColor: c.bgSunk },
-    words: { flex: 1, paddingVertical: 2, paddingRight: 4 },
-    slot: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: Brand.red, textTransform: 'uppercase' },
-    title: { fontFamily: Fonts.sansBold, fontSize: 14, lineHeight: 18, color: c.text, marginTop: 5 },
-    brand: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim, marginTop: 2 },
-    price: { fontFamily: Fonts.display, fontSize: 15, color: c.text, marginTop: 'auto', paddingTop: 6 },
+    list: { gap: 8 },
+    listWide: { flex: 1, maxWidth: 620 },
+    piece: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.card, borderRadius: 14, paddingRight: 10 },
+    pieceMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 8, ...web({ cursor: 'pointer' }) },
+    photo: { width: 56, height: 70, backgroundColor: c.bgSunk },
+    words: { flex: 1, minWidth: 0 },
+    slot: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.6, color: Brand.red, textTransform: 'uppercase' },
+    title: { fontFamily: Fonts.sansBold, fontSize: 14, color: c.text, marginTop: 3 },
+    price: { fontFamily: Fonts.display, fontSize: 14.5, color: c.text, marginTop: 3 },
     priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textFaint },
-    none: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.textDim },
-    controls: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', gap: 6 },
-    round: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card, borderWidth: 1.5, borderColor: Brand.red, ...web({ cursor: 'pointer' }) },
+    controls: { flexDirection: 'row', gap: 6 },
+    round: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card, borderWidth: 1.5, borderColor: Brand.red, ...web({ cursor: 'pointer' }) },
     roundHover: { backgroundColor: c.accentSoft },
     roundPressed: { transform: [{ scale: 0.9 }] },
 

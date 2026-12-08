@@ -71,7 +71,7 @@ export default function ShoppingListScreen() {
   const wide = useIsWideWeb();
   const pad = wide ? 48 : 20;
   const { category } = useLocalSearchParams<{ category?: string }>();
-  const { items, itemsIn, remove } = useWardrobe();
+  const { items, itemsIn, remove, removeCategory } = useWardrobe();
   const checkoutDisabled = isCheckoutDisabled();
 
   const scoped = !!category && category !== UNSORTED;
@@ -241,6 +241,20 @@ export default function ShoppingListScreen() {
                 : ''
             }`}
       </Text>
+      {!nextCart && scoped && (
+        // Once it's bought, the wardrobe has done its job — clear it away so the list of wardrobes stays short.
+        <Button
+          label="bought it · delete"
+          onPress={() => {
+            removeCategory(category as string, { withPieces: true });
+            router.replace('/wardrobe');
+          }}
+          variant="outline"
+          full
+          icon={(color) => <TrashIcon size={16} color={color} weight={2} />}
+          accessibilityLabel={`bought it? delete ${category} and the pieces only in it. you can undo straight after.`}
+        />
+      )}
       {!nextCart && (
         <Pressable onPress={() => setOpened([])} accessibilityRole="button" style={s.wholeAgain}>
           <Text style={s.wholeAgainText}>start again</Text>

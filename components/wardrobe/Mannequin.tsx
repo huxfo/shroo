@@ -1,9 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
 
-import { Dur, Ease, Moves, play, transition, web } from '@/constants/motion';
-import { Brand, type Palette } from '@/constants/theme';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { Brand } from '@/constants/theme';
+import { useTheme } from '@/contexts/ThemeContext';
 
 /** The parts of the model that can wear something, head to toe. */
 export type Zone = 'layer' | 'top' | 'bottom' | 'shoes' | 'extras';
@@ -28,26 +26,13 @@ const GARMENTS: Record<Zone | 'dress', Shape[]> = {
   extras: [{ d: 'M157 256Q168 232 179 256', open: true }, { d: 'M150 256L186 256L191 300L145 300Z' }],
 };
 
-/** Where each part's button sits on the sheet. */
-const SPOTS: Record<Zone, [number, number]> = {
-  top: [110, 128],
-  layer: [51, 176],
-  bottom: [94, 330],
-  shoes: [84, 450],
-  extras: [168, 280],
-};
-
 /** Back to front: trousers under the top, jacket over both, bag in the hand. */
 const ORDER: Zone[] = ['bottom', 'top', 'shoes', 'layer', 'extras'];
-/** Parts that show a dashed "nothing here yet" outline when empty. */
-const GHOSTED: Zone[] = ['top', 'bottom', 'shoes'];
 
 /**
  * The wardrobe's model: a plain figure that wears whatever the outfit beside
- * it holds. A part with a piece in it is drawn in (soft red), the part you're
- * pointing at — here or on its card — goes solid red, and an empty part is a
- * dashed outline. The round buttons on the figure swap that part for the
- * next piece.
+ * it holds. A part with a piece in it is coloured in; everything else is the
+ * bare figure. Nothing on it to tap: the list beside it does the swapping.
  *
  * It's a diagram, not a photo-fit: it shows *which* kinds of piece a wardrobe
  * has and how they stack up, and never pretends to show the clothes
@@ -57,89 +42,28 @@ export function Mannequin({
   width,
   worn,
   dress,
-  hot,
-  labels,
-  onZone,
-  onHover,
 }: {
   width: number;
   /** Which parts have a piece on them. */
   worn: Record<Zone, boolean>;
   /** The top is a dress (or a jumpsuit): draw it full length, over the legs. */
   dress: boolean;
-  /** The part being pointed at, if any. */
-  hot: Zone | null;
-  /** What each part's button says to a screen reader. */
-  labels: Record<Zone, string>;
-  onZone: (zone: Zone) => void;
-  onHover: (zone: Zone | null) => void;
 }) {
   const { c } = useTheme();
-  const s = useThemedStyles(makeStyles);
   const height = mannequinHeight(width);
-  const k = width / SHEET_W;
-  const sheet = { width, height, viewBox: `0 0 ${SHEET_W} ${SHEET_H}` } as const;
 
   return (
-    <View style={{ width, height }}>
-      {/* The figure itself: a soft shape, no face, standing on its shadow. */}
-      <Svg {...sheet} style={s.layer} aria-hidden>
-        <FigureBody shadow={c.bgSunk} />
-      </Svg>
-
+    <Svg width={width} height={height} viewBox={`0 0 ${SHEET_W} ${SHEET_H}`} aria-hidden>
+      <FigureBody shadow={c.bgSunk} />
       {ORDER.map((zone) => {
+        if (!worn[zone]) return null;
         // A dress hides whatever's on the legs; the top slot draws it.
         if (zone === 'bottom' && dress && worn.top) return null;
-        const shapes = GARMENTS[zone === 'top' && dress ? 'dress' : zone];
-        const on = worn[zone];
-        return (
-          <View key={zone} style={s.layer} pointerEvents="none">
-            {GHOSTED.includes(zone) && (
-              <View style={[s.layer, transition('opacity', Dur.base), { opacity: on ? 0 : 1 }]}>
-                <Svg {...sheet} aria-hidden>
-                  {shapes.map((g) => (
-                    <Path key={g.d} d={g.d} fill="none" stroke={c.lineStrong} strokeWidth={1.4} strokeDasharray="5 5" strokeLinejoin="round" />
-                  ))}
-                </Svg>
-              </View>
-            )}
-            <View style={[s.layer, transition('opacity', Dur.base), { opacity: on ? 1 : 0 }]}>
-              <Svg {...sheet} aria-hidden>
-                {shapes.map((g) => (
-                  <Path key={g.d} d={g.d} fill={g.open ? 'none' : c.accentSoft} stroke={Brand.red} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-                ))}
-              </Svg>
-            </View>
-            <View style={[s.layer, transition('opacity', Dur.base), { opacity: on && hot === zone ? 1 : 0 }]}>
-              <Svg {...sheet} aria-hidden>
-                {shapes.map((g) => (
-                  <Path key={g.d} d={g.d} fill={g.open ? 'none' : Brand.red} stroke={Brand.red} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-                ))}
-              </Svg>
-            </View>
-          </View>
-        );
+        return GARMENTS[zone === 'top' && dress ? 'dress' : zone].map((g) => (
+          <Path key={zone + g.d} d={g.d} fill={g.open ? 'none' : c.accentSoft} stroke={Brand.red} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        ));
       })}
-
-      {ORDER.map((zone, i) => {
-        if (!worn[zone] || (zone === 'bottom' && dress && worn.top)) return null;
-        const [x, y] = SPOTS[zone];
-        return (
-          <Pressable
-            key={zone}
-            onPress={() => onZone(zone)}
-            onHoverIn={() => onHover(zone)}
-            onHoverOut={() => onHover(null)}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={labels[zone]}
-            style={({ hovered, pressed }) => [s.spot, { left: x * k - 13, top: y * k - 13 }, transition('transform', Dur.fast, Ease.out), hovered && s.spotHover, pressed && s.spotPressed]}>
-            <View style={[s.ring, play(Moves.ping, 2400, Ease.out, i * 380, 'infinite')]} />
-            <View style={s.dot} />
-          </Pressable>
-        );
-      })}
-    </View>
+    </Svg>
   );
 }
 
@@ -165,24 +89,3 @@ export function FigureBody({ shadow }: { shadow: string }) {
     </>
   );
 }
-
-const makeStyles = (c: Palette) =>
-  StyleSheet.create({
-    layer: { ...StyleSheet.absoluteFill },
-    spot: {
-      position: 'absolute',
-      width: 26,
-      height: 26,
-      borderRadius: 13,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: c.card,
-      borderWidth: 1.5,
-      borderColor: Brand.red,
-      ...web({ cursor: 'pointer' }),
-    },
-    spotHover: { transform: [{ scale: 1.18 }] },
-    spotPressed: { transform: [{ scale: 0.9 }] },
-    ring: { ...StyleSheet.absoluteFill, borderRadius: 13, borderWidth: 1.5, borderColor: Brand.red },
-    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Brand.red },
-  });

@@ -312,7 +312,7 @@ function tombstone(s: State, item: WardrobeItem, deviceId: string): State {
 type UndoAction =
   | { kind: 'remove-item'; item: WardrobeItem }
   | { kind: 'take-out'; id: string; name: string }
-  | { kind: 'remove-category'; name: string; itemIds: string[] };
+  | { kind: 'remove-category'; name: string; itemIds: string[]; dropped: WardrobeItem[] };
 
 type UndoEntry = { nonce: string; label: string; action: UndoAction };
 
@@ -351,7 +351,12 @@ type WardrobeValue = {
   remove: (id: string) => void;
   addCategory: (name: string) => void;
   renameCategory: (from: string, to: string) => void;
-  removeCategory: (name: string) => void;
+  /**
+   * Delete a wardrobe. Its pieces stay saved (in their other wardrobes, or
+   * Unsorted) — unless `withPieces`, for a wardrobe that's been bought: then
+   * pieces that were only in it are unsaved too. Undoable either way.
+   */
+  removeCategory: (name: string, opts?: { withPieces?: boolean }) => void;
   itemsIn: (category: string) => WardrobeItem[];
   categoryTotal: (category: string) => WardrobeTotal;
   total: WardrobeTotal;
@@ -547,26 +552,35 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const removeCategory = useCallback((name: string) => {
+  const removeCategory = useCallback((name: string, opts?: { withPieces?: boolean }) => {
     if (isUnsorted(name)) return;
     const affected = stateRef.current.items.filter((it) => it.wardrobes.some((w) => sameCategory(w, name)));
     if (!stateRef.current.userCategories.some((c) => sameCategory(c, name)) && affected.length === 0) return;
     const canonicalFrom = stateRef.current.userCategories.find((c) => sameCategory(c, name)) ?? normalizeCategory(name);
     const now = Date.now();
-    setState((s) => ({
-      ...s,
-      items: s.items.map((it) =>
-        it.wardrobes.some((w) => sameCategory(w, name))
-          ? { ...it, wardrobes: it.wardrobes.filter((w) => !sameCategory(w, name)), rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
-          : it,
-      ),
-      userCategories: s.userCategories.filter((c) => !sameCategory(c, name)),
-    }));
-    // Pieces only in this wardrobe stay saved, in Unsorted; the rest stay in their other wardrobes.
-    const orphaned = affected.filter((it) => it.wardrobes.length === 1).length;
+    const only = affected.filter((it) => it.wardrobes.length === 1);
+    const dropped = opts?.withPieces ? only : [];
+    setState((s) => {
+      let next: State = {
+        ...s,
+        items: s.items.map((it) =>
+          it.wardrobes.some((w) => sameCategory(w, name))
+            ? { ...it, wardrobes: it.wardrobes.filter((w) => !sameCategory(w, name)), rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
+            : it,
+        ),
+        userCategories: s.userCategories.filter((c) => !sameCategory(c, name)),
+      };
+      for (const it of dropped) next = tombstone(next, it, deviceId());
+      return next;
+    });
+    // Pieces only in this wardrobe stay saved, in Unsorted (unless bought); the rest stay in their other wardrobes.
     pushUndo(
-      orphaned ? `deleted “${canonicalFrom}” — ${orphaned} moved to Unsorted` : `deleted “${canonicalFrom}”`,
-      { kind: 'remove-category', name: canonicalFrom, itemIds: affected.map((it) => it.id) },
+      dropped.length
+        ? `deleted “${canonicalFrom}” and its ${dropped.length} ${dropped.length === 1 ? 'piece' : 'pieces'}`
+        : only.length
+          ? `deleted “${canonicalFrom}” — ${only.length} moved to Unsorted`
+          : `deleted “${canonicalFrom}”`,
+      { kind: 'remove-category', name: canonicalFrom, itemIds: affected.map((it) => it.id), dropped },
     );
   }, [pushUndo]);
 
@@ -584,15 +598,25 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       });
     } else {
       const ids = new Set(a.kind === 'take-out' ? [a.id] : a.itemIds);
-      setState((s) => ({
-        ...s,
-        userCategories: s.userCategories.some((c) => sameCategory(c, a.name)) ? s.userCategories : [...s.userCategories, a.name],
-        items: s.items.map((it) =>
-          ids.has(it.id) && !it.wardrobes.some((w) => sameCategory(w, a.name))
-            ? { ...it, wardrobes: [...it.wardrobes, a.name], rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
-            : it,
-        ),
-      }));
+      const dropped = a.kind === 'remove-category' ? a.dropped : [];
+      setState((before) => {
+        // Bring back any pieces deleted along with a bought wardrobe first.
+        let s = before;
+        for (const item of dropped) {
+          if (s.items.some((it) => it.id === item.id)) continue;
+          const { [item.id]: _gone, ...tombstones } = s.tombstones;
+          s = { ...s, tombstones, items: [{ ...item, rev: item.rev + 2, updatedAt: now, deviceId: deviceId() }, ...s.items] };
+        }
+        return {
+          ...s,
+          userCategories: s.userCategories.some((c) => sameCategory(c, a.name)) ? s.userCategories : [...s.userCategories, a.name],
+          items: s.items.map((it) =>
+            ids.has(it.id) && !it.wardrobes.some((w) => sameCategory(w, a.name))
+              ? { ...it, wardrobes: [...it.wardrobes, a.name], rev: it.rev + 1, updatedAt: now, deviceId: deviceId() }
+              : it,
+          ),
+        };
+      });
     }
     clearUndo();
   }, [clearUndo]);
