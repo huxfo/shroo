@@ -22,7 +22,6 @@ export function siteDescription(shopCount: number): string {
  * `{shops}` is swapped for the live shop count.
  */
 export const VALUES_TICKER = [
-  'independent UK shops, all in one place',
   'Manchester first',
   '{shops} indie shops, one search',
   'live prices, straight from each shop',
