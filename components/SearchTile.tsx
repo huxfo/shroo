@@ -96,7 +96,7 @@ function SearchTileBase({
         onPress={onToggleSave}
         accessibilityRole="button"
         accessibilityState={{ selected: saved }}
-        accessibilityLabel={saved ? 'remove from wardrobe' : 'save to wardrobe'}>
+        accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'save to wardrobe'}>
         {/* Keyed on `saved` so the pop replays each time it's saved. */}
         <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
           <WardrobeIcon size={20} color={saved ? Brand.red : c.text} filled={saved} />

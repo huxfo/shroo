@@ -65,7 +65,7 @@ export function makeProduct(overrides: Partial<Product> = {}): Product {
 export function makeWardrobeItem(overrides: Partial<WardrobeItem> = {}): WardrobeItem {
   return {
     ...makeProduct(overrides),
-    category: overrides.category ?? 'Unsorted',
+    wardrobes: overrides.wardrobes ?? [],
     savedAt: overrides.savedAt ?? 1_700_000_000_000,
     rev: overrides.rev ?? 0,
     updatedAt: overrides.updatedAt ?? overrides.savedAt ?? 1_700_000_000_000,

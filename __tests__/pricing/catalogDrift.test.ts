@@ -74,7 +74,7 @@ describe('checkSavedItem — against a confirmed listing', () => {
     availability: knownAvailability(['XS', 'S', 'M', 'L'], ['XS', 'S', 'M'], TEST_CHECKED_AT),
     verifiedAt: TEST_CHECKED_AT,
   });
-  const saved = () => makeWardrobeItem({ ...product, category: 'Keep', savedAt: 1 });
+  const saved = () => makeWardrobeItem({ ...product, wardrobes: ['Keep'], savedAt: 1 });
 
   beforeEach(() => setCatalog(stubCatalog(product)));
 

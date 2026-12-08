@@ -275,7 +275,7 @@ function SlotCard({
       </Pressable>
       <View style={s.controls}>
         {onSave && (
-          <Round label={saved ? `${piece.title}, in your wardrobe, tap to remove` : `add ${piece.title} to wardrobe`} onPress={() => onSave(piece)}>
+          <Round label={saved ? `${piece.title}, in your wardrobes, tap to change` : `add ${piece.title} to wardrobe`} onPress={() => onSave(piece)}>
             <WardrobeIcon size={18} color={Brand.red} filled={saved} />
           </Round>
         )}

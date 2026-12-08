@@ -489,7 +489,7 @@ export default function ListingScreen() {
                 <WardrobeIcon size={21} color={color} filled={saved} />
               </View>
             )}
-            accessibilityLabel={saved ? 'in your wardrobe, tap to remove' : 'add to wardrobe'}
+            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
           />
         </View>
       )}
@@ -694,7 +694,7 @@ function SaveRound({ saved, onPress }: { saved: boolean; onPress: () => void }) 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: saved }}
-      accessibilityLabel={saved ? 'in your wardrobe, tap to remove' : 'add to wardrobe'}
+      accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
       style={({ hovered, pressed }) => [s.saveRound, transition('background-color, transform', Dur.base, Ease.out), (hovered || saved) && s.saveRoundOn, pressed && s.pressed]}>
       <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
         <WardrobeIcon size={22} color={Brand.red} filled={saved} />

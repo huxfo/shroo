@@ -376,11 +376,11 @@ function WardrobeCard({
       <Pressable
         onPress={onList}
         accessibilityRole="button"
-        accessibilityLabel={`shopping list for ${name}, ${spoken}`}
+        accessibilityLabel={`buy the whole of ${name}, ${spoken}`}
         style={({ hovered }) => [s.listRow, transition('background-color', Dur.fast), hovered && s.listRowHover]}>
         <BagIcon size={17} color={Brand.red} weight={2} />
         <Text style={s.listText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          shopping list
+          buy this wardrobe
         </Text>
         <Text style={s.listTotal} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           {total}
