@@ -25,7 +25,7 @@ import { Dur, stagger, transition } from '@/constants/motion';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { headingLevel } from '@/constants/a11y';
-import { PITCH } from '@/constants/positioning';
+import { PITCH, valuesTicker } from '@/constants/positioning';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /** Every story opens its own Shroo page (`app/story/[id].tsx`). */
@@ -163,17 +163,7 @@ export function EditorialHeader({
 
   return (
     <View style={{ width, backgroundColor: c.bg }}>
-      {wide && (
-      <Ticker
-        items={[
-          'independent UK shops',
-          'Manchester first',
-          shops > 0 ? `${shops} indie shops, one search` : 'indie shops, one search',
-          'live prices from each shop',
-          'buy a whole outfit, shop by shop',
-        ]}
-      />
-      )}
+      <Ticker items={valuesTicker(shops)} wide={wide} />
 
       {/* What Shroo is, in one sentence, before anything else. */}
       <View style={[s.pitchBar, { paddingHorizontal: pad }]}>
