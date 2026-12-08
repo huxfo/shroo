@@ -204,7 +204,7 @@ export default function ShoppingListScreen() {
         onPress={openNext}
         disabled={!nextCart || checking}
         full
-        size="lg"
+        size={wide ? 'lg' : 'md'}
         icon={(color) => (nextCart ? <BagIcon size={18} color={color} weight={2} /> : <CheckIcon size={18} color={color} weight={2.4} />)}
         trailing={nextCart ? (color) => <ExternalIcon size={15} color={color} weight={2.2} /> : undefined}
         accessibilityLabel={

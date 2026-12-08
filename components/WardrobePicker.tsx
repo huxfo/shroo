@@ -158,6 +158,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
           <Button
             label="remove from saved"
             variant="quiet"
+            size="sm"
             onPress={() => {
               remove(product.id);
               onClose();
@@ -170,6 +171,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
           <Button
             label="just save it"
             variant="quiet"
+            size="sm"
             onPress={() => {
               toggle(product);
               onClose();
@@ -177,7 +179,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
             accessibilityLabel="save without a wardrobe"
           />
         )}
-        <Button label={tickedCount > 0 ? `done · in ${tickedCount}` : 'done'} onPress={onClose} accessibilityLabel="done" />
+        <Button label="done" onPress={onClose} accessibilityLabel={tickedCount > 0 ? `done, in ${tickedCount} ${tickedCount === 1 ? 'wardrobe' : 'wardrobes'}` : 'done'} />
       </View>
     </Sheet>
   );
@@ -196,7 +198,7 @@ const makeStyles = (c: Palette) =>
     lead: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim, marginBottom: 6 },
     box: { width: 26, height: 26, marginHorizontal: 5, borderRadius: 8, borderWidth: 1.75, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
     boxOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    foot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 16 },
+    foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 16 },
     newRow: { marginHorizontal: -10, marginTop: 4 },
     newName: { color: Brand.red },
 
