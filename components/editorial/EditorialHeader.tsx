@@ -25,7 +25,7 @@ import { Dur, stagger, transition } from '@/constants/motion';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { headingLevel } from '@/constants/a11y';
-import { PITCH } from '@/constants/positioning';
+import { valuesTicker } from '@/constants/positioning';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /** Every story opens its own Shroo page (`app/story/[id].tsx`). */
@@ -163,24 +163,7 @@ export function EditorialHeader({
 
   return (
     <View style={{ width, backgroundColor: c.bg }}>
-      {wide && (
-      <Ticker
-        items={[
-          'independent UK shops',
-          'Manchester first',
-          shops > 0 ? `${shops} indie shops, one search` : 'indie shops, one search',
-          'live prices from each shop',
-          'buy a whole outfit, shop by shop',
-        ]}
-      />
-      )}
-
-      {/* What Shroo is, in one sentence, before anything else. */}
-      <View style={[s.pitchBar, { paddingHorizontal: pad }]}>
-        <Text style={[s.pitchText, wide && s.pitchTextWide]}>
-          {PITCH}
-        </Text>
-      </View>
+      <Ticker items={valuesTicker(shops)} wide={wide} />
       <HeroPanels width={width} wide={wide} departments={departments} onDepartment={onDepartment} />
       <SearchBand wide={wide} pad={pad} shops={shops} onSearch={onSearch} />
       {/* The first listings, straight under search: real pieces, one tap from their product pages. */}
@@ -391,9 +374,6 @@ const makeStyles = (c: Palette) =>
     phoneHead: { paddingTop: 64, paddingBottom: 20, gap: 6 },
     culture: { justifyContent: 'flex-end', backgroundColor: Brand.red, overflow: 'hidden' },
     cultureTitle: { marginTop: 6 },
-    pitchBar: { paddingVertical: 14, backgroundColor: c.bg },
-    pitchText: { fontFamily: Fonts.sansBold, fontSize: 15, lineHeight: 21, color: c.text, textAlign: 'center' },
-    pitchTextWide: { fontSize: 18, lineHeight: 26 },
     coverText: { position: 'absolute' },
     kicker: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 3, color: '#fff', marginBottom: 10 },
     coverHeadline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1 },
