@@ -11,15 +11,15 @@
  */
 
 /** Bump when the consent wording below changes, so each record says which version was agreed. */
-export const CONSENT_VERSION = '2026-12-05';
+export const CONSENT_VERSION = '2026-12-09';
 
 export const SUBSCRIBER_CONSENT =
-  'Yes, email me about new shops and news from Shroo. I can unsubscribe at any time with the link in every email.';
+  'yes, email me about new shops on shroo. I can stop any time by replying “stop”.';
 
 export const SHOP_LISTING_CONSENT =
-  'I run this shop or am allowed to speak for it, and I give Shroo permission to show our products, photos and prices and link to our site, if Shroo accepts this application. We can ask to be removed at any time.';
+  'I run this shop or am allowed to speak for it, and I give shroo permission to show our products, photos and prices and link to our site, if shroo accepts this application. We can ask to be removed at any time.';
 
-export const SHOP_CONTACT_CONSENT = 'Shroo can email me about this application and about our listing.';
+export const SHOP_CONTACT_CONSENT = 'shroo can email me about this application and about our listing.';
 
 export const PRICE_RANGES = ['under £30', '£30–£75', '£75–£150', '£150+', 'a mix'] as const;
 export const SIZE_OPTIONS = ['standard sizes', 'tall', 'petite', 'plus size', 'big & tall', 'unisex / one size'] as const;

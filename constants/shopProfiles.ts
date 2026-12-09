@@ -9,6 +9,8 @@ export type ShopProfile = {
   city?: string;
   /** One or two plain sentences. */
   blurb: string;
+  /** What the shop is, above its name. "independent" unless said otherwise (Jigsaw is a chain). */
+  label?: string;
 };
 
 export const SHOP_PROFILES: Record<string, ShopProfile> = {
@@ -19,7 +21,7 @@ export const SHOP_PROFILES: Record<string, ShopProfile> = {
   represent: { city: 'Manchester', blurb: 'Streetwear label founded in Manchester by brothers George and Michael Heaton.' },
   'private-white-vc': { city: 'Manchester', blurb: 'Menswear made in its own factory in Greater Manchester.' },
   percival: { city: 'London', blurb: 'Menswear label from London, known for its knitwear, shirts and jackets.' },
-  jigsaw: { city: 'London', blurb: 'British fashion label, founded in London in 1970.' },
+  jigsaw: { city: 'London', label: 'UK label', blurb: 'British fashion label, founded in London in 1970.' },
   rollersnakes: { city: 'Derby', blurb: 'Independent skate shop from Derby, selling skate clothing, shoes and hardware.' },
   killstar: { blurb: 'Gothic and alternative clothing label, from dresses and knitwear to outerwear.' },
   disturbia: { blurb: 'Alternative label mixing occult, punk and romance in clothes and accessories.' },

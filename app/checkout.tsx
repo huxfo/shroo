@@ -4,7 +4,6 @@ import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
-import { DataStatusNote } from '@/components/DataStatusNote';
 import { BagIcon, CheckIcon, CloseIcon, ExternalIcon, InfoIcon, ShareIcon, TrashIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
 import { ProductImage } from '@/components/ProductImage';
@@ -14,7 +13,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import { cartLinkFor, reportProductData } from '@/constants/catalog';
-import { checkSavedItem, relativeDay, type SavedItemStatus } from '@/constants/catalogDrift';
+import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
@@ -145,9 +144,6 @@ export default function ShoppingListScreen() {
     openExternal(nextCart.url, { label: `${nextCart.brand} cart` });
     setOpened((o) => [...o, nextCart.brand]);
   };
-  // Computed in an effect-free memo off `list` only — reading the clock during
-  // render is impure, and the oldest save doesn't need "now" at all.
-  const oldest = useMemo(() => (list.length ? list.reduce((m, it) => Math.min(m, it.savedAt), list[0].savedAt) : 0), [list]);
   // How far the re-check has got: a shop has either answered or failed to.
   const answered = list.filter((it) => verified[it.id] || failures[it.id]).length;
   const unreached = list.filter((it) => !verified[it.id] && failures[it.id]).length;
@@ -157,7 +153,9 @@ export default function ShoppingListScreen() {
     ? `re-checking · ${answered} of ${list.length}`
     : unreached
       ? `${list.length - unreached} of ${list.length} live · ${unreached} couldn’t be checked`
-      : `all ${list.length} prices live`;
+      : list.length === 1
+        ? 'checked just now'
+        : `all ${list.length} checked just now`;
 
   // Pass anything we can tell has drifted back to the catalog provider.
   useEffect(() => {
@@ -307,10 +305,8 @@ export default function ShoppingListScreen() {
       </View>
 
       <Text style={s.savedNote}>
-        {describeTotal(total)} at the prices you saved — your oldest save was {oldest ? relativeDay(oldest) : 'just now'}. shroo is re-checking each shop now; anything
-        that has changed is flagged {wide ? 'on the left' : 'below'}.
+        {describeTotal(total)} when you saved {list.length === 1 ? 'it' : 'them'}. checking each shop again now; anything that has changed is flagged {wide ? 'on the left' : 'below'}.
       </Text>
-      <DataStatusNote fields={['price', 'availability', 'retailerLink']} status="stale" style={s.noteTight} />
 
       <View style={s.summaryActions}>
         <Button
@@ -537,7 +533,7 @@ export default function ShoppingListScreen() {
                       )}
                       {!g.cartLink && g.rows.some((r) => !r.item.size) && (
                         <Text style={s.buyAllNote}>
-                          pick a size on {g.rows.length === 1 ? 'this piece' : 'each piece'} and save it again to use “buy all” at {g.brand}, or open {g.rows.length === 1 ? 'it' : 'them'} above.
+                          to use “buy all” at {g.brand}, open {g.rows.length === 1 ? 'the piece' : 'each piece'} above and pick your size.
                         </Text>
                       )}
                       {g.cartLink && g.cartLink.excluded.length > 0 && (
@@ -554,11 +550,8 @@ export default function ShoppingListScreen() {
                   <InfoIcon size={17} color={Brand.red} />
                   <Text style={s.honestText}>
                     {checkoutDisabled
-                      ? 'shroo doesn’t take payment. these are your saved items, grouped by shop — open each one to check the live price and buy it on the retailer’s own site. “buy all” isn’t connected yet in this preview — coming soon.'
-                      : 'shroo doesn’t take payment. these are your saved items, grouped by shop — open each one on the retailer’s site ' +
-                        'to check the live price and buy it there, or use “buy all” to add everything from one shop to that ' +
-                        'shop’s own cart at once. there’s no single checkout across shops — each “buy all” still pays that shop ' +
-                        'directly, with whatever payment methods they offer.'}
+                      ? 'you pay each shop on their own site. open each piece to buy it.'
+                      : 'you pay each shop on their own site. “buy all” fills that shop’s basket for you.'}
                   </Text>
                 </View>
               </View>

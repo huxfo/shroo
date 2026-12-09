@@ -22,8 +22,7 @@ export function ConsentBanner() {
     <View style={[s.wrap, { paddingBottom: 12 + insets.bottom }]} role="dialog" aria-label="cookies">
       <View style={s.card}>
         <Text style={s.text} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          shroo itself uses no tracking cookies. when you go to a shop, we can send you through an affiliate link: the shop’s network sets a cookie so shroo may earn a small commission, at no cost to you.
-          say no and links go straight to the shop. <InfoLink href="/cookies">more about cookies</InfoLink>
+          no tracking on shroo. ok to send you to shops through affiliate links? we may earn a little, you pay the same. <InfoLink href="/cookies">more</InfoLink>
         </Text>
         <View style={s.buttons}>
           <Pressable onPress={() => setAffiliateConsent('no')} accessibilityRole="button" style={[s.btn, s.btnQuiet]}>

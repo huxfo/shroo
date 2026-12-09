@@ -56,7 +56,9 @@ const SIZE_OPTION = /^(size|taille|waist|shoe size)$/i;
 const COLOUR_OPTION = /^(colou?r|couleur)$/i;
 
 export function toEntry(p, store) {
-  const images = (p.images ?? []).map((i) => i.src).filter(Boolean).slice(0, 6);
+  // Three photos is enough for tiles and the home panels; a product page gets
+  // the full gallery from the shop live. Keeps the first-visit download small.
+  const images = (p.images ?? []).map((i) => i.src).filter(Boolean).slice(0, 3);
   if (!images.length) return null;
   const variants = p.variants ?? [];
   if (!variants.some((v) => v.available)) return null; // nothing to buy
@@ -75,7 +77,6 @@ export function toEntry(p, store) {
     brand: store.brand,
     name: p.title.trim(),
     url: `${storeBase(store)}/products/${p.handle}`,
-    image: images[0],
     images,
     type: p.product_type || null,
     createdAt: p.created_at,

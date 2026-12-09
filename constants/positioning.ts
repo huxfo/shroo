@@ -18,7 +18,7 @@ export const SHARE_LINE = 'shop at every retailer in one place';
  * pieces most recently (from the nightly catalogue refresh).
  */
 export const VALUES_TICKER = [
-  'all indie shops in one place',
+  'indie shops in one place',
   'based in Manchester',
   'create your own wardrobe',
   'live prices from each shop',

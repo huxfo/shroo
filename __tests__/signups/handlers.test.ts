@@ -61,8 +61,8 @@ describe('/api/subscribe', () => {
     expect(await res.json()).toEqual({ ok: true });
     await Promise.all(pending);
     const row = await env.SIGNUPS_DB!.prepare('SELECT * FROM subscribers').first<Record<string, string>>();
-    expect(row).toMatchObject({ email: 'sam@example.com', first_name: 'Sam', city: 'Manchester', source: 'home page', consent_version: '2026-12-05' });
-    expect(row!.consent_text).toMatch(/unsubscribe/);
+    expect(row).toMatchObject({ email: 'sam@example.com', first_name: 'Sam', city: 'Manchester', source: 'home page', consent_version: '2026-12-09' });
+    expect(row!.consent_text).toMatch(/stop/);
     expect(row!.unsubscribe_token).toMatch(/^[0-9a-f]{48}$/);
     expect(sent).toHaveLength(1);
     expect(sent[0].subject).toBe('New Shroo sign-up from Manchester');

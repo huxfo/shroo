@@ -33,6 +33,7 @@ import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { usePageScroll } from '@/hooks/usePageScroll';
 import { headingLevel } from '@/constants/a11y';
 import { usePageTitle } from '@/constants/pageTitle';
+import { useAffiliateConsent } from '@/constants/consent';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
@@ -88,6 +89,8 @@ export default function ListingScreen() {
   const listing = known ? resolve(known) : null;
   usePageTitle(listing ? `${listing.title} by ${listing.brand}` : undefined);
   const checkFailure = id ? failures[id] : undefined;
+  // The commission line only makes sense once someone has said yes to affiliate links.
+  const affiliateOn = useAffiliateConsent() === 'yes';
 
   // If a well-formed catalogue id doesn't resolve, let the provider know.
   useEffect(() => {
@@ -358,7 +361,7 @@ export default function ListingScreen() {
         {listing.price && listing.verifiedAt !== undefined && !checkFailure && (
           <View style={s.checked}>
             <VerifiedIcon size={15} color={Brand.red} weight={2} />
-            <Text style={s.checkedText}>price checked with {listing.brand}</Text>
+            <Text style={s.checkedText}>price and sizes from {listing.brand}, just now</Text>
           </View>
         )}
         {checkFailure && (
@@ -462,7 +465,7 @@ export default function ListingScreen() {
                   ? 'the red dot is our pick for you. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
                     ? 'crossed-out sizes are sold out.'
-                    : `sizes checked with ${listing.brand}.`}
+                    : ''}
             </Text>
           </>
         ) : (
@@ -496,21 +499,15 @@ export default function ListingScreen() {
 
       {/* 4. How buying works, in three plain lines. */}
       <View style={[s.promises, rise(5)]}>
-        {!checkFailure && (
-          <View style={s.promise}>
-            <VerifiedIcon size={18} color={Brand.red} />
-            <Text style={s.promiseText}>price and sizes checked with {listing.brand} as you opened this page</Text>
-          </View>
-        )}
         <View style={s.promise}>
           <ExternalIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>you pay on {listing.brand}’s own site — shroo never takes payment</Text>
+          <Text style={s.promiseText}>you pay on {listing.brand}’s own site, not on shroo</Text>
         </View>
         <View style={s.promise}>
           <BagIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>delivery and returns are {listing.brand}’s — you’ll see them at their checkout</Text>
+          <Text style={s.promiseText}>delivery and returns are {listing.brand}’s, shown at their checkout</Text>
         </View>
-        <Text style={s.promiseText}>shroo may earn a small commission if you buy, at no extra cost to you.</Text>
+        {affiliateOn && <Text style={s.promiseText}>shroo may earn a small commission if you buy. you pay the same.</Text>}
       </View>
 
       {/* 5. The key facts at a glance. */}

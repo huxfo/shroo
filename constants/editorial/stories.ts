@@ -55,8 +55,12 @@ const SHOP_BRANDS = new Set(SHOPIFY_STORES.map((st) => st.brand));
 const STORIES: Story[] = (data as { stories: Omit<Story, 'id'>[] }).stories
   .filter((st) => SHOP_BRANDS.has(st.brand) || PERMITTED_PRESS.has(st.brand))
   .filter((st) => !OCCULT_RE.test(`${st.title} ${st.excerpt}`))
+  // A blog index page whose "excerpt" is its own menu ("Jigsaw Stories Jigsaw Visits…") isn't a story.
+  .filter((st) => !st.excerpt.toLowerCase().startsWith(st.title.toLowerCase()))
   .map((st) => ({
   ...st,
+  // Scraped "More" / "Read more" link text left on the end of an excerpt.
+  excerpt: st.excerpt.replace(/([.!?…])\s*(read )?more\s*$/i, '$1').trim(),
   id: `${slug(st.title) || 'story'}-${hash(st.url)}`,
 }));
 const BY_ID = new Map(STORIES.map((st) => [st.id, st]));

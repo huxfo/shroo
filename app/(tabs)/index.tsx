@@ -279,6 +279,13 @@ function RealDiscoverScreen() {
   // applied to the shops' live answers where they're in.
   const [sort, setSort] = useState<ShopSort>('relevance');
   const [filters, setFilters] = useState<ShopFilters>(NO_FILTERS);
+  // A search names the browser tab after itself, so a shared or bookmarked result reads as one.
+  useEffect(() => {
+    // Tabs stay mounted behind other pages; only name the tab while the home page is showing.
+    if (Platform.OS !== 'web' || window.location.pathname !== '/') return;
+    document.title = (submitted && query ? `${query} · shroo` : 'shroo').toLowerCase();
+  }, [submitted, query]);
+
   const resultFeed = useMemo(
     () => (submitted ? sortAndFilter(visibleFeed, resolve, sort, filters) : visibleFeed),
     [submitted, visibleFeed, resolve, sort, filters],
@@ -458,7 +465,7 @@ function RealDiscoverScreen() {
                   <View style={s.searchHeadTop}>
                     <View style={s.searchHeadWords}>
                       <Kicker>
-                        {`${resultFeed.length.toLocaleString('en-GB')} ${resultFeed.length === 1 ? 'result' : 'results'} for`}
+                        {`${resultFeed.length.toLocaleString('en-GB')}${feed.length >= MAX_ITEMS ? '+' : ''} ${resultFeed.length === 1 ? 'result' : 'results'} for`}
                       </Kicker>
                       <Display size={isWideWeb ? 56 : 32} color={c.text} lines={2} style={s.searchTitle}>
                         {[query, ...descriptors].join(' ')}

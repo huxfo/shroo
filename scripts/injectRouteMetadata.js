@@ -83,8 +83,8 @@ function shopMeta(routeKey, shops) {
   const id = routeKey.slice('/shops/'.length);
   const brand = shops.find((s) => s.id === id)?.brand || id;
   return {
-    title: `${brand} on Shroo · independent UK shops`,
-    description: `Shop ${brand} on Shroo, alongside other independent UK clothing shops. Prices and stock are checked live with ${brand}, and you buy on their own site.`,
+    title: `${brand} — Shroo`,
+    description: `Shop ${brand} on Shroo, alongside independent UK clothing shops. Prices and stock are checked live with ${brand}, and you buy on their own site.`,
     index: true,
     canonicalPath: routeKey,
   };
@@ -110,7 +110,7 @@ function buildRoutes(retailerCount) {
       index: true,
     },
     '/style': {
-      title: 'Define your style — Shroo',
+      title: 'Your fit and style — Shroo',
       description:
         "Describe how you dress and your body type so Shroo can tailor what it shows you — stored on your device only, never shared.",
       index: true,
@@ -183,11 +183,11 @@ function buildRoutes(retailerCount) {
     '/profile-add': { title: 'Add to your profile — Shroo', description: 'Add to your Shroo profile.', index: false },
     '/profile-edit': { title: 'Edit your profile — Shroo', description: 'Edit your Shroo profile.', index: false },
     '/checkout': {
-      title: 'Your shopping list — Shroo',
+      title: 'Shopping list — Shroo',
       description: "Everything you have saved on Shroo, shop by shop, ready to buy on each shop's own site.",
       index: false,
     },
-    '/wardrobe': { title: 'Your wardrobe — Shroo', description: 'Everything you have saved on Shroo.', index: false },
+    '/wardrobe': { title: 'Wardrobe — Shroo', description: 'Everything you have saved on Shroo.', index: false },
     '/_sitemap': { title: 'Sitemap — Shroo', description: 'Expo Router route index.', index: false },
     '/+not-found': { title: 'Page not found — Shroo', description: 'That page does not exist on Shroo.', index: false },
 
@@ -208,7 +208,7 @@ function buildRoutes(retailerCount) {
     '/(tabs)': { title: 'shroo', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
     '/(tabs)/profile': { title: 'Your profile — Shroo', description: 'Your Shroo profile.', index: false, canonicalPath: '/profile' },
     '/(tabs)/wardrobe': {
-      title: 'Your wardrobe — Shroo',
+      title: 'Wardrobe — Shroo',
       description: 'Everything you have saved on Shroo.',
       index: false,
       canonicalPath: '/wardrobe',

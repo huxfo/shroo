@@ -11,6 +11,7 @@ import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { browseProducts, getRetailer, type Product } from '@/constants/catalog';
 import { storeFor } from '@/constants/catalog/live/shopify';
 import { openExternal } from '@/constants/links';
+import { usePageTitle } from '@/constants/pageTitle';
 import { profileFor } from '@/constants/shopProfiles';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
@@ -46,6 +47,7 @@ export function ShopProfilePage({ id }: { id: string }) {
   const open = useCallback((p: Product) => router.push({ pathname: '/listing/[id]', params: { id: p.id } }), [router]);
   const save = useCallback((p: Product) => saveToWardrobe(resolve(p)), [saveToWardrobe, resolve]);
   const pad = wide ? 48 : 20;
+  usePageTitle(store?.brand ?? 'shop not found');
 
   if (!store) {
     return (
@@ -66,7 +68,7 @@ export function ShopProfilePage({ id }: { id: string }) {
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 56 : 28 }]}>
-        <Kicker>{profile.city ? `independent · ${profile.city}` : 'independent · UK'}</Kicker>
+        <Kicker>{`${profile.label ?? 'independent'} · ${profile.city ?? 'UK'}`}</Kicker>
         <Display size={wide ? 104 : 48} color={Brand.red} style={s.title}>
           {store.brand}
         </Display>
@@ -77,7 +79,7 @@ export function ShopProfilePage({ id }: { id: string }) {
           ) : null}
           <Button label="all the shops" onPress={() => router.push('/shops')} variant="outline" role="link" />
         </View>
-        <Text style={s.note}>prices and sizes are checked live with {store.brand} as each piece appears. you buy on their own site.</Text>
+        <Text style={s.note}>prices and sizes come live from {store.brand}. you buy on their own site.</Text>
       </View>
       {live.length ? (
         <View style={{ paddingBottom: wide ? 72 : 44 }}>

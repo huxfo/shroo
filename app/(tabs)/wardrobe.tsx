@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { ArrowIcon, BagIcon, CloseIcon, PlusIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
@@ -20,10 +20,20 @@ import { useIsWideWeb } from '@/hooks/useResponsive';
 const PAGE_MAX = 1240;
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
+/** LinkedIn, Instagram and Facebook open links in their own browser, which keeps its own storage. */
+function useInAppBrowser(): boolean {
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined') setInApp(/LinkedInApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent));
+  }, []);
+  return inApp;
+}
+
 export default function WardrobeScreen() {
   const router = useRouter();
   const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
+  const inAppBrowser = useInAppBrowser();
   const { width } = useWindowDimensions();
   const wide = useIsWideWeb();
   const { items, categories, itemsIn, categoryTotal, categoryExists, total, addCategory } = useWardrobe();
@@ -60,6 +70,7 @@ export default function WardrobeScreen() {
               <Text style={s.sub}>
                 {empty ? 'save pieces from any shop, sort them into wardrobes, buy a whole wardrobe at once.' : `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${describeTotal(total)}`}
               </Text>
+              {inAppBrowser && <Text style={s.sub}>you’re in an app’s own browser. open shroo in Safari or Chrome to keep your wardrobe.</Text>}
             </View>
             <View style={[s.headActions, !wide && s.headActionsNarrow, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 140)]}>
               <Button

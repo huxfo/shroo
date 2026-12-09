@@ -8,6 +8,7 @@ import { Shade } from '@/components/motion/Shade';
 import { Display } from '@/components/ui/Display';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { shopifySized } from '@/constants/imageProxy';
 
 /** How far (px) a panel's photo drifts against the pointer. */
 const DRIFT = 14;
@@ -73,7 +74,7 @@ function Panel({ label, image, width, height, wide, order, onPress }: { label: s
           <>
             <HoverZoom active={hovered} scale={1.05} ms={1400} style={s.fill}>
               <View ref={photo} style={[s.fill, transition('transform', 900, Ease.out)]}>
-                {image ? <Image source={{ uri: image }} style={s.fill} contentFit="cover" priority="high" /> : <View style={[s.fill, s.blank]} />}
+                {image ? <Image source={{ uri: shopifySized(image, 1000) }} style={s.fill} contentFit="cover" priority="high" /> : <View style={[s.fill, s.blank]} />}
               </View>
             </HoverZoom>
             <Shade opacity={0.7} from={0.35} />
@@ -93,7 +94,8 @@ function Panel({ label, image, width, height, wide, order, onPress }: { label: s
               <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 320 + order * 140)}>
                 <View style={[s.button, wide && s.buttonWide, transition('background-color', Dur.base, Ease.out), hovered && s.buttonHover]}>
                   <Text style={[s.buttonText, { fontSize: wide ? 14 : 11.5 }, transition('color', Dur.base), hovered && s.buttonTextHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                    {`SHOP ${label.toUpperCase()}`}
+                    {/* On a phone the big word above already says which; "SHOP WOMEN" wrapped onto two lines. */}
+                    {wide ? `SHOP ${label.toUpperCase()}` : 'SHOP'}
                   </Text>
                   <View style={[transition('transform', Dur.base, Ease.out), hovered && s.arrowGo]}>
                     <ArrowIcon size={wide ? 18 : 15} color={hovered ? Brand.offWhite : Brand.red} weight={2.2} />

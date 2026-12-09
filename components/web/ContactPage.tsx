@@ -33,7 +33,7 @@ export function ContactPage() {
     );
 
   return (
-    <InfoShell title="contact" intro="question, bug, privacy request, or just want to say something — write to us.">
+    <InfoShell title="contact" intro="questions, bugs, a shop you’d like added: email me.">
       <Reveal style={[s.card, wide && s.cardWide]}>
         <View style={s.disc}>
           <MailIcon size={26} color={Brand.offWhite} />
@@ -58,12 +58,12 @@ export function ContactPage() {
       </Reveal>
 
       <InfoSection title="what to expect">
-        <P>we’re a small team building this ourselves, so it might take a day or two to get back to you, but we read everything.</P>
+        <P>I’ll reply within a couple of days.</P>
       </InfoSection>
 
       <InfoSection title="about an order">
         <P>
-          if it’s about something you bought, the shop you bought it from is who can help — orders never pass through shroo. <InfoLink href="/faq">the questions page</InfoLink> has more.
+          if it’s about something you bought, ask the shop. orders never pass through shroo. <InfoLink href="/faq">the questions page</InfoLink> has more.
         </P>
       </InfoSection>
     </InfoShell>
