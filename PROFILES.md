@@ -8,13 +8,16 @@ the existing D1 database (`SIGNUPS_DB`, table `account_data`, made on first use)
 ## One-time setup (Sam)
 
 1. Make a free account at clerk.com and create an application called **shroo**.
-   Sign-in options: **Email** only, with **Email verification code** on and
-   **Password** off. Leave names, usernames and phone off.
-2. Clerk → Configure → **allow users to delete their accounts** (on).
-3. To try it on a preview first: copy the **development** publishable key
-   (`pk_test_…`). Cloudflare → Workers & Pages → shroo → Settings → Variables
-   and Secrets → **Preview** → add `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` as plain
-   text. Retry the preview deployment.
+   Sign-in options: **Email** only. Configure → User & authentication → Email:
+   **Email verification code** on (sign-up and sign-in), email link off.
+   Password tab: off. Leave names, usernames and phone off. Press **Save**.
+2. Same page, **User model** tab: allow users to delete their accounts (on). Save.
+3. To try it on a preview first: Clerk → (Development) → API keys → copy the
+   **Publishable key** (`pk_test_…`; not the "Enable API keys" pop-up, and never
+   the secret key). Cloudflare → Workers & Pages → shroo → Settings → switch the
+   environment box (top right) to **Preview** → Variables and secrets → Add →
+   Text, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Then redeploy the preview.
+   Done 2026-12-09: dev instance `lasting-sunbird-8973.clerk.accounts.dev`.
 4. For shroo.uk: Clerk → switch to **Production**, domain `shroo.uk`. Clerk
    lists a few DNS records (CNAMEs). Add each in Cloudflare → shroo.uk → DNS,
    with the orange cloud **off** (DNS only). Wait for Clerk to show them verified.
