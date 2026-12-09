@@ -146,7 +146,7 @@ function EmailCodeSignIn() {
 
   if (step === 'email') {
     return (
-      <AuthPage title="sign in" intro="keep your wardrobes on any device. we’ll email you a code, no password needed.">
+      <AuthPage title="sign in" intro="keep your wardrobes on any device. no password, just a sign-in code by email.">
         <TextField
           label="email"
           labelId="lbl-email"
@@ -163,7 +163,7 @@ function EmailCodeSignIn() {
           accessibilityLabel="email"
         />
         <ErrorNote text={error} />
-        <Button label={busy ? 'one moment…' : 'email me a code'} onPress={sendCode} disabled={busy} size="lg" full arrow={!busy} accessibilityLabel="email me a code" />
+        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={sendCode} disabled={busy} size="lg" full arrow={!busy} accessibilityLabel="send sign-in code" />
         <Text style={s.small}>
           new here? the same code makes your profile. by carrying on you agree to the{' '}
           <Text style={s.smallLink} onPress={() => router.push('/terms')} accessibilityRole="link">

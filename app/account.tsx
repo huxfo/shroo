@@ -23,7 +23,7 @@ import { headingLevel } from '@/constants/a11y';
 
 type Styles = ReturnType<typeof makeStyles>;
 
-const SIGNED_OUT_NOTE = 'sign in to keep your wardrobes on any device. we email you a code, no password needed.';
+const SIGNED_OUT_NOTE = 'sign in to keep your wardrobes on any device. no password, just a sign-in code by email.';
 
 const SYNC_CAPTION: Record<'off' | 'syncing' | 'saved' | 'error', string> = {
   off: 'wardrobes saved to your profile',
