@@ -118,12 +118,10 @@ export function AskPrompt() {
           </Text>
         ) : (
           <>
-            {!question.boxOnly && (
-              <Text style={[s.question, small && s.textSmall]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                {question.text}
-              </Text>
-            )}
-            <View style={[s.row, question.long && s.rowLong, question.boxOnly && s.rowBoxOnly]}>
+            <Text style={[s.question, small && s.textSmall]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+              {question.text}
+            </Text>
+            <View style={[s.row, question.long && s.rowLong]}>
               <TextInput
                 value={answer}
                 onChangeText={(t) => {
@@ -190,8 +188,6 @@ const makeStyles = (c: Palette) =>
     sendBusy: { opacity: 0.6 },
     // The longer "how's shroo doing?" comment: a few lines to write in.
     rowLong: { alignItems: 'flex-end' },
-    // No heading: leave room for the close cross beside the box.
-    rowBoxOnly: { paddingRight: 26 },
     inputLong: { minHeight: 60, paddingVertical: 8, borderRadius: 14, textAlignVertical: 'top' },
     // Phones: a smaller card, so it takes as little of the screen as it can.
     wrapSmall: { paddingHorizontal: 10 },
