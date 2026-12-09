@@ -269,7 +269,10 @@ function applyMetadataToHtml(html, meta) {
   // doesn't reliably fall back to the real one and shows the bare URL in
   // the tab instead. Deleted outright so exactly one <title> survives.
   out = out.replace(/<title[^>]*><\/title>/g, '');
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`);
+  // The tab itself is all lower case with a "·", matching what app/_layout.tsx
+  // sets after load; link previews (og/twitter below) keep the full title.
+  const tabTitle = meta.title.replace(/ — Shroo$/, ' · shroo').toLowerCase();
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(tabTitle)}</title>`);
 
   out = out.replace(/<meta name="description" content="[^"]*"\/>/, `<meta name="description" content="${esc(meta.description)}"/>`);
   out = out.replace(/<meta property="og:title" content="[^"]*"\/>/, `<meta property="og:title" content="${esc(meta.title)}"/>`);

@@ -163,7 +163,8 @@ function ThemedNavigator() {
     if (Platform.OS !== 'web') return;
     if (SELF_TITLED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return; // the page names itself (usePageTitle)
     const name = INFO_PAGES[pathname] ?? APP_PAGES[pathname];
-    document.title = name ? `${name} · Shroo` : pathname.startsWith('/wardrobe/') ? 'Wardrobe · Shroo' : 'shroo';
+    // Lower case throughout, the way the site writes its own name (Sam, Dec 2026).
+    document.title = (name ? `${name} · shroo` : pathname.startsWith('/wardrobe/') ? 'wardrobe · shroo' : 'shroo').toLowerCase();
   }, [pathname]);
 
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked
@@ -246,6 +247,7 @@ const APP_PAGES: Record<string, string> = {
   '/shop/women': "Women's",
   '/shop/men': "Men's",
   '/shop/all': 'Shop everything',
+  '/shops': 'The shops',
 };
 
 /** Routes rendered by the root Stack rather than inside the tab layout. */
