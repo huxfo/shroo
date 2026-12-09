@@ -88,13 +88,13 @@ export default function AccountScreen() {
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        setSaid({ about: 'export', text: `done — look for ${name} in your downloads.` });
+        setSaid({ about: 'export', text: `done, look for ${name} in your downloads.` });
       } else {
         await Share.share({ message: json });
       }
     } catch (e) {
       reportError(e, { scope: 'auth', detail: { op: 'exportData' } });
-      setSaid({ about: 'export', text: 'couldn’t export your data — something went wrong putting it together. try again.', bad: true });
+      setSaid({ about: 'export', text: 'couldn’t export your data, something went wrong putting it together. try again.', bad: true });
     } finally {
       setBusy(null);
     }
@@ -115,7 +115,7 @@ export default function AccountScreen() {
     const res = await account.deleteAccount();
     setBusy(null);
     setAsking(null);
-    if (!res.ok) setSaid({ about: 'delete', text: `couldn’t delete your account — ${res.error ?? 'please try again.'}`, bad: true });
+    if (!res.ok) setSaid({ about: 'delete', text: `couldn’t delete your account, ${res.error ?? 'please try again.'}`, bad: true });
   };
 
   const eraseLocal = async () => {
@@ -126,7 +126,7 @@ export default function AccountScreen() {
       setSaid({ about: 'erase', text: 'erased. this device is back to a clean start.' });
     } catch (e) {
       reportError(e, { scope: 'auth', detail: { op: 'eraseLocalData' } });
-      setSaid({ about: 'erase', text: 'couldn’t erase everything — try again.', bad: true });
+      setSaid({ about: 'erase', text: 'couldn’t erase everything, try again.', bad: true });
     } finally {
       setBusy(null);
       setAsking(null);

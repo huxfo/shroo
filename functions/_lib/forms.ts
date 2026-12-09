@@ -67,7 +67,7 @@ export interface Subscriber {
 
 export function parseSubscriber(body: Record<string, unknown>): Ok<Subscriber> | FieldErrors {
   const email = text(body.email, 254).toLowerCase();
-  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email — check it and try again.', field: 'email' };
+  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email, check it and try again.', field: 'email' };
   if (body.consent !== true) return { ok: false, error: 'tick the box to say you’re happy for us to email you.', field: 'consent' };
   return { ok: true, value: { email, firstName: text(body.firstName, 60), city: text(body.city, 60) } };
 }
@@ -95,14 +95,14 @@ export function parseShopApplication(body: Record<string, unknown>): Ok<ShopAppl
   const contactName = text(body.contactName, 80);
   if (!contactName) return { ok: false, error: 'add your name, so we know who we’re talking to.', field: 'contactName' };
   const email = text(body.email, 254).toLowerCase();
-  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email — check it and try again.', field: 'email' };
+  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email, check it and try again.', field: 'email' };
   const city = text(body.city, 60);
   if (!city) return { ok: false, error: 'add the town or city you’re based in.', field: 'city' };
   const sells = text(body.sells, 300);
   if (!sells) return { ok: false, error: 'tell us in a sentence what you sell.', field: 'sells' };
   const rawInstagram = text(body.instagram, 100);
   const instagram = rawInstagram ? normaliseInstagram(rawInstagram) : '';
-  if (rawInstagram && !instagram) return { ok: false, error: 'that Instagram handle doesn’t look right — try @yourshop.', field: 'instagram' };
+  if (rawInstagram && !instagram) return { ok: false, error: 'that Instagram handle doesn’t look right, try @yourshop.', field: 'instagram' };
   const sizes = Array.isArray(body.sizes) ? body.sizes.filter((v): v is string => typeof v === 'string' && (SIZE_OPTIONS as readonly string[]).includes(v)) : [];
   if (body.listingConsent !== true) return { ok: false, error: 'tick the box to give us permission to list your shop.', field: 'listingConsent' };
   return {

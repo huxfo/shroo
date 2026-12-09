@@ -92,7 +92,7 @@ export default function FitScreen() {
           style={s.sizeField}
           value={sizeTop ?? ''}
           onChangeText={(v) => update({ sizeTop: v })}
-          placeholder="or type it — M"
+          placeholder="or type it, like M"
           autoCapitalize="characters"
           autoCorrect={false}
           maxLength={4}
@@ -115,7 +115,7 @@ export default function FitScreen() {
         returnKeyType="done"
         accessibilityLabel="usual bottom size"
       />
-      <Text style={s.hint}>the label you’d reach for in a shop — a waist size, a dress size or a letter.</Text>
+      <Text style={s.hint}>the label you’d reach for in a shop, a waist size, a dress size or a letter.</Text>
     </Section>
   );
 
@@ -125,7 +125,7 @@ export default function FitScreen() {
       wide={wide}
       order={1}
       title="measurements"
-      note="optional. only these three — they’re the ones that drive a size estimate. measure snug, in centimetres. kept on your device only."
+      note="optional. only these three, they’re the ones that drive a size estimate. measure snug, in centimetres. kept on your device only."
       filters
       action={
         hasMeasurements && (
@@ -169,7 +169,7 @@ export default function FitScreen() {
 
   // Height and build are kept with your profile; nothing reads them yet.
   const body = (
-    <Section s={s} wide={wide} order={2} title="your body type" note="saved to your profile — doesn’t affect what you see yet.">
+    <Section s={s} wide={wide} order={2} title="your body type" note="saved to your profile, doesn’t affect what you see yet.">
       <Text style={s.subLabel}>height</Text>
       <View style={s.chips}>
         {HEIGHTS.map((h) => {
@@ -190,7 +190,7 @@ export default function FitScreen() {
   // "Your style" — what shapes the feed's recommendations later; today it's
   // saved and shown back to you but doesn't filter anything.
   const dress = (
-    <Section s={s} wide={wide} order={3} title="how you dress" note="saved to your profile — doesn’t affect what you see yet.">
+    <Section s={s} wide={wide} order={3} title="how you dress" note="saved to your profile, doesn’t affect what you see yet.">
       <View style={[s.chips, s.gapTop]}>
         {STYLE_TAGS.map((tag) => (
           <FilterChip key={tag} label={tag.toLowerCase()} on={selected.includes(tag)} toggle onPress={() => toggle(tag)} accessibilityLabel={tag} />
@@ -218,7 +218,7 @@ export default function FitScreen() {
       intro="your sizes and measurements decide what you see: once a shop confirms your size isn’t in stock, that item drops out of your feed. your style below is saved and shown back to you, but doesn’t filter anything yet.">
       <View style={s.saved}>
         <LockIcon size={15} color={c.textDim} />
-        <Text style={s.savedText}>saved as you go — there’s nothing to submit.</Text>
+        <Text style={s.savedText}>saved as you go, there’s nothing to submit.</Text>
       </View>
 
       {wide ? (
@@ -366,7 +366,7 @@ function MeasureField({
           returnKeyType="done"
           placeholder={`e.g. ${field.example}`}
           placeholderTextColor={c.textFaint}
-          accessibilityLabel={`${field.label} in centimetres — ${field.help}`}
+          accessibilityLabel={`${field.label} in centimetres, ${field.help}`}
           aria-labelledby={`lbl-${field.key}`}
         />
         <Text style={s.measUnit} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>

@@ -157,6 +157,16 @@ const NON_CLOTHING_TITLE_RE =
 const NON_CLOTHING_TYPE_RE = /\b(candles?|pillows?|cushions?|throws?|blankets?|mugs?|plush|toys?|puzzles?|umbrellas?)\b/;
 
 /**
+ * A shop's own `product_type` for things that aren't worn: music and odds and
+ * ends ("General Stuff"), gift cards and vouchers, books and magazines,
+ * drinkware, home scent, pet things, repairs and care kits, snow goggles and
+ * helmets, skates, luggage, laces. Checked against the type only, never the
+ * title ("Games Blazer", "Bottle Green" and "Cardigan" stay).
+ */
+const NOT_WORN_TYPE_RE =
+  /\b(general stuff|gifts?|gift ?cards?|vouchers?|books?|mags?|magazines?|publications?(-\w+)?|drinkware|coolers?|home|homeware|home scent|scents?|greeting|cards?|card holders?|dog|dogs|pets?|repair|garment care|gear|goggles|helmets|skates?|skateboard|luggage|laces|brooch(es)?|pins|hair (brush|claw|clips?)(es|s)?|brush(es)?|cuffs?)\b/;
+
+/**
  * Whether this is a garment or a shoe — the only things the discover feed
  * shows. Accessories (bags, jewellery, belts, hats, sunglasses, hair
  * accessories, scarves, pet items — the existing 'bag' bucket above) and
@@ -179,7 +189,7 @@ const KIDS_RE = /\b(kids?|junior|juniors|toddlers?|infants?|youth|girls|boys|bab
 
 /** Listings that aren't anything you wear: homeware, decor, toys, merch odds and ends, beauty. */
 const NOT_WORN_RE =
-  /\b(statues?|figurines?|ornaments?|sculptures?|busts?|vases?|tablecloths?|candle ?holders?|incense|plushies|plush toys?|soft toys?|toys?|guitar picks?|grip ?tape|coasters?|key ?rings?|keychains?|lanyards?|enamel pins?|pin badges?|(printed|woven|embroidered|back) ?patch(es)?|backpatch(es)?|pomade|hair dye|hair colour|contact lenses|playing cards|skateboards?|skate decks?|wheels|bearings|ashtrays?|lighters?|trays?|cushions?|rugs?|tapestr(y|ies)|wall art|art prints?|flags?|mugs?|tumblers?|water bottles?|books?)\b/i;
+  /\b(statues?|figurines?|ornaments?|sculptures?|busts?|vases?|tablecloths?|candle ?holders?|incense|plushies|plush toys?|soft toys?|toys?|guitar picks?|grip ?tape|coasters?|key ?rings?|keychains?|lanyards?|enamel pins?|pin badges?|(printed|woven|embroidered|back) ?patch(es)?|backpatch(es)?|pomade|hair dye|hair colour|contact lenses|playing cards|skateboards?|skate decks?|wheels|bearings|ashtrays?|lighters?|trays?|cushions?|rugs?|tapestr(y|ies)|wall art|art prints?|flags?|mugs?|tumblers?|water bottles?|books?|chocolate bars?|gift box(es)?|gift wrap)\b/i;
 
 /** Hats are worn — the one accessory the shop pages carry (see the menu's "hats"). */
 const HAT_RE = /\b(hats?|caps?|beanies?|beanys?|berets?|bucket hats?|snapbacks?|trucker)\b/i;
@@ -192,6 +202,7 @@ export function isClothingOrShoes(productType: string | undefined, title: string
   if (key && NON_CLOTHING_TYPES.has(key)) return false;
   if (categoryFor(productType, title) === 'bag') return false;
   if (key && NON_CLOTHING_TYPE_RE.test(key)) return false;
+  if (key && NOT_WORN_TYPE_RE.test(key)) return false;
   const haystack = `${key ?? ''} ${title}`.toLowerCase();
   return !NON_CLOTHING_TITLE_RE.test(haystack);
 }

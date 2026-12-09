@@ -78,7 +78,7 @@ export default function ProfileAddScreen() {
           <Text style={s.emptyTitle} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             nothing to post yet
           </Text>
-          <Text style={s.emptyText}>save a few things to your wardrobe first — then come back and post the ones you actually bought.</Text>
+          <Text style={s.emptyText}>save a few things to your wardrobe first, then come back and post the ones you actually bought.</Text>
           <Button label="go to the shop" onPress={() => router.replace('/shop/all')} arrow role="link" style={s.emptyGo} />
         </Reveal>
       </SheetPage>
@@ -162,7 +162,7 @@ export default function ProfileAddScreen() {
           <View style={[s.videoDisc, !!video && s.videoDiscOn]}>
             {video ? <CheckIcon size={16} color={c.onPrimary} weight={2.6} /> : <PlayIcon size={16} color={Brand.red} />}
           </View>
-          <Text style={s.videoText}>{video ? 'outfit video added — tap to change' : 'add an outfit video (optional)'}</Text>
+          <Text style={s.videoText}>{video ? 'outfit video added, tap to change' : 'add an outfit video (optional)'}</Text>
           {!video && <PlusIcon size={18} color={Brand.red} weight={2.2} />}
         </Pressable>
       </Reveal>
@@ -172,7 +172,7 @@ export default function ProfileAddScreen() {
   );
 
   return (
-    <SheetPage kicker="your profile" title="post a piece" intro="the things you actually bought and wear — picked from what you’ve saved.">
+    <SheetPage kicker="your profile" title="post a piece" intro="the things you actually bought and wear, picked from what you’ve saved.">
       {wide ? (
         <View style={s.columns}>
           {steps}

@@ -95,7 +95,8 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
   if (!store) return undefined;
 
   const handle = handleFromUrl(r.url);
-  const title = r.name?.trim();
+  // Some shops put markup in their titles ("<b>DREAM</b> Iris Top"): show the words only.
+  const title = r.name?.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
   // The nightly files leave out `image` when it's just the first of `images`.
   const cover = typeof r.image === 'string' ? r.image : r.images?.[0];
   if (!handle || !title || typeof cover !== 'string' || !cover.startsWith('http')) return undefined;

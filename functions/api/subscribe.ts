@@ -12,10 +12,10 @@ import { addSubscriber, ensureSchema, rateKey, underRateLimit } from '../_lib/st
 export const onRequestPost: Handler = async ({ request, env, waitUntil }) => {
   if (!sameOrigin(request)) return fail(403, 'sign up from shroo.uk itself.');
   const db = env.SIGNUPS_DB;
-  if (!db) return fail(503, 'sign-ups aren’t switched on yet — nothing was saved. try again soon.');
+  if (!db) return fail(503, 'sign-ups aren’t switched on yet, nothing was saved. try again soon.');
 
   const body = await readJsonObject(request);
-  if (!body) return fail(400, 'something went wrong sending that — try again.');
+  if (!body) return fail(400, 'something went wrong sending that, try again.');
   // Pretend it worked, so a bot learns nothing.
   if (isBot(body)) return json({ ok: true });
 
@@ -24,7 +24,7 @@ export const onRequestPost: Handler = async ({ request, env, waitUntil }) => {
 
   await ensureSchema(db);
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (!(await underRateLimit(db, await rateKey(ip, 'subscribe'), 5))) return fail(429, 'that’s a lot of sign-ups from one place — try again in an hour.');
+  if (!(await underRateLimit(db, await rateKey(ip, 'subscribe'), 5))) return fail(429, 'that’s a lot of sign-ups from one place, try again in an hour.');
 
   const source = typeof body.source === 'string' ? body.source : '';
   const added = await addSubscriber(db, parsed.value, source);

@@ -13,12 +13,11 @@ import { SURVEY_QUESTIONS, type SurveyQuestion } from '@/functions/_lib/survey';
  *
  * In practice:
  * - never on someone's first page, nor before they've been on the site a
- *   while (a random 40 seconds to 2 minutes), and at most once per visit;
+ *   while (about a minute: a random 50 to 70 seconds), and at most once per visit;
  * - after any question has shown, nothing else shows for a random 3 to 7 days;
  * - a question someone closed waits 7 days, then 14, 28, 56…;
- * - the shop question goes first; after that the order is random;
- * - the "how's shroo doing?" comment only once someone's been on the site
- *   about 5 minutes that visit;
+ * - the "tell us what you think" comment goes first (Sam, 9 Dec 2026, so
+ *   launch visitors see it); after that the order is random;
  * - never on forms, checkout or legal pages, nor while the cookie banner is up.
  *
  * All of this is remembered in this browser only, as a few dates per question.
@@ -27,7 +26,7 @@ const KEY = 'shroo:ask';
 const DAY = 86_400_000;
 
 /** The shortest and longest time on the site, this visit, before a question may appear. */
-export const ASK_AFTER_MS = [40_000, 120_000] as const;
+export const ASK_AFTER_MS = [50_000, 70_000] as const;
 /** The quiet spell after any question has shown, before another may. */
 export const GAP_DAYS = [3, 7] as const;
 /** How long a closed question waits the first time; it doubles with each close. */
@@ -77,7 +76,7 @@ export function isQuietPage(pathname: string): boolean {
 }
 
 /**
- * The question that's due now, if any. The shop question first; then any due
+ * The question that's due now, if any. The first question in the list first; then any due
  * one, at random. `msOnSite` leaves out a question that needs a longer visit.
  */
 export function dueQuestion(state: AskState, now: number, random = Math.random, msOnSite = Infinity): SurveyQuestion | null {
@@ -135,8 +134,8 @@ export async function sendAnswer(input: { questionId: string; answer: string; pa
     });
     const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
     if (res.ok && data?.ok) return { ok: true };
-    return { ok: false, error: data?.error ?? 'something went wrong on our end — try again in a bit.' };
+    return { ok: false, error: data?.error ?? 'something went wrong on our end, try again in a bit.' };
   } catch {
-    return { ok: false, error: 'couldn’t reach the server — check your connection and try again.' };
+    return { ok: false, error: 'couldn’t reach the server, check your connection and try again.' };
   }
 }

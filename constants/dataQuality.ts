@@ -64,14 +64,14 @@ export const DATA_STATUS: Record<DataStatus, DataStatusMeta> = {
     pill: 'estimate',
     label: 'Shroo’s estimate',
     blurb:
-      'Worked out by Shroo from the measurements you gave — not provided or checked by the brand. A starting point, not a fact.',
+      'Worked out by Shroo from the measurements you gave, not provided or checked by the brand. A starting point, not a fact.',
     tone: 'estimate',
   },
   stale: {
     status: 'stale',
     pill: 'last checked',
     label: 'checked a while ago',
-    blurb: 'This came from the shop earlier and hasn’t been re-checked — it may have changed.',
+    blurb: 'This came from the shop earlier and hasn’t been re-checked, it may have changed.',
     tone: 'estimate',
   },
   unavailable: {

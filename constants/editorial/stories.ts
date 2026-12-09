@@ -52,9 +52,12 @@ const slug = (title: string) =>
 // `PERMITTED_PRESS` (with the image hosted by Shroo, or no image).
 const PERMITTED_PRESS = new Set<string>([]);
 const SHOP_BRANDS = new Set(SHOPIFY_STORES.map((st) => st.brand));
+/** Stories about clothes only: no skate team news, hair dye or shop award schemes. */
+const NOT_FASHION_RE = /\b(hair dye|hair colour|skate ?boards?|boards now|thrasher|baker part|welcomes|underdog awards?)\b/i;
 const STORIES: Story[] = (data as { stories: Omit<Story, 'id'>[] }).stories
   .filter((st) => SHOP_BRANDS.has(st.brand) || PERMITTED_PRESS.has(st.brand))
   .filter((st) => !OCCULT_RE.test(`${st.title} ${st.excerpt}`))
+  .filter((st) => !NOT_FASHION_RE.test(`${st.title} ${st.excerpt}`))
   // A blog index page whose "excerpt" is its own menu ("Jigsaw Stories Jigsaw Visits…") isn't a story.
   .filter((st) => !st.excerpt.toLowerCase().startsWith(st.title.toLowerCase()))
   .map((st) => ({

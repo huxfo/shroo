@@ -154,7 +154,7 @@ export default function CategoryScreen() {
               <View style={s.emptyMark}>
                 <WardrobeIcon size={28} color={Brand.red} />
               </View>
-              <Text style={s.emptyText}>{isUnsorted ? 'nothing unsorted right now.' : 'nothing here yet — tap the wardrobe icon on anything you like and tick this one.'}</Text>
+              <Text style={s.emptyText}>{isUnsorted ? 'nothing unsorted right now.' : 'nothing here yet, tap the wardrobe icon on anything you like and tick this one.'}</Text>
               <Button label="find something to save" onPress={() => router.push('/shop/all')} arrow role="link" />
             </View>
           ) : (
@@ -261,7 +261,7 @@ export default function CategoryScreen() {
       )}
 
       {sheet === 'delete' && (
-        <Sheet title="delete this wardrobe?" note={`“${cat}” — you can undo straight after.`} onClose={closeSheet}>
+        <Sheet title="delete this wardrobe?" note={`“${cat}”, you can undo straight after.`} onClose={closeSheet}>
           {items.length > 0 ? (
             // Bought it? Then the pieces can go too, so old wardrobes don't pile up.
             <View style={s.deleteChoices}>

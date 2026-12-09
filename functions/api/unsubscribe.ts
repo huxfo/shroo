@@ -35,5 +35,5 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const removed = await removeSubscriber(env.SIGNUPS_DB, token);
   return removed
     ? page('you’re unsubscribed', '<p>your email address has been deleted from the shroo list. sorry to see you go.</p><p><a href="/">back to shroo</a></p>')
-    : page('already gone', '<p>that link didn’t match anyone on the list — you may already be unsubscribed. if you’re still getting emails, write to <a href="mailto:contact@shroo.uk">contact@shroo.uk</a>.</p>');
+    : page('already gone', '<p>that link didn’t match anyone on the list, you may already be unsubscribed. if you’re still getting emails, write to <a href="mailto:contact@shroo.uk">contact@shroo.uk</a>.</p>');
 };

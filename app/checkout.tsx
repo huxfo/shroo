@@ -58,7 +58,7 @@ const STEPS = [
   },
   {
     title: 'you buy it there',
-    body: 'shroo doesn’t take payment — you pay the shop directly.',
+    body: 'shroo doesn’t take payment, you pay the shop directly.',
   },
 ];
 
@@ -187,7 +187,7 @@ export default function ShoppingListScreen() {
   }, [groups]);
 
   const shareList = () => {
-    const lines = list.filter((it) => isValidHttpUrl(it.productUrl)).map((it) => `${it.title} — ${it.brand}\n${it.productUrl}`);
+    const lines = list.filter((it) => isValidHttpUrl(it.productUrl)).map((it) => `${it.title} · ${it.brand}\n${it.productUrl}`);
     if (!lines.length) return;
     Share.share({ message: `my shroo list\n\n${lines.join('\n\n')}` }).catch(() => {});
   };
@@ -240,9 +240,9 @@ export default function ShoppingListScreen() {
       <Text style={s.wholeNote}>
         {checking
           ? 'checking each shop first…'
-          : `each shop’s cart opens on its own site with your pieces and sizes already in — you pay each shop directly.${
+          : `each shop’s cart opens on its own site with your pieces and sizes already in, you pay each shop directly.${
               list.length > inCarts
-                ? ` ${list.length - inCarts} ${list.length - inCarts === 1 ? 'piece needs' : 'pieces need'} buying on its own — see below.`
+                ? ` ${list.length - inCarts} ${list.length - inCarts === 1 ? 'piece needs' : 'pieces need'} buying on its own, see below.`
                 : ''
             }`}
       </Text>
@@ -382,7 +382,7 @@ export default function ShoppingListScreen() {
                 <WardrobeIcon size={28} color={Brand.red} />
               </View>
               <Text style={s.emptyText}>nothing saved here yet.</Text>
-              <Text style={s.emptyHint}>tap the hanger on anything you like — it lands here, sorted by shop.</Text>
+              <Text style={s.emptyHint}>tap the hanger on anything you like, it lands here, sorted by shop.</Text>
               <Button label="start shopping" onPress={() => router.push('/shop/all')} arrow role="link" />
             </View>
           ) : (
@@ -533,15 +533,15 @@ export default function ShoppingListScreen() {
                             trailing={checkoutDisabled ? undefined : (color) => <ExternalIcon size={15} color={color} weight={2.2} />}
                             accessibilityLabel={
                               checkoutDisabled
-                                ? `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. coming soon — not available in this preview.`
-                                : `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. opens ${g.brand}’s own checkout — shroo does not process this payment.`
+                                ? `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. coming soon, not available in this preview.`
+                                : `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. opens ${g.brand}’s own checkout, shroo does not process this payment.`
                             }
                             accessibilityHint={checkoutDisabled ? undefined : "opens the shop's cart in your browser"}
                           />
                           <Text style={s.buyAllNote}>
                             {checkoutDisabled
-                              ? `“buy all” isn’t connected yet in this preview — coming soon. for now, open each piece above to buy it at ${g.brand}.`
-                              : `adds everything to ${g.brand}’s own cart at once — you still pay ${g.brand} directly, with whatever payment methods they offer.`}
+                              ? `“buy all” isn’t connected yet in this preview, coming soon. for now, open each piece above to buy it at ${g.brand}.`
+                              : `adds everything to ${g.brand}’s own cart at once, you still pay ${g.brand} directly, with whatever payment methods they offer.`}
                           </Text>
                         </View>
                       )}
@@ -552,7 +552,7 @@ export default function ShoppingListScreen() {
                       )}
                       {g.cartLink && g.cartLink.excluded.length > 0 && (
                         <Text style={s.buyAllNote}>
-                          {g.cartLink.excluded.length} {g.cartLink.excluded.length === 1 ? 'item' : 'items'} couldn’t be added automatically — open{' '}
+                          {g.cartLink.excluded.length} {g.cartLink.excluded.length === 1 ? 'item' : 'items'} couldn’t be added automatically, open{' '}
                           {g.cartLink.excluded.length === 1 ? 'it' : 'them'} above instead.
                         </Text>
                       )}

@@ -102,7 +102,7 @@ export function availabilityBlurb(a: Availability, retailerName?: string): strin
   }
   switch (a.reason) {
     case 'no-live-source':
-      return `Shroo can't check stock at ${shop} — open the shop's page to see what's available.`;
+      return `Shroo can't check stock at ${shop}, open the shop's page to see what's available.`;
     case 'check-failed':
       return `Couldn't reach ${shop} to check stock. Check the shop's own page.`;
     case 'delisted':

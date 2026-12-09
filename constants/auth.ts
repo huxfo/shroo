@@ -51,7 +51,7 @@ export const SECOND_FACTOR_LABEL: Record<SecondFactorStrategy, string> = {
 export function unsupportedSecondFactorMessage(supported: { strategy: string }[]): string {
   const names = [...new Set(supported.map((f) => f.strategy))];
   const list = names.length ? names.join(', ') : 'an additional step';
-  return `this account needs ${list} to finish signing in, which this app doesn’t support yet — sign in from the web dashboard instead.`;
+  return `this account needs ${list} to finish signing in, which this app doesn’t support yet, sign in from the web dashboard instead.`;
 }
 
 /**

@@ -266,7 +266,7 @@ export default function ListingScreen() {
   const buyLabel = isValidHttpUrl(listing.productUrl)
     ? `buy now at ${listing.brand}`
     : isValidHttpUrl(buyFallback)
-      ? `buy now — opens a search on ${listing.brand}`
+      ? `buy now, opens a search on ${listing.brand}`
       : 'buy link unavailable';
   const buy = () =>
     openExternal(listing.productUrl, {
@@ -281,7 +281,7 @@ export default function ListingScreen() {
   // otherwise the link goes on the clipboard and the button says so.
   const share = () => {
     if (Platform.OS !== 'web') {
-      Share.share({ message: `${listing.title} — ${listing.brand}\n${listing.productUrl}` }).catch(() => {});
+      Share.share({ message: `${listing.title} · ${listing.brand}\n${listing.productUrl}` }).catch(() => {});
       return;
     }
     const url = window.location.href;
@@ -389,7 +389,7 @@ export default function ListingScreen() {
         {checkFailure && (
           <View style={s.notice}>
             <Text style={s.noticeText}>
-              couldn’t reach {listing.brand} just now — price and stock may have changed.{' '}
+              couldn’t reach {listing.brand} just now, price and stock may have changed.{' '}
             </Text>
             {checkFailure.reason === 'check-failed' && (
               <Pressable onPress={() => id && recheck(id)} hitSlop={10} accessibilityRole="button" accessibilityLabel="check the shop again">
@@ -482,7 +482,7 @@ export default function ListingScreen() {
             </View>
             <Text style={s.sizeNote}>
               {pickedSize
-                ? `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site — shroo takes you straight to the piece.`
+                ? `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site, shroo takes you straight to the piece.`
                 : suggestedSize
                   ? 'the red dot is our pick for you. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
@@ -491,7 +491,7 @@ export default function ListingScreen() {
             </Text>
           </>
         ) : (
-          <Text style={s.quiet}>sizes aren’t listed here — check them on {listing.brand}.</Text>
+          <Text style={s.quiet}>sizes aren’t listed here, check them on {listing.brand}.</Text>
         )}
       </View>
 

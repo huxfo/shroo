@@ -34,7 +34,7 @@ export default function ProfileEditScreen() {
       kicker="your profile"
       title="edit profile"
       width={760}
-      intro="shown on your picks preview. public profiles aren’t live yet, so this stays on your device — it isn’t published anywhere.">
+      intro="shown on your picks preview. public profiles aren’t live yet, so this stays on your device, it isn’t published anywhere.">
       <View style={s.card}>
         <TextField
           label="handle"

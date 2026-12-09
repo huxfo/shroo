@@ -74,7 +74,7 @@ export function ShopApplyPage() {
             <CheckIcon size={20} color={Brand.offWhite} weight={2.6} />
           </View>
           <View style={s.doneBody}>
-            <Text style={s.doneTitle}>thanks — {f.shopName.trim() || 'your shop'} is in the queue.</Text>
+            <Text style={s.doneTitle}>thanks, {f.shopName.trim() || 'your shop'} is in the queue.</Text>
             <Text style={s.doneText}>
               we’ll email {f.email.trim()} within a few days. anything to add in the meantime? write to {CONTACT_EMAIL}.
             </Text>

@@ -13,10 +13,10 @@ import { addShopApplication, ensureSchema, rateKey, underRateLimit } from '../_l
 export const onRequestPost: Handler = async ({ request, env, waitUntil }) => {
   if (!sameOrigin(request)) return fail(403, 'apply from shroo.uk itself.');
   const db = env.SIGNUPS_DB;
-  if (!db) return fail(503, `applications aren’t switched on yet — nothing was saved. email contact@shroo.uk instead.`);
+  if (!db) return fail(503, `applications aren’t switched on yet, nothing was saved. email contact@shroo.uk instead.`);
 
   const body = await readJsonObject(request);
-  if (!body) return fail(400, 'something went wrong sending that — try again.');
+  if (!body) return fail(400, 'something went wrong sending that, try again.');
   if (isBot(body)) return json({ ok: true });
 
   const parsed = parseShopApplication(body);
@@ -24,7 +24,7 @@ export const onRequestPost: Handler = async ({ request, env, waitUntil }) => {
 
   await ensureSchema(db);
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (!(await underRateLimit(db, await rateKey(ip, 'apply'), 5))) return fail(429, 'that’s a lot of applications from one place — try again in an hour.');
+  if (!(await underRateLimit(db, await rateKey(ip, 'apply'), 5))) return fail(429, 'that’s a lot of applications from one place, try again in an hour.');
 
   const a = parsed.value;
   const id = await addShopApplication(db, a);

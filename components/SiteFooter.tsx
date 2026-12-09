@@ -117,7 +117,7 @@ export function SiteFooter() {
         {/* The logo, as wide as the page. */}
         <View style={[s.markRow, { marginTop: wide ? 72 : 44 }]} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
           {logoH > 0 && (
-            <Pressable onPress={() => router.push('/')} accessibilityRole="link" accessibilityLabel="shroo — back to the home page" style={s.mark}>
+            <Pressable onPress={() => router.push('/')} accessibilityRole="link" accessibilityLabel="shroo, back to the home page" style={s.mark}>
               <ShrooLogo height={logoH} color={Brand.offWhite} interactive />
             </Pressable>
           )}

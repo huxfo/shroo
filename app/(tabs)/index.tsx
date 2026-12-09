@@ -479,7 +479,7 @@ function RealDiscoverScreen() {
               <RulerIcon size={26} color={c.primary} />
             </View>
             <Text style={s.noMatchesText}>
-              nothing in stock right now in your size, among what’s been checked so far — keep scrolling or widen your
+              nothing in stock right now in your size, among what’s been checked so far, keep scrolling or widen your
               fit.
             </Text>
             <Button label="edit your fit" onPress={() => router.push('/style')} variant="outline" style={s.emptyBtn} />
