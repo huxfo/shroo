@@ -5,58 +5,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!--
-  The welcome email for new sign-ups. Sam, Dec 2026: short, no faff, looks like the website.
-  Logo, red values strip, "WELCOME TO SHROO" in Noot capitals (pictures, because email
-  can't load the font), Sam's own note, the site's women / men buttons, tiny footer.
+  The welcome email for new sign-ups, built to Sam's own mock-up (Dec 2026).
+  Logo, menu, "WELCOME TO SHROO" in red Noot capitals, one line, Shop Now, three photos,
+  dark footer. Noot is drawn as pictures (logo.png, welcome-head.png, logo-footer.png)
+  because email can't load the font. The three photos (welcome-1..3.jpg) are cut from
+  Sam's mock-up.
   Sam sends it by hand from Gmail: open https://shroo.uk/emails/welcome.html,
-  Cmd+A, Cmd+C, then paste into a new Gmail message.
+  Cmd+A, Cmd+C, then paste into a new Gmail message. Subject: Welcome to Shroo.
   Inline styles and table layout so it survives Gmail.
-  The dashed box is the placeholder for Sam's own thank-you: once Sam has written
-  it, it replaces the whole box here as plain paragraphs, so every copy has it.
 -->
 <title>Welcome to Shroo</title>
 </head>
 <body style="margin:0;padding:0;background:#F4F1EC;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EC;">
-<tr><td align="center" style="padding:0 0 32px 0;">
+<tr><td align="center">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;font-family:Jost,Helvetica,Arial,sans-serif;color:#1E1B18;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#F4F1EC;font-family:Helvetica,Arial,sans-serif;color:#1E1B18;">
 
   <!-- logo -->
-  <tr><td align="center" style="padding:22px 0 16px 0;">
-    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo.png" width="380" alt="SHROO" style="display:block;width:380px;height:auto;border:0;"></a>
+  <tr><td align="center" style="padding:32px 24px 0 24px;">
+    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo.png" width="240" alt="SHROO" style="display:block;width:240px;height:auto;border:0;"></a>
   </td></tr>
 
-  <!-- values strip, like the banner on the site -->
-  <tr><td align="center" style="background:#C8242B;padding:10px 12px;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#FBF3E7;">
-    all indie shops in one place &nbsp;•&nbsp; based in manchester
+  <!-- menu -->
+  <tr><td align="center" style="padding:18px 24px 0 24px;font-size:15px;line-height:22px;">
+    <a href="https://shroo.uk/shop/women" style="color:#1E1B18;text-decoration:none;">Women</a>
+    &nbsp;&nbsp;<span style="color:#1E1B18;font-size:9px;vertical-align:middle;">&#9632;</span>&nbsp;&nbsp;
+    <a href="https://shroo.uk/shop/men" style="color:#1E1B18;text-decoration:none;">Men</a>
+    &nbsp;&nbsp;<span style="color:#1E1B18;font-size:9px;vertical-align:middle;">&#9632;</span>&nbsp;&nbsp;
+    <a href="https://shroo.uk/shop/all" style="color:#1E1B18;text-decoration:none;">Everything</a>
+    &nbsp;&nbsp;<span style="color:#1E1B18;font-size:9px;vertical-align:middle;">&#9632;</span>&nbsp;&nbsp;
+    <a href="https://shroo.uk/wardrobe" style="color:#1E1B18;text-decoration:none;">Wardrobes</a>
   </td></tr>
 
   <!-- welcome -->
-  <tr><td align="center" style="padding:44px 32px 0 32px;">
-    <img src="https://shroo.uk/emails/welcome-head.png" width="536" alt="WELCOME TO SHROO" style="display:block;width:100%;max-width:536px;height:auto;border:0;">
+  <tr><td align="center" style="padding:36px 24px 0 24px;">
+    <img src="https://shroo.uk/emails/welcome-head.png" width="540" alt="WELCOME TO SHROO" style="display:block;width:540px;max-width:100%;height:auto;border:0;">
   </td></tr>
 
-  <!-- Sam's thank-you -->
-  <tr><td align="center" style="padding:28px 44px 0 44px;font-size:17px;line-height:27px;text-align:center;color:#1E1B18;">
-    <div style="background:#F5E1DF;border:2px dashed #C8242B;border-radius:12px;padding:16px 18px;">
-      [SAM’S THANK-YOU GOES HERE: two to four lines, in your own words.]
-    </div>
-    <p style="margin:16px 0 0 0;">Sam</p>
+  <tr><td align="center" style="padding:22px 90px 0 90px;font-size:17px;line-height:25px;text-align:center;color:#1E1B18;">
+    Thanks for signing up. Browse independent fashion shops and build your wardrobe.
   </td></tr>
 
-  <!-- the site's two buttons -->
-  <tr><td align="center" style="padding:34px 24px 0 24px;">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td style="padding:0 6px;"><a href="https://shroo.uk/shop/women" style="display:inline-block;background:#C8242B;color:#FBF3E7;font-size:14px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;padding:15px 26px;border-radius:999px;">shop women &rarr;</a></td>
-      <td style="padding:0 6px;"><a href="https://shroo.uk/shop/men" style="display:inline-block;background:#C8242B;color:#FBF3E7;font-size:14px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;padding:15px 26px;border-radius:999px;">shop men &rarr;</a></td>
+  <tr><td align="center" style="padding:24px 24px 0 24px;">
+    <a href="https://shroo.uk/" style="display:inline-block;background:#C8242B;color:#FFFFFF;font-size:17px;font-weight:bold;text-decoration:none;padding:13px 26px;border-radius:999px;">Shop Now &rarr;</a>
+  </td></tr>
+
+  <!-- three photos -->
+  <tr><td style="padding:32px 18px 36px 18px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr>
+      <td width="33%" style="padding:0 6px;"><a href="https://shroo.uk/shop/all"><img src="https://shroo.uk/emails/welcome-1.jpg" width="176" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:8px;"></a></td>
+      <td width="33%" style="padding:0 6px;"><a href="https://shroo.uk/shop/all"><img src="https://shroo.uk/emails/welcome-2.jpg" width="176" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:8px;"></a></td>
+      <td width="33%" style="padding:0 6px;"><a href="https://shroo.uk/shop/all"><img src="https://shroo.uk/emails/welcome-3.jpg" width="176" alt="" style="display:block;width:100%;height:auto;border:0;border-radius:8px;"></a></td>
     </tr></table>
   </td></tr>
 
   <!-- footer -->
-  <tr><td align="center" style="padding:44px 32px 0 32px;font-size:12px;line-height:18px;text-align:center;color:#6B645D;">
-    you’re getting this because you signed up at <a href="https://shroo.uk/" style="color:#6B645D;">shroo.uk</a>.<br>
-    don’t want any more? reply “stop” and we’ll delete your address. <a href="https://shroo.uk/privacy" style="color:#6B645D;">privacy</a>
+  <tr><td align="center" style="background:#1A1A1A;padding:30px 24px 26px 24px;text-align:center;">
+    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo-footer.png" width="190" alt="SHROO" style="display:block;width:190px;height:auto;border:0;margin:0 auto;"></a>
+    <p style="margin:12px 0 0 0;font-size:15px;font-weight:bold;"><a href="https://shroo.uk/" style="color:#FFFFFF;text-decoration:none;">shroo.uk</a></p>
+    <p style="margin:8px 0 0 0;font-size:13px;color:#A8A29A;">Browse independent fashion shops.</p>
+    <p style="margin:16px 0 0 0;font-size:11px;line-height:16px;color:#7E7870;">Don’t want any more emails? Reply “stop” and we’ll delete your address. <a href="https://shroo.uk/privacy" style="color:#7E7870;">Privacy</a></p>
   </td></tr>
 
 </table>
