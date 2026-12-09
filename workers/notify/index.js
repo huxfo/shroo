@@ -39,8 +39,11 @@ export default {
         text: msg.text.slice(0, 10000),
         ...(typeof msg.replyTo === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.replyTo) ? { replyTo: msg.replyTo } : {}),
       });
+      console.log('sent', result.messageId, 'to', env.NOTIFY_TO || 'contact@shroo.uk');
       return Response.json({ ok: true, messageId: result.messageId });
     } catch (e) {
+      // Shows in `npx wrangler tail` and the dashboard's logs, so a failed send says why.
+      console.error('send failed', e.code, e.message, 'to', env.NOTIFY_TO || 'contact@shroo.uk');
       return Response.json({ ok: false, code: e.code, error: e.message }, { status: 502 });
     }
   },
