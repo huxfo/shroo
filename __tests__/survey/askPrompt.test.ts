@@ -37,15 +37,15 @@ describe('goodMoment', () => {
     expect(isQuietPage('/shops/oi-polloi')).toBe(false);
   });
 
-  it('waits a random 40 seconds to 2 minutes each visit', () => {
-    expect(visitDelay(() => 0)).toBe(40_000);
-    expect(visitDelay(() => 1)).toBe(120_000);
+  it('waits about a minute (a random 50 to 70 seconds) each visit', () => {
+    expect(visitDelay(() => 0)).toBe(50_000);
+    expect(visitDelay(() => 1)).toBe(70_000);
   });
 });
 
 describe('dueQuestion', () => {
-  it('asks the shop question first', () => {
-    expect(dueQuestion(readAskState(), T0, () => 0.99)?.id).toBe('shop-wish');
+  it('asks for comments first', () => {
+    expect(dueQuestion(readAskState(), T0, () => 0.99)?.id).toBe('thoughts');
   });
 
   it('keeps quiet for 3 to 7 days after any question shows', () => {
@@ -66,14 +66,14 @@ describe('dueQuestion', () => {
     expect(dueQuestion(readAskState(), T0 + DAY, () => 0)?.id).not.toBe('shop-wish');
   });
 
-  it('saves “how’s shroo doing?” for someone who’s been on the site about 5 minutes', () => {
+  it('asks for comments once someone’s been on the site about a minute', () => {
     for (const id of ['shop-wish', 'cant-find']) markAnswered(id);
-    expect(dueQuestion(readAskState(), T0, () => 0, 4 * 60_000)).toBeNull();
-    expect(dueQuestion(readAskState(), T0, () => 0, 5 * 60_000)?.id).toBe('thoughts');
-    // While a short question is due, it goes first rather than stacking a second pop-up.
+    expect(dueQuestion(readAskState(), T0, () => 0, 40_000)).toBeNull();
+    expect(dueQuestion(readAskState(), T0, () => 0, 60_000)?.id).toBe('thoughts');
+    // Before that, a short question that's due can show instead.
     resetAskState();
     markAnswered('shop-wish');
-    expect(dueQuestion(readAskState(), T0, () => 0, 60_000)?.id).toBe('cant-find');
+    expect(dueQuestion(readAskState(), T0, () => 0, 40_000)?.id).toBe('cant-find');
   });
 
   it('never asks an answered question again, and stops once all are answered', () => {

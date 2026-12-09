@@ -19,6 +19,20 @@ describe('categoryFor / iconFor', () => {
 });
 
 describe('isClothingOrShoes', () => {
+  it('drops things that aren’t worn, by the shop’s own type', () => {
+    expect(isClothingOrShoes('General Stuff', 'CRUSHED SKULLS - General Stuff (METAL BLADE RECORDS)')).toBe(false);
+    expect(isClothingOrShoes('Gift Voucher', 'Finisterre Gift Voucher')).toBe(false);
+    expect(isClothingOrShoes('BOOKS & MAGS', 'Proper Magazine Issue 53')).toBe(false);
+    expect(isClothingOrShoes('DRINKWARE', 'YETI Rambler 8oz Cup')).toBe(false);
+    expect(isClothingOrShoes('Dog Accessories', 'Dog Lead | Silver')).toBe(false);
+    expect(isClothingOrShoes('Snowboard > Goggles', 'Anon Sync Snow Goggles')).toBe(false);
+    // Garments whose type or name shares a word stay.
+    expect(isClothingOrShoes('Games Blazer', 'Brown Tweed Games Blazer')).toBe(true);
+    expect(isClothingOrShoes('Cardigans', 'Chunky Cable Knit Cardigan')).toBe(true);
+    expect(isClothingOrShoes('Hoodie', 'Team Hoodie - Bottle Green')).toBe(true);
+    expect(isClothingOrShoes('Snowboard > Jackets', 'Crystal Clear Snow Jacket')).toBe(true);
+  });
+
   it('carries hats — the one accessory the shop pages sell (the menu has a "hats" section)', () => {
     expect(isClothingOrShoes('Hats', 'Bucket Hat')).toBe(true);
     expect(isClothingOrShoes(undefined, 'Nylon Running Cap Aqua')).toBe(true);

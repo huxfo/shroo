@@ -9,12 +9,12 @@
  * reuse an old id for different words.
  */
 export const SURVEY_QUESTIONS = [
+  // Sam, 9 Dec 2026: the "how's it going" comment, with room to write more.
+  // Replaced "what would make shroo better?". Heading only, empty box. Asked
+  // first, after about a minute on the site (Sam, 9 Dec 2026, for the launch).
+  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: 'type here', long: true, minMsOnSite: 50_000 },
   { id: 'shop-wish', text: 'what shop would you like to see on shroo?', placeholder: 'a shop you love' },
   { id: 'cant-find', text: 'anything you couldn’t find today?', placeholder: 'tell us what you were after' },
-  // Sam, 9 Dec 2026: the "how's it going" comment, only after about 5 minutes
-  // on the site, with room to write more. Replaced "what would make shroo better?".
-  // Heading only, empty box (Sam, 9 Dec 2026).
-  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: 'type here', long: true, minMsOnSite: 300_000 },
 ] as const satisfies readonly { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number }[];
 
 export type SurveyQuestion = { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number };
