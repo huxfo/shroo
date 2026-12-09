@@ -11,18 +11,24 @@
 export const SURVEY_QUESTIONS = [
   { id: 'shop-wish', text: 'what shop would you like to see on shroo?', placeholder: 'a shop you love' },
   { id: 'cant-find', text: 'anything you couldn’t find today?', placeholder: 'tell us what you were after' },
-  { id: 'better', text: 'what would make shroo better?', placeholder: 'anything at all' },
-] as const;
+  // Sam, 9 Dec 2026: the "how's it going" comment, only after about 5 minutes
+  // on the site, with room to write more. Replaced "what would make shroo better?".
+  // Heading only, empty box (Sam, 9 Dec 2026).
+  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: 'type here', long: true, minMsOnSite: 300_000 },
+] as const satisfies readonly { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number }[];
 
-export type SurveyQuestion = (typeof SURVEY_QUESTIONS)[number];
+export type SurveyQuestion = { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number };
 
-export const MAX_ANSWER = 500;
+/** Questions no longer asked, still accepted for a while from pages opened before the change. */
+const RETIRED: SurveyQuestion[] = [{ id: 'better', text: 'what would make shroo better?', placeholder: '' }];
+
+export const MAX_ANSWER = 1000;
 
 export type SurveyAnswer = { questionId: string; question: string; answer: string; page: string };
 
 /** Checks a posted answer: a known question, and a short, non-empty reply. */
 export function parseSurveyAnswer(body: Record<string, unknown>): { ok: true; value: SurveyAnswer } | { ok: false; error: string } {
-  const q = SURVEY_QUESTIONS.find((x) => x.id === body.questionId);
+  const q = [...SURVEY_QUESTIONS, ...RETIRED].find((x) => x.id === body.questionId);
   if (!q) return { ok: false, error: 'that question isn’t one we ask any more.' };
   const answer = typeof body.answer === 'string' ? body.answer.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim() : '';
   if (!answer) return { ok: false, error: 'type an answer first.' };
