@@ -1,4 +1,5 @@
 import type { D1Database } from './cf';
+import { STATS_SCHEMA } from './stats';
 import type { SurveyAnswer } from './survey';
 import { CONSENT_VERSION, SHOP_CONTACT_CONSENT, SHOP_LISTING_CONSENT, SUBSCRIBER_CONSENT, type ShopApplication, type Subscriber } from './forms';
 
@@ -63,6 +64,8 @@ export const SCHEMA = [
     data TEXT NOT NULL,
     PRIMARY KEY (user_id, store)
   )`,
+  // Anonymous daily counters for the stats page (`functions/_lib/stats.ts`).
+  ...STATS_SCHEMA,
 ];
 
 const schemaReady = new WeakMap<D1Database, Promise<unknown>>();

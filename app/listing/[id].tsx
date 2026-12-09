@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LOGO_BAR_H } from '@/components/web/LogoBar';
+import { track } from '@/constants/analytics';
 import { getRetailer, preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
 import { fitCues } from '@/constants/fit/descriptionCues';
@@ -98,6 +99,15 @@ export default function ListingScreen() {
   const checkFailure = id ? failures[id] : undefined;
   // The commission line only makes sense once someone has said yes to affiliate links.
   const affiliateOn = useAffiliateConsent() === 'yes';
+
+  // One anonymous product view for the stats page, once the piece is known.
+  const viewed = useRef<string | null>(null);
+  const viewedShop = listing?.brand;
+  useEffect(() => {
+    if (!id || !viewedShop || viewed.current === id) return;
+    viewed.current = id;
+    track('view', { shop: viewedShop });
+  }, [id, viewedShop]);
 
   // If a well-formed catalogue id doesn't resolve, let the provider know.
   useEffect(() => {
@@ -258,7 +268,12 @@ export default function ListingScreen() {
     : isValidHttpUrl(buyFallback)
       ? `buy now — opens a search on ${listing.brand}`
       : 'buy link unavailable';
-  const buy = () => openExternal(listing.productUrl, { fallbackUrl: buyFallback, label: listing.title });
+  const buy = () =>
+    openExternal(listing.productUrl, {
+      fallbackUrl: buyFallback,
+      label: listing.title,
+      track: { kind: 'buy', shop: listing.brand, valueMinor: listing.priceMinor },
+    });
   const buyHint = canBuy ? `opens ${listing.brand}'s site in your browser` : undefined;
   const soldOut = listing.availability.known && !listing.availability.inStock;
 

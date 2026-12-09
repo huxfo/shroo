@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
+import { track } from '@/constants/analytics';
 import { cartLinkFor, reportProductData } from '@/constants/catalog';
 import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
@@ -132,7 +133,8 @@ export default function ShoppingListScreen() {
         : groups.flatMap((g) => {
             const excluded = new Set((g.cartLink?.excluded ?? []).map((p) => p.id));
             const rows = g.rows.filter((r) => !excluded.has(r.item.id));
-            return g.cartLink && rows.length ? [{ brand: g.brand, url: g.cartLink.url, count: rows.length }] : [];
+            const valueMinor = rows.reduce((sum, r) => sum + (r.item.priceMinor ?? 0), 0);
+            return g.cartLink && rows.length ? [{ brand: g.brand, url: g.cartLink.url, count: rows.length, valueMinor }] : [];
           }),
     [groups, checkoutDisabled],
   );
@@ -141,7 +143,12 @@ export default function ShoppingListScreen() {
   const nextCart = carts.find((c) => !opened.includes(c.brand));
   const openNext = () => {
     if (!nextCart) return;
-    openExternal(nextCart.url, { label: `${nextCart.brand} cart` });
+    // The first press is one "buy whole wardrobe"; each shop's cart is counted as it opens.
+    if (!opened.length) track('wardrobe_buy', { items: inCarts });
+    openExternal(nextCart.url, {
+      label: `${nextCart.brand} cart`,
+      track: { kind: 'cart', shop: nextCart.brand, items: nextCart.count, valueMinor: nextCart.valueMinor },
+    });
     setOpened((o) => [...o, nextCart.brand]);
   };
   // How far the re-check has got: a shop has either answered or failed to.
@@ -429,6 +436,7 @@ export default function ShoppingListScreen() {
                                 openExternal(r.item.productUrl, {
                                   fallbackUrl: r.fallbackUrl,
                                   label: r.item.title,
+                                  track: { kind: 'buy', shop: g.brand, valueMinor: r.item.priceMinor },
                                 })
                               }
                               accessible
@@ -511,6 +519,12 @@ export default function ShoppingListScreen() {
                             onPress={() =>
                               openExternal(g.cartLink!.url, {
                                 label: `${g.brand} cart`,
+                                track: {
+                                  kind: 'cart',
+                                  shop: g.brand,
+                                  items: includedRows.length,
+                                  valueMinor: includedRows.reduce((sum, r) => sum + (r.item.priceMinor ?? 0), 0),
+                                },
                               })
                             }
                             disabled={checkoutDisabled}

@@ -178,7 +178,7 @@ describe('the website loader (catalogData.web) head starts', () => {
     return { mod, release };
   }
 
-  it('shows the starter pieces before the full list, and a linked shop's full rows replace them', async () => {
+  it('shows the starter pieces before the full list, and a linked shop’s full rows replace them', async () => {
     const { mod, release } = loader();
     const full = mod.loadRawCapture();
     await mod.loadShopCapture('a');
