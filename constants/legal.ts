@@ -17,6 +17,7 @@ export const OPERATOR: {
 } = {
   name: 'Sam Huxford, trading as Shroo',
   address: 'Apartment 98, 1 Advent House, 2 Isaac Way, Manchester M4 7EP',
+  icoNumber: 'C2109931',
 };
 
 /** The date the current terms took effect. Change it whenever the terms change. */
