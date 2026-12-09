@@ -102,7 +102,7 @@ function homeDescription(retailerCount) {
  */
 function buildRoutes(retailerCount) {
   return withDefaultCanonicalPaths({
-    '/': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: true },
+    '/': { title: 'shroo', description: homeDescription(retailerCount), index: true },
     '/search': {
       title: 'Search — Shroo',
       description: 'Search independent UK clothing shops in one place, with prices and stock checked live with each shop.',
@@ -204,7 +204,7 @@ function buildRoutes(retailerCount) {
     // literally contains "(tabs)"), present only because the static
     // exporter writes one file per route-tree node. Canonicalise to the
     // real path rather than index them as if they were their own page.
-    '/(tabs)': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
+    '/(tabs)': { title: 'shroo', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
     '/(tabs)/profile': { title: 'Your profile — Shroo', description: 'Your Shroo profile.', index: false, canonicalPath: '/profile' },
     '/(tabs)/wardrobe': {
       title: 'Your wardrobe — Shroo',
