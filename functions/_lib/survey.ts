@@ -13,10 +13,11 @@ export const SURVEY_QUESTIONS = [
   { id: 'cant-find', text: 'anything you couldn’t find today?', placeholder: 'tell us what you were after' },
   // Sam, 9 Dec 2026: the "how's it going" comment, only after about 5 minutes
   // on the site, with room to write more. Replaced "what would make shroo better?".
-  { id: 'thoughts', text: 'how’s shroo doing?', placeholder: 'tell us what you think, it’s anonymous', long: true, minMsOnSite: 300_000 },
-] as const satisfies readonly { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number }[];
+  // Just the box, no heading (Sam, 9 Dec 2026); `text` is what's saved with each answer.
+  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: 'tell us what you think, it’s anonymous', long: true, boxOnly: true, minMsOnSite: 300_000 },
+] as const satisfies readonly { id: string; text: string; placeholder: string; long?: boolean; boxOnly?: boolean; minMsOnSite?: number }[];
 
-export type SurveyQuestion = { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number };
+export type SurveyQuestion = { id: string; text: string; placeholder: string; long?: boolean; boxOnly?: boolean; minMsOnSite?: number };
 
 /** Questions no longer asked, still accepted for a while from pages opened before the change. */
 const RETIRED: SurveyQuestion[] = [{ id: 'better', text: 'what would make shroo better?', placeholder: '' }];
