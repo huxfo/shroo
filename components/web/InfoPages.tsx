@@ -389,7 +389,7 @@ export function CookiesPage() {
       </InfoSection>
 
       <InfoSection title="what isn’t here">
-        <P>no analytics and no advertising trackers on shroo itself.</P>
+        <P>no advertising trackers on shroo itself, and no cookies for counting visits. shroo counts visits, searches and clicks to shops as anonymous daily totals, without storing anything in your browser. see the <InfoLink href="/privacy">privacy page</InfoLink>.</P>
       </InfoSection>
 
       <InfoSection title="affiliate links, only if you agree">

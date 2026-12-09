@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { track } from '@/constants/analytics';
 import { registerProductSource, unknownAvailability } from '@/constants/catalog';
 import { getDeviceId, getDeviceIdSync } from '@/constants/deviceId';
 import type { Availability, Product } from '@/constants/catalog';
@@ -540,6 +541,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
   const deviceId = () => deviceIdRef.current ?? getDeviceIdSync();
 
   const toggle = useCallback((product: Product, category?: string) => {
+    if (!stateRef.current.items.some((it) => it.id === product.id)) track('save', { shop: product.brand });
     setState((s) => {
       const existing = s.items.find((it) => it.id === product.id);
       if (existing) return tombstone(s, existing, deviceId());
@@ -558,6 +560,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
   }, [setState]);
 
   const addTo = useCallback((product: Product, wardrobe: string) => {
+    if (!stateRef.current.items.some((it) => it.id === product.id)) track('save', { shop: product.brand });
     setState((s) => {
       const now = Date.now();
       const existing = s.items.find((it) => it.id === product.id);

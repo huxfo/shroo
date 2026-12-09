@@ -60,6 +60,27 @@ function hostOf(url: string): string | undefined {
 
 export type AffiliateConfig = { awinId?: string; awinMids?: Record<string, string>; rakutenId?: string; skimlinksId?: string; sovrnKey?: string; rakutenMids?: Record<string, string> };
 
+/**
+ * Marks a link to a listed shop as coming from Shroo, so each shop sees
+ * Shroo visitors and sales in its own analytics (Shopify: Analytics →
+ * Reports → "Sessions by referrer" / "Sales by traffic source").
+ * `campaign` says which button it was: buy, cart, shop_visit, wardrobe.
+ * Any other link (a news story, an email) is left exactly as it was.
+ */
+export function withShrooTag(url: string, campaign = 'link'): string {
+  const host = hostOf(url);
+  if (!host || !SHOP_HOSTS.has(host)) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set('utm_source', 'shroo');
+    u.searchParams.set('utm_medium', 'referral');
+    u.searchParams.set('utm_campaign', campaign);
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
 /** `url` wrapped in the first affiliate network that covers its shop, or `url` unchanged. */
 export function affiliateUrl(
   url: string,

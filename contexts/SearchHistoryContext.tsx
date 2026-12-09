@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { track } from '@/constants/analytics';
 import { getDeviceId, getDeviceIdSync } from '@/constants/deviceId';
 import { monotonicNow } from '@/constants/monotonicNow';
 import {
@@ -141,6 +142,8 @@ export function SearchHistoryProvider({ children }: { children: ReactNode }) {
   const record = useCallback((query: string, descriptors: string[]) => {
     const q = query.trim();
     if (!q) return;
+    // Counted anonymously for the stats page: the words, never who searched.
+    track('search', { term: q });
     const key = keyOf(q, descriptors);
     setState((s) => {
       const prev = s.entries[key];

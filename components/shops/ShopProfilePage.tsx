@@ -75,7 +75,7 @@ export function ShopProfilePage({ id }: { id: string }) {
         <Text style={[s.blurb, wide && s.blurbWide]}>{profile.blurb}</Text>
         <View style={[s.actions, wide && s.actionsWide]}>
           {retailer?.home ? (
-            <Button label={`visit ${store.brand}`} onPress={() => openExternal(retailer.home, { label: store.brand })} variant="outline" arrow role="link" />
+            <Button label={`visit ${store.brand}`} onPress={() => openExternal(retailer.home, { label: store.brand, track: { kind: 'shop_visit', shop: store.brand } })} variant="outline" arrow role="link" />
           ) : null}
           <Button label="all the shops" onPress={() => router.push('/shops')} variant="outline" role="link" />
         </View>

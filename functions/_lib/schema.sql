@@ -57,3 +57,21 @@ CREATE TABLE IF NOT EXISTS account_data (
   data TEXT NOT NULL,
   PRIMARY KEY (user_id, store)
 );
+
+-- Anonymous daily counters for /api/admin/stats (functions/_lib/stats.ts).
+CREATE TABLE IF NOT EXISTS stats_daily (
+  day TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  shop TEXT NOT NULL DEFAULT '',
+  n INTEGER NOT NULL DEFAULT 0,
+  items INTEGER NOT NULL DEFAULT 0,
+  value_minor INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, kind, shop)
+);
+
+CREATE TABLE IF NOT EXISTS stats_searches (
+  day TEXT NOT NULL,
+  term TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, term)
+);

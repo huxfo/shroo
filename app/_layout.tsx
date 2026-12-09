@@ -15,6 +15,7 @@ import { AskPrompt } from '@/components/AskPrompt';
 import { ConsentBanner } from '@/components/ConsentBanner';
 import { WardrobePickerProvider } from '@/components/WardrobePicker';
 import { SiteHeader } from '@/components/web/SiteHeader';
+import { trackVisit } from '@/constants/analytics';
 import { webSafeTokenCache } from '@/constants/auth';
 import { hydrateCatalog } from '@/constants/catalog';
 import { createErrorWebhookSink } from '@/constants/errorWebhookSink';
@@ -102,6 +103,11 @@ export default function RootLayout() {
   // needs the same live retailer reads native does.
   useEffect(() => {
     void hydrateCatalog();
+  }, []);
+
+  // One anonymous "visit" for the stats page (shroo.uk only; see `constants/analytics.ts`).
+  useEffect(() => {
+    trackVisit();
   }, []);
 
   // A no-op unless `EXPO_PUBLIC_ERROR_WEBHOOK_URL` is set (see

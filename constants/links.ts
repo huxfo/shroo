@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
-import { affiliateUrl } from '@/constants/affiliate';
+import { affiliateUrl, withShrooTag } from '@/constants/affiliate';
+import { track, type TrackDetails } from '@/constants/analytics';
 import { affiliateConsent } from '@/constants/consent';
 import { reportError } from '@/constants/errorReporting';
 import { tell } from '@/constants/notice';
@@ -21,6 +22,12 @@ type OpenOpts = {
   fallbackUrl?: string;
   /** What the user was trying to open, for the message copy. */
   label?: string;
+  /**
+   * Counts the click for the stats page once the shop has opened
+   * (`constants/analytics.ts`), and names the button in the link's
+   * utm_campaign. Leave out for links that aren't to a shop.
+   */
+  track?: TrackDetails & { kind: 'buy' | 'cart' | 'shop_visit' };
 };
 
 /**
@@ -33,7 +40,10 @@ export async function openExternal(url: unknown, opts: OpenOpts = {}): Promise<b
   // Links to a listed shop go via the affiliate network when one is set up
   // (see `constants/affiliate.ts`), and only if the shopper has agreed to it
   // (`constants/consent.ts`). Otherwise straight to the shop.
-  const target = plain ? (affiliateConsent() === 'yes' ? affiliateUrl(plain) : plain) : null;
+  // Every link to a listed shop also carries utm_source=shroo, so the shop
+  // sees Shroo visitors and sales in its own analytics.
+  const tagged = plain ? withShrooTag(plain, opts.track?.kind) : null;
+  const target = tagged ? (affiliateConsent() === 'yes' ? affiliateUrl(tagged) : tagged) : null;
   const what = opts.label ? `“${opts.label}”` : 'this item';
 
   if (!target) {
@@ -48,6 +58,10 @@ export async function openExternal(url: unknown, opts: OpenOpts = {}): Promise<b
       return false;
     }
     await Linking.openURL(target);
+    if (opts.track) {
+      const { kind, ...details } = opts.track;
+      track(kind, details);
+    }
     return true;
   } catch (e) {
     reportError(e, { scope: 'external-link' });

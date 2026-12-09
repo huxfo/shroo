@@ -30,7 +30,7 @@ export function PrivacyPage() {
       note={`last updated ${LAST_UPDATED}`}>
       <InfoSection title="what stays with you">
         <P>
-          your wardrobe, fit profile and search history are saved in your browser (or on your phone, in the app) and nowhere else. we never see them.
+          your wardrobe, fit profile and search history are saved in your browser (or on your phone, in the app) and nowhere else. we never see them linked to you (see “how we count visits” below).
         </P>
         <P>
           if you make a profile, your wardrobes are also saved to it so they follow you to other devices. see “if you make a profile” below.
@@ -53,7 +53,22 @@ export function PrivacyPage() {
           Advertising) so that shroo can earn a commission if you buy, but only if you’ve said yes to affiliate links on the cookie banner. the network records that you followed the link, usually with a cookie on its own site, under its own privacy policy. it doesn’t cost you anything.
         </P>
         <P>
-          apart from the two forms below and our occasional questions, this site collects nothing from you. there are no analytics or advertising trackers.
+          links to shops carry a small tag (utm_source=shroo) so the shop can see in its own reports that the visit came from shroo. it says nothing about you.
+        </P>
+        <P>
+          apart from the two forms below, our occasional questions and the anonymous counts below, this site collects nothing from you. there are no advertising trackers.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="how we count visits">
+        <P>
+          to see whether shroo is working for shoppers and shops, this website counts, anonymously, how many times each day it’s opened, searched, a piece is viewed or saved, and someone heads to a shop to
+          buy, with the shop’s name and the price shown. the words typed into search are counted too, on their own. each of these just adds one to a daily total.
+        </P>
+        <P>
+          no cookie or id is used, nothing is stored on your device for it, and no IP address, account or other detail about you is kept with the counts, so they can’t be traced back to anyone. to stop
+          the same browser inflating the numbers, the server briefly keeps a scrambled (hashed) form of the IP address, deleted within a day. our lawful basis is legitimate interests: knowing how well
+          the site works, in a way that doesn’t affect your privacy.
         </P>
       </InfoSection>
 

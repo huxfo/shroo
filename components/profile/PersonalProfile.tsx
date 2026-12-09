@@ -146,7 +146,7 @@ export default function PersonalProfile() {
                     return (
                       <View key={p.id} style={[s.post, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, stagger(pi * cols + ci, 50, 500))]}>
                         <Pressable
-                          onPress={() => openExternal(p.productUrl, { label: p.title })}
+                          onPress={() => openExternal(p.productUrl, { label: p.title, track: { kind: 'buy', shop: p.brand, valueMinor: p.priceMinor } })}
                           onLongPress={() => removePost(p.id)}
                           accessible
                           accessibilityRole="button"
