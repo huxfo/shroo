@@ -163,7 +163,7 @@ export function EditorialHeader({
 
   return (
     <View style={{ width, backgroundColor: c.bg }}>
-      <Ticker items={valuesTicker(shops)} wide={wide} />
+      <Ticker items={valuesTicker()} wide={wide} />
       <HeroPanels width={width} wide={wide} departments={departments} onDepartment={onDepartment} />
       <SearchBand wide={wide} pad={pad} shops={shops} onSearch={onSearch} />
       {/* The first listings, straight under search: real pieces, one tap from their product pages. */}

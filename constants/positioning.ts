@@ -16,20 +16,16 @@ export function siteDescription(shopCount: number): string {
 /**
  * The red strip at the top of the home page slides through these, right to
  * left, for ever. Short, lower case, one idea each. Add, cut or reword here.
- * `{shops}` is swapped for the live shop count.
  */
 export const VALUES_TICKER = [
-  'Manchester first',
-  '{shops} indie shops, one search',
-  'live prices, straight from each shop',
+  'all indie shops in one place',
+  'based in Manchester',
+  'create your own wardrobe',
+  'live prices from each shop',
   'you buy direct from the shop',
-  'shroo never touches your money',
-  'every order ships from the shop itself',
   'no fast fashion',
-  'spend local, back the indies',
-  'build a whole outfit, shop by shop',
 ];
 
-export function valuesTicker(shopCount: number): string[] {
-  return VALUES_TICKER.map((m) => m.replace('{shops} ', shopCount > 0 ? `${shopCount} ` : ''));
+export function valuesTicker(): string[] {
+  return VALUES_TICKER;
 }
