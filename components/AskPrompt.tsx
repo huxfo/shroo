@@ -133,7 +133,7 @@ export function AskPrompt() {
                 placeholderTextColor={c.textFaint}
                 maxLength={MAX_ANSWER}
                 multiline={!!question.long}
-                numberOfLines={question.long ? 3 : 1}
+                numberOfLines={question.long ? 2 : 1}
                 returnKeyType={question.long ? 'default' : 'send'}
                 accessibilityLabel={question.text}
                 style={[s.input, small && s.inputSmall, question.long && s.inputLong]}
@@ -156,19 +156,19 @@ const makeStyles = (c: Palette) =>
     wrap: { position: 'fixed' as 'absolute', right: 0, bottom: 0, left: 0, paddingHorizontal: 16, alignItems: 'flex-end', zIndex: 40 },
     card: {
       width: '100%',
-      maxWidth: 340,
+      maxWidth: 310,
       backgroundColor: c.card,
       borderRadius: 18,
       borderWidth: 1,
       borderColor: c.line,
-      paddingTop: 16,
-      paddingBottom: 14,
-      paddingHorizontal: 16,
-      gap: 12,
+      paddingTop: 14,
+      paddingBottom: 12,
+      paddingHorizontal: 14,
+      gap: 10,
       boxShadow: '0 8px 30px rgba(30,27,24,0.18)',
     },
     close: { position: 'absolute', top: 8, right: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', zIndex: 1, ...web({ cursor: 'pointer' }) },
-    question: { fontFamily: Fonts.sansSemi, fontSize: 15, lineHeight: 21, color: c.text, paddingRight: 26 },
+    question: { fontFamily: Fonts.sansSemi, fontSize: 14, lineHeight: 19, color: c.text, paddingRight: 26 },
     thanks: { fontFamily: Fonts.sansSemi, fontSize: 15, lineHeight: 21, color: c.text, paddingVertical: 4 },
     row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
     input: {
@@ -188,12 +188,12 @@ const makeStyles = (c: Palette) =>
     sendBusy: { opacity: 0.6 },
     // The longer "how's shroo doing?" comment: a few lines to write in.
     rowLong: { alignItems: 'flex-end' },
-    inputLong: { minHeight: 84, paddingVertical: 10, borderRadius: 14, textAlignVertical: 'top' },
+    inputLong: { minHeight: 60, paddingVertical: 8, borderRadius: 14, textAlignVertical: 'top' },
     // Phones: a smaller card, so it takes as little of the screen as it can.
     wrapSmall: { paddingHorizontal: 10 },
-    cardSmall: { maxWidth: 290, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
+    cardSmall: { maxWidth: 270, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
     closeSmall: { top: 4, right: 4, width: 28, height: 28 },
-    textSmall: { fontSize: 13.5, lineHeight: 18 },
+    textSmall: { fontSize: 13, lineHeight: 17 },
     // 16px stops iPhones zooming the page when the box is tapped.
     inputSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, fontSize: 16 },
     sendSmall: { width: 36, height: 36, borderRadius: 18 },
