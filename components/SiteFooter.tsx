@@ -85,7 +85,6 @@ export function SiteFooter() {
             <Display size={wide ? 58 : 36} color={Brand.offWhite} header={false}>
               {'independent shops.\none place.'}
             </Display>
-            <Text style={s.pitchText}>independent UK shops, Manchester first, searched in one go. find it here, then buy it from the shop itself.</Text>
             <Button label="shop everything" onPress={() => router.push('/shop/all')} variant="onRed" arrow role="link" style={s.pitchButton} />
           </Reveal>
 

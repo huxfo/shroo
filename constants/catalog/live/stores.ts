@@ -163,6 +163,7 @@ export const REMOVED_STORES = new Set<string>([
 export const AWAITING_OK: Record<string, string> = {
   bound: 'Its shop blocks automated reads (HTTP 403, 5 Dec 2026), so Shroo can\'t load its products',
   komodo: 'Its shop blocks automated reads (HTTP 403, 5 Dec 2026), so Shroo can\'t load its products',
+  'universal-works': 'Its shop blocks the live price check (HTTP 502, 9 Dec 2026), so every piece showed "price not confirmed"',
 };
 
 export const SHOPIFY_STORES: ShopifyStore[] = ALL_SHOPIFY_STORES.filter(

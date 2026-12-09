@@ -164,6 +164,8 @@ function ThemedNavigator() {
     if (Platform.OS !== 'web') return;
     if (SELF_TITLED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return; // the page names itself (usePageTitle)
     const name = INFO_PAGES[pathname] ?? APP_PAGES[pathname];
+    // A page that isn't one of ours (the not-found page) names itself.
+    if (!name && pathname !== '/' && !pathname.startsWith('/wardrobe/')) return;
     // Lower case throughout, the way the site writes its own name (Sam, Dec 2026).
     document.title = (name ? `${name} · shroo` : pathname.startsWith('/wardrobe/') ? 'wardrobe · shroo' : 'shroo').toLowerCase();
   }, [pathname]);
@@ -246,15 +248,17 @@ const APP_PAGES: Record<string, string> = {
   '/account': 'Account',
   '/sign-in': 'Sign in',
   '/sign-up': 'Sign up',
-  '/shop/women': "Women's",
-  '/shop/men': "Men's",
+  '/shop/women': 'Shop women',
+  '/shop/men': 'Shop men',
   '/shop/all': 'Shop everything',
   '/shops': 'The shops',
 };
 
 /** Routes rendered by the root Stack rather than inside the tab layout. */
 function isPageOutsideTabs(pathname: string): boolean {
-  return ['/listing/', '/wardrobe/', '/shop/', '/story/'].some((prefix) => pathname.startsWith(prefix)) || pathname in INFO_PAGES;
+  return (
+    ['/listing/', '/wardrobe/', '/shop/', '/shops/', '/story/'].some((prefix) => pathname.startsWith(prefix)) || pathname === '/shops' || pathname in INFO_PAGES
+  );
 }
 
 /**

@@ -56,7 +56,9 @@ const SIZE_OPTION = /^(size|taille|waist|shoe size)$/i;
 const COLOUR_OPTION = /^(colou?r|couleur)$/i;
 
 export function toEntry(p, store) {
-  const images = (p.images ?? []).map((i) => i.src).filter(Boolean).slice(0, 6);
+  // Three photos is enough for tiles and the home panels; a product page gets
+  // the full gallery from the shop live. Keeps the first-visit download small.
+  const images = (p.images ?? []).map((i) => i.src).filter(Boolean).slice(0, 3);
   if (!images.length) return null;
   const variants = p.variants ?? [];
   if (!variants.some((v) => v.available)) return null; // nothing to buy
@@ -75,7 +77,6 @@ export function toEntry(p, store) {
     brand: store.brand,
     name: p.title.trim(),
     url: `${storeBase(store)}/products/${p.handle}`,
-    image: images[0],
     images,
     type: p.product_type || null,
     createdAt: p.created_at,
@@ -92,6 +93,26 @@ export function toEntry(p, store) {
         }
       : {}),
   };
+}
+
+/** Pieces that make a poor cover photo for the home page's women / men panels. */
+export const NOT_A_COVER = /\b(bra|bralette|brief|thong|knicker|bikini|swim|boxer|sock|cap|hat|bag|wallet|belt|flask|bottle|mug|cup|tumbler|candle|book|poster|print|keyring|sticker|towel|blanket|umbrella|brooch|earring|necklace|bracelet|pin|badge|scarf|glove)s?\b/i;
+
+/**
+ * One styled photo each for the home page's women / men panels, picked here so
+ * the page can show them straight away instead of after the whole catalogue
+ * loads: a piece's third photo (usually the on-location shot), from a shop
+ * that sells only that department.
+ */
+function panelPhotos(shops) {
+  const out = {};
+  for (const store of SHOPIFY_STORES) {
+    if (!store.department || out[store.department] || !shops.some((s) => s.id === store.retailerId)) continue;
+    const pieces = JSON.parse(readFileSync(join(DIR, `${store.retailerId}.json`), 'utf8'));
+    const p = pieces.find((x) => (x.images?.length ?? 0) >= 3 && !NOT_A_COVER.test(x.name));
+    if (p) out[store.department] = p.images[2];
+  }
+  return out;
 }
 
 async function main() {
@@ -119,7 +140,7 @@ async function main() {
   // Shops no longer shown leave the catalogue completely.
   const keep = new Set(shops.map((s) => s.file).concat('index.json'));
   for (const f of readdirSync(DIR)) if (f.endsWith('.json') && !keep.has(f)) unlinkSync(join(DIR, f));
-  writeFileSync(indexFile, JSON.stringify({ builtAt: new Date().toISOString(), shops }, null, 1));
+  writeFileSync(indexFile, JSON.stringify({ builtAt: new Date().toISOString(), shops, panels: panelPhotos(shops) }, null, 1));
   // The phone app bundles one combined file (`constants/catalog/live/catalogData.ts`); keep it in step.
   const combined = shops.flatMap((s) => JSON.parse(readFileSync(join(DIR, s.file), 'utf8')).slice(0, COMBINED_PER_SHOP));
   writeFileSync(join(ROOT, 'public/curated-products.json'), JSON.stringify(combined));

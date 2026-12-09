@@ -58,7 +58,7 @@ export function ShopApplyPage() {
   };
 
   return (
-    <InfoShell title="list your shop" intro="run an independent clothing shop in the UK? shroo puts small shops in one place, so people can find you alongside everyone else, without the big chains drowning you out.">
+    <InfoShell title="list your shop" intro="run an independent clothing shop in the UK? get listed on shroo. it’s free, and people buy on your own site.">
       <InfoSection title="how it works">
         <P>tell us about your shop below. it takes about two minutes, and there’s no fee to apply.</P>
         <P>

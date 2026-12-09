@@ -17,7 +17,7 @@ import { useProfile } from '@/contexts/ProfileContext';
 import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
-import { useWardrobe } from '@/contexts/WardrobeContext';
+import { useWardrobe, UNSORTED } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 
@@ -60,6 +60,8 @@ export default function AccountScreen() {
   const account = useAccount();
   const sync = syncInfo();
   const { items, categories } = useWardrobe();
+  // The built-in "unsorted" pile isn't a wardrobe someone made.
+  const wardrobeCount = categories.filter((c) => c !== UNSORTED).length;
   const { posts } = useProfile();
   const { entries } = useSearchHistory();
   const { hasFit } = useStylePreferences();
@@ -145,7 +147,7 @@ export default function AccountScreen() {
       {!account.configured ? (
         <View style={s.notice}>
           <InfoIcon size={18} color={Brand.red} />
-          <Text style={s.noticeText}>account sign-in isn’t set up in this build — everything below works fully offline, on this device only.</Text>
+          <Text style={s.noticeText}>everything here is saved in this browser.</Text>
         </View>
       ) : (
         // Signed in: the account provider's own line on what it keeps.
@@ -205,7 +207,7 @@ export default function AccountScreen() {
 
       <View style={s.stats}>
         <Stat s={s} value={items.length} label={items.length === 1 ? 'saved piece' : 'saved pieces'} />
-        <Stat s={s} value={categories.length} label={categories.length === 1 ? 'wardrobe' : 'wardrobes'} />
+        <Stat s={s} value={wardrobeCount} label={wardrobeCount === 1 ? 'wardrobe' : 'wardrobes'} />
         <Stat s={s} value={posts.length} label={posts.length === 1 ? 'piece you own' : 'pieces you own'} />
         <Stat s={s} value={entries.length} label={entries.length === 1 ? 'recent search' : 'recent searches'} />
         <View style={s.stat} accessible accessibilityLabel={hasFit ? 'fit profile saved' : 'no fit profile yet'}>
@@ -289,10 +291,12 @@ export default function AccountScreen() {
         )}
       </View>
 
+      {account.configured && (
       <Text style={s.footnote}>
         signed in, your wardrobes are saved to your profile. signing out takes them off this device; they come back when you sign in again. your sizes, fit profile and searches always stay on
         this device only.
       </Text>
+      )}
     </SheetPage>
   );
 }

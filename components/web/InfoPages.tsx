@@ -76,28 +76,26 @@ export function AboutPage() {
           <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             LIVE
           </Text>
-          <Text style={s.factText}>prices and stock, checked with each shop as a piece appears</Text>
+          <Text style={s.factText}>prices and stock from each shop</Text>
         </View>
         <View style={[s.fact, wide && s.factWide]}>
           <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             0
           </Text>
-          <Text style={s.factText}>checkouts here — you pay the shop, on the shop’s own site</Text>
+          <Text style={s.factText}>checkouts here. you pay the shop</Text>
         </View>
       </Reveal>
 
       <InfoSection title="what it is">
         <P>
-          the best clothes in the UK are often in small shops that are hard to find and harder to browse together. shroo brings {SHOPIFY_STORES.length} independent UK shops into one search, starting with
-          Manchester, so you can shop them side by side without opening a dozen tabs.
+          small shops are hard to find and harder to browse together. shroo puts {SHOPIFY_STORES.length} of them in one search, starting with Manchester.
         </P>
-        <P>when you find something, save it to a wardrobe and build an outfit from several shops. then “buy all” puts everything from one shop into that shop’s own basket in one tap, shop by shop.</P>
+        <P>save what you like to a wardrobe, then buy the lot, one shop at a time.</P>
       </InfoSection>
 
       <InfoSection title="what it isn’t">
         <P>
-          shroo isn’t a shop. we don’t sell anything, hold stock or take payment. every piece belongs to the shop it came from, and buying always finishes on that shop’s own site: their checkout, their
-          delivery, their returns. “buy all” fills each shop’s basket for you, but you still pay each shop yourself.
+          shroo isn’t a shop. you pay the shop on their own site, and they send it to you.
         </P>
       </InfoSection>
 
@@ -119,7 +117,7 @@ export function AboutPage() {
 
       <InfoSection title="who makes it">
         <P>
-          a small team building it ourselves. if something’s broken, missing or just annoying, <InfoLink href="/contact">tell us</InfoLink> — we read everything.
+          I’m Sam, and I’m building shroo in Manchester. if something’s broken, <InfoLink href="/contact">email me</InfoLink>.
         </P>
       </InfoSection>
 
@@ -137,22 +135,22 @@ export function AboutPage() {
 const STEPS: { title: string; text: string; icon: (color: string) => ReactNode }[] = [
   {
     title: 'search every shop at once',
-    text: 'type what you’re after — “black denim jacket”, a brand, a colour — or just browse the shop pages. shroo looks through every shop it knows and puts what it finds in one feed.',
+    text: 'type what you’re after, like “black denim jacket”, a brand or a colour. or browse the shop pages.',
     icon: (color) => <SearchIcon size={22} color={color} />,
   },
   {
     title: 'see what’s really there',
-    text: 'prices and stock are read from each shop while you browse, not copied down last week. if a shop hasn’t confirmed a price, shroo doesn’t show one rather than guess.',
+    text: 'prices and stock come from each shop as you browse. if a shop doesn’t give us a price, we leave it blank.',
     icon: (color) => <RefreshIcon size={22} color={color} />,
   },
   {
     title: 'keep what you like',
-    text: 'save pieces to a wardrobe, put them on the model to see how an outfit stacks up, and tell shroo your size once so pieces that aren’t in stock in it drop out of your feed. none of it needs an account.',
+    text: 'save pieces to as many wardrobes as you like. tell shroo your size once and anything out of stock in it drops out of your feed. no account needed.',
     icon: (color) => <WardrobeIcon size={22} color={color} />,
   },
   {
     title: 'buy from the shop itself',
-    text: 'the button on a piece opens that piece on the shop’s own site. you pay there, with their checkout, and your order is between you and the shop.',
+    text: 'the button on a piece opens it on the shop’s own site. you pay there, and your order is with the shop.',
     icon: (color) => <ExternalIcon size={22} color={color} />,
   },
 ];
@@ -161,7 +159,7 @@ export function HowItWorksPage() {
   const s = useThemedStyles(makeStyles);
   const wide = useIsWideWeb();
   return (
-    <InfoShell title="how it works" intro="four steps, and the last one happens on the shop’s own site.">
+    <InfoShell title="how it works" intro="four steps. the last one is on the shop’s site.">
       <View style={s.steps} accessibilityRole="list">
         {STEPS.map((step, i) => (
           <Reveal key={step.title} delay={i * 70} style={s.step}>
@@ -202,7 +200,7 @@ export function FaqPage() {
   const s = useThemedStyles(makeStyles);
   const answer = (children: ReactNode) => <Text style={s.answer}>{children}</Text>;
   return (
-    <InfoShell title="questions" intro="the things people ask first. if yours isn’t here, write to us.">
+    <InfoShell title="questions" intro="not here? email contact@shroo.uk.">
       <Reveal style={s.faqGroup}>
         <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           buying
@@ -218,7 +216,7 @@ export function FaqPage() {
             {answer('the shop you bought from. your order never passes through shroo, so we can’t see it, change it or refund it.')}
           </Accordion>
           <Accordion question title="why does a piece have no price?">
-            {answer('shroo only shows a price when the shop has confirmed it. if we couldn’t read one, we leave it out rather than guess — the shop’s page will have it.')}
+            {answer('the shop didn’t give us one just then. the shop’s own page will have it.')}
           </Accordion>
           <Accordion question title="is the price here the price I’ll pay?">
             {answer('prices and stock are read from each shop while you browse, so they should match. the shop’s own page always has the final word, including delivery.')}
@@ -236,12 +234,12 @@ export function FaqPage() {
           </Accordion>
           <Accordion question title="can you add a shop?">
             <Text style={s.answer}>
-              tell us which one at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>. we can’t promise, but we read everything.
+              tell us which one at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>.
             </Text>
           </Accordion>
-          <Accordion question title="i run a shop. can it be on shroo?">
+          <Accordion question title="I run a shop. can it be on shroo?">
             <Text style={s.answer}>
-              if you’re an independent UK clothing shop, <InfoLink href="/list-your-shop">apply to be listed</InfoLink>. it takes a couple of minutes and we read every one.
+              if you’re an independent UK clothing shop, <InfoLink href="/list-your-shop">apply to be listed</InfoLink>. it takes a couple of minutes.
             </Text>
           </Accordion>
         </View>
@@ -253,10 +251,10 @@ export function FaqPage() {
         </Text>
         <View style={s.faqList}>
           <Accordion question title="what’s the wardrobe for?">
-            {answer('it’s where the pieces you save go. sort them into wardrobes of your own, and put them on the model to see which kinds of piece an outfit has and what’s still missing.')}
+            {answer('it’s where the pieces you save go. make as many wardrobes as you like, name them, and buy a whole one in one go.')}
           </Accordion>
           <Accordion question title="do I need an account?">
-            {answer('no. searching, saving and your fit all work without one. sign in (we email you a code, no password) if you want your wardrobes on any device.')}
+            {answer('no. searching, saving and your fit all work without one. sign in (no password, just a sign-in code by email) if you want your wardrobes on any device.')}
           </Accordion>
           <Accordion question title="where is my wardrobe kept?">
             <Text style={s.answer}>
@@ -273,7 +271,7 @@ export function FaqPage() {
         </View>
       </Reveal>
 
-      <NextLinks links={[{ title: 'still stuck?', text: 'write to us — it might take a day or two, but we read everything.', href: '/contact' }]} />
+      <NextLinks links={[{ title: 'still stuck?', text: 'email me. I’ll reply within a couple of days.', href: '/contact' }]} />
     </InfoShell>
   );
 }
@@ -296,7 +294,7 @@ export function TermsPage() {
     <InfoShell title="terms of use" intro="the rules for using shroo, in plain words." note={`in effect from ${TERMS_EFFECTIVE}`}>
       <InfoSection title="who we are">
         <P>
-          shroo{OPERATOR.name && OPERATOR.name.toLowerCase() !== 'shroo' ? ` (${OPERATOR.name})` : ', an independent project based in Manchester, UK,'} runs this website and the shroo app.
+          shroo{OPERATOR.name && OPERATOR.name.toLowerCase() !== 'shroo' ? ` (${OPERATOR.name})` : ', an independent project based in Manchester, UK,'} runs this website.
           {OPERATOR.registration ? ` ${OPERATOR.registration}.` : ''}
           {OPERATOR.address ? ` postal address: ${OPERATOR.address}.` : ''} you can reach us at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>.
         </P>
@@ -340,8 +338,7 @@ export function TermsPage() {
 
       <InfoSection title="accounts and your saved things">
         <P>
-          your wardrobe, fit and searches are saved on your device. where an account is offered, you’re responsible for keeping your sign-in safe, and you can delete your account at any time from the account
-          page. how your information is handled is on the <InfoLink href="/privacy">privacy page</InfoLink>.
+          your wardrobe, fit and searches are saved in your browser, and you can erase them from the account page. if you make a profile, your wardrobes are also saved to it; keep access to your email safe, as that’s how you sign in. you can delete your profile at any time from the account page. how your information is handled is on the <InfoLink href="/privacy">privacy page</InfoLink>.
         </P>
       </InfoSection>
 
@@ -386,10 +383,9 @@ function ConsentChoice() {
 export function CookiesPage() {
   return (
     <InfoShell title="cookies" intro="what this website keeps in your browser, and why.">
-      <Unfinished>a full, itemised cookie list hasn’t been written yet. what’s below is what we can say for certain today.</Unfinished>
-
       <InfoSection title="what’s kept in your browser">
-        <P>your wardrobe, your fit and your recent searches are saved in this browser’s own storage, so they’re still here when you come back. they stay on this device and aren’t sent to us.</P>
+        <P>shroo itself sets no cookies. it keeps these in your browser’s own storage, so they’re still there when you come back, and they aren’t sent to us:</P>
+        <P>· your wardrobes and saved pieces{'\n'}· your sizes and fit{'\n'}· your recent searches{'\n'}· your answer to the affiliate question below{'\n'}· a note of which quick questions you’ve answered or closed{'\n'}· recent prices from the shops, so pages load faster{'\n'}· a random id for this browser, used only to keep your saved things in order</P>
       </InfoSection>
 
       <InfoSection title="what isn’t here">

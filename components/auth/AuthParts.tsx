@@ -33,7 +33,7 @@ export function AuthPage({ title, intro, children }: { title: string; intro: str
 export function AuthUnavailable() {
   const router = useRouter();
   return (
-    <AuthPage title="sign-in isn’t open yet" intro="shroo is still pre-launch — accounts aren’t connected yet. check back once it’s ready.">
+    <AuthPage title="no account needed" intro="your wardrobes and sizes are saved in this browser.">
       <Button label="back to shroo" onPress={() => router.replace('/')} size="lg" full arrow accessibilityLabel="back to shroo" />
     </AuthPage>
   );

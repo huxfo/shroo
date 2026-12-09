@@ -6,6 +6,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
+import { shopifySized } from '@/constants/imageProxy';
 
 export type ShowcasePiece = {
   id: string;
@@ -64,7 +65,7 @@ export function Showcase({
           <Pressable onPress={piece.onPress} accessibilityRole="link" accessibilityLabel={`${piece.brand}, ${piece.name}${piece.price ? `, ${piece.price}` : ''}`}>
             {({ hovered }) => (
               <HoverZoom active={hovered} scale={1.04} ms={1200} style={{ width: imgW, aspectRatio: 4 / 5, borderRadius: 4 }}>
-                <Image source={{ uri: piece.image }} style={s.fill} contentFit="cover" />
+                <Image source={{ uri: shopifySized(piece.image, 900) }} style={s.fill} contentFit="cover" />
               </HoverZoom>
             )}
           </Pressable>

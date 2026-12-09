@@ -14,7 +14,7 @@ export const localOnlyProvider: SyncProvider = {
     status: 'local-only',
     label: 'this device only',
     disclaimer:
-      'no account backend is connected in this build — signing in identifies you, but your data stays on this device and nothing is sent anywhere.',
+      'your data stays in this browser. nothing is sent to us.',
   },
 
   pull: async <T>(): Promise<RemoteSnapshot<T>> => null,
