@@ -27,6 +27,7 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { headingLevel } from '@/constants/a11y';
 import { valuesTicker } from '@/constants/positioning';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
+import { shopifySized } from '@/constants/imageProxy';
 
 /** Every story opens its own Shroo page (`app/story/[id].tsx`). */
 export const readStory = (st: Story) => router.push({ pathname: '/story/[id]', params: { id: st.id } });
@@ -146,7 +147,7 @@ export function EditorialHeader({
                 {({ hovered }) => (
                   <>
                     <HoverZoom active={hovered} scale={1.08} style={s.journalImg}>
-                      <Image source={{ uri: st.image }} style={s.fill} contentFit="cover" />
+                      <Image source={{ uri: shopifySized(st.image, 800) }} style={s.fill} contentFit="cover" />
                     </HoverZoom>
                     <View style={{ flex: 1 }}>
                       <Text style={s.meta}>{st.brand}</Text>
@@ -216,7 +217,7 @@ export function EditorialHeader({
           {({ hovered }) => (
             <>
               <HoverZoom active={hovered} scale={1.04} ms={1600} style={{ width, height: wide ? 600 : 380 }}>
-                <Image source={{ uri: cover.image }} style={s.fill} contentFit="cover" />
+                <Image source={{ uri: shopifySized(cover.image, 1400) }} style={s.fill} contentFit="cover" />
               </HoverZoom>
               <Shade opacity={0.72} from={0.25} rgb="0,0,0" />
               <View style={[s.coverText, { left: pad, right: pad, bottom: wide ? 40 : 26 }]}>
@@ -277,7 +278,7 @@ export function EditorialHeader({
                       {({ hovered }) => (
                         <>
                           <HoverZoom active={hovered} scale={1.06} style={s.mcrPhoto}>
-                            {b.image ? <Image source={{ uri: b.image }} style={s.fill} contentFit="cover" /> : <View style={[s.fill, { backgroundColor: Brand.red }]} />}
+                            {b.image ? <Image source={{ uri: shopifySized(b.image, 800) }} style={s.fill} contentFit="cover" /> : <View style={[s.fill, { backgroundColor: Brand.red }]} />}
                           </HoverZoom>
                           <Text style={s.mcrBrand}>{b.label}</Text>
                           <ArrowLabel active={hovered} textStyle={s.mcrShop} style={s.mcrShopRow} travel={5}>
@@ -350,7 +351,7 @@ function StoryCard({ story, num, aspect, onInk }: { story: Story; num?: string; 
       {({ hovered }) => (
         <>
           <HoverZoom active={hovered} style={{ width: '100%', aspectRatio: aspect }}>
-            <Image source={{ uri: story.image }} style={s.fill} contentFit="cover" />
+            <Image source={{ uri: shopifySized(story.image, 1400) }} style={s.fill} contentFit="cover" />
           </HoverZoom>
           {num && <Text style={s.num}>{num}</Text>}
           <Text style={[s.headline, onInk && s.onInk, !num && { marginTop: 12 }, transition('color', Dur.base), hovered && !onInk && s.red]}>{story.title}</Text>

@@ -113,7 +113,7 @@ const MANCHESTER_BRANDS = SHOPIFY_STORES.filter((s) => s.city === 'Manchester').
 function pickPanelImages(): Record<string, string> {
   const out: Record<string, string> = {};
   const pool = browseProducts({ limit: 4000 }).filter(
-    (p) => (p.images?.length ?? 0) >= 3 && !/\b(bra|bralette|brief|thong|knicker|bikini|swim|boxer|sock|cap|hat|bag|wallet|belt|flask|bottle|mug|cup|tumbler|candle|book|poster|print|keyring|sticker|towel|blanket|umbrella)s?\b/i.test(p.title),
+    (p) => (p.images?.length ?? 0) >= 3 && !/\b(bra|bralette|brief|thong|knicker|bikini|swim|boxer|sock|cap|hat|bag|wallet|belt|flask|bottle|mug|cup|tumbler|candle|book|poster|print|keyring|sticker|towel|blanket|umbrella|brooch|earring|necklace|bracelet|pin|badge|scarf|glove)s?\b/i.test(p.title),
   );
   const shot = (p: (typeof pool)[number]) => p.images![Math.min(2, p.images!.length - 1)];
   // Women / men photos come only from shops that sell just that department,
@@ -279,6 +279,13 @@ function RealDiscoverScreen() {
   // applied to the shops' live answers where they're in.
   const [sort, setSort] = useState<ShopSort>('relevance');
   const [filters, setFilters] = useState<ShopFilters>(NO_FILTERS);
+  // A search names the browser tab after itself, so a shared or bookmarked result reads as one.
+  useEffect(() => {
+    // Tabs stay mounted behind other pages; only name the tab while the home page is showing.
+    if (Platform.OS !== 'web' || window.location.pathname !== '/') return;
+    document.title = (submitted && query ? `${query} · shroo` : 'shroo').toLowerCase();
+  }, [submitted, query]);
+
   const resultFeed = useMemo(
     () => (submitted ? sortAndFilter(visibleFeed, resolve, sort, filters) : visibleFeed),
     [submitted, visibleFeed, resolve, sort, filters],
@@ -330,7 +337,25 @@ function RealDiscoverScreen() {
   // a styled shot from that part of the catalogue (a product's later photo,
   // usually the on-location one). Picked once the catalogue is in.
   const panelImages = useMemo(() => (catalogReady ? pickPanelImages() : {}), [catalogReady]);
-  const departmentPanels = (['women', 'men'] as const).map((d) => ({ label: d, image: panelImages[d] }));
+  // The women / men photos are picked nightly and listed in the small catalogue
+  // index, so they show straight away instead of after the whole catalogue is in.
+  const [earlyPanels, setEarlyPanels] = useState<Partial<Record<'women' | 'men', string>>>({});
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    let live = true;
+    fetch('/catalog/index.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((idx: { panels?: Partial<Record<'women' | 'men', unknown>> } | null) => {
+        const p = idx?.panels ?? {};
+        const ok = (u: unknown): u is string => typeof u === 'string' && u.startsWith('https://');
+        if (live) setEarlyPanels({ ...(ok(p.women) ? { women: p.women } : {}), ...(ok(p.men) ? { men: p.men } : {}) });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const departmentPanels = (['women', 'men'] as const).map((d) => ({ label: d, image: earlyPanels[d] ?? panelImages[d] }));
   const shopDepartment = useCallback((d: string) => router.push(d === 'men' ? '/shop/men' : '/shop/women'), [router]);
   const manchesterBrands = useMemo(
     () =>
@@ -458,7 +483,7 @@ function RealDiscoverScreen() {
                   <View style={s.searchHeadTop}>
                     <View style={s.searchHeadWords}>
                       <Kicker>
-                        {`${resultFeed.length.toLocaleString('en-GB')} ${resultFeed.length === 1 ? 'result' : 'results'} for`}
+                        {`${resultFeed.length.toLocaleString('en-GB')}${feed.length >= MAX_ITEMS ? '+' : ''} ${resultFeed.length === 1 ? 'result' : 'results'} for`}
                       </Kicker>
                       <Display size={isWideWeb ? 56 : 32} color={c.text} lines={2} style={s.searchTitle}>
                         {[query, ...descriptors].join(' ')}

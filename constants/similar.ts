@@ -61,9 +61,13 @@ export function similarProducts(item: Product, limit = 12): Product[] {
 
   const perShop = new Map<string, number>();
   const out: Product[] = [];
+  // Two colours of one piece share a name; show it once.
+  const names = new Set<string>();
   for (const { p } of scored) {
     const n = perShop.get(p.brand) ?? 0;
-    if (n >= MAX_PER_SHOP) continue;
+    const name = `${p.brand}|${p.title}`.toLowerCase();
+    if (n >= MAX_PER_SHOP || names.has(name)) continue;
+    names.add(name);
     perShop.set(p.brand, n + 1);
     out.push(p);
     if (out.length >= limit) break;

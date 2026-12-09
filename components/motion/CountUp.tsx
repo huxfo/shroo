@@ -47,7 +47,8 @@ export function CountUp({
         io.disconnect();
         const started = performance.now();
         const tick = (now: number) => {
-          const t = Math.min(1, (now - started) / ms);
+          // The first frame's timestamp can be a little before `started`; never let that run the count below 0.
+          const t = Math.max(0, Math.min(1, (now - started) / ms));
           // Ease-out: fast through the small numbers, slowing into the real one.
           text.nodeValue = t < 1 ? format(value * (1 - (1 - t) ** 3)) : final;
           if (t < 1) frame = requestAnimationFrame(tick);

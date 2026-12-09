@@ -27,6 +27,6 @@ describe('LandingPage sign-up', () => {
     const box = getByRole('checkbox');
     expect(box.props.accessibilityLabel).toBe(SUBSCRIBER_CONSENT);
     expect(box.props.accessibilityState).toEqual({ checked: false });
-    expect(SUBSCRIBER_CONSENT).toMatch(/unsubscribe/i);
+    expect(SUBSCRIBER_CONSENT).toMatch(/stop/i);
   });
 });

@@ -363,8 +363,10 @@ export const liveCatalog: CatalogProvider = {
     // state (see `app/(tabs)/index.tsx`) exists specifically to say so.
     const hits = entries
       .map((e) => {
-        const hay = `${e.title} ${e.store.brand} ${e.productType ?? ''}`.toLowerCase();
-        return { e, score: terms.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0) };
+        const hay = `${e.title} ${e.productType ?? ''}`.toLowerCase();
+        // A shop's name counts only as whole words, so "black" doesn't match every piece from Blackhorse Lane.
+        const brandWords = e.store.brand.toLowerCase().split(/[^a-z0-9&']+/);
+        return { e, score: terms.reduce((n, t) => n + (hay.includes(t) || brandWords.includes(t) ? 1 : 0), 0) };
       })
       .filter((x) => x.score > 0)
       .sort((a, b) => b.score - a.score || hash(a.e.id) - hash(b.e.id))

@@ -15,4 +15,4 @@ export function usePageTitle(title: string | undefined): void {
 }
 
 /** Pages whose title is the thing they show — they call `usePageTitle` themselves. */
-export const SELF_TITLED_PREFIXES = ['/listing/', '/story/'];
+export const SELF_TITLED_PREFIXES = ['/listing/', '/story/', '/shops/'];

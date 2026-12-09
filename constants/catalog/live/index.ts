@@ -96,7 +96,9 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
 
   const handle = handleFromUrl(r.url);
   const title = r.name?.trim();
-  if (!handle || !title || typeof r.image !== 'string' || !r.image.startsWith('http')) return undefined;
+  // The nightly files leave out `image` when it's just the first of `images`.
+  const cover = typeof r.image === 'string' ? r.image : r.images?.[0];
+  if (!handle || !title || typeof cover !== 'string' || !cover.startsWith('http')) return undefined;
 
   // Discover only garments and shoes — no bags, jewellery, beauty, home, etc.
   if (!isClothingOrShoes(r.type ?? undefined, title)) return undefined;
@@ -108,7 +110,7 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
   const shopifyId = (r.id ?? '').split(':').pop();
   if (!shopifyId) return undefined;
 
-  const gallery = [r.image, ...(r.images ?? [])]
+  const gallery = [cover, ...(r.images ?? [])]
     .filter((u): u is string => typeof u === 'string' && u.startsWith('http'))
     .filter((u, i, all) => all.indexOf(u) === i)
     .slice(0, 6);

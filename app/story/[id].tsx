@@ -26,6 +26,7 @@ import { useCatalogIndexReady } from '@/hooks/useCatalogIndexReady';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { usePageTitle } from '@/constants/pageTitle';
+import { shopifySized } from '@/constants/imageProxy';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
@@ -122,7 +123,7 @@ export default function StoryPage() {
       {/* The cover: the photo eases back from a slight close-up as the page opens. */}
       <View style={[s.cover, wide ? s.coverWide : s.coverPhone]}>
         <View style={[s.fill, enter({ transform: 'scale(1.07)' }, 2200, 0, Ease.out)]}>
-          <Image source={{ uri: story.image }} style={s.fill} contentFit="cover" accessibilityIgnoresInvertColors />
+          <Image source={{ uri: shopifySized(story.image, 1400) }} style={s.fill} contentFit="cover" accessibilityIgnoresInvertColors />
         </View>
         <Shade opacity={0.78} from={0.2} rgb="0,0,0" />
         <View style={s.coverText}>
@@ -199,7 +200,7 @@ export default function StoryPage() {
                   {({ hovered }) => (
                     <>
                       <HoverZoom active={hovered} style={s.cardPhoto}>
-                        <Image source={{ uri: st.image }} style={s.fill} contentFit="cover" />
+                        <Image source={{ uri: shopifySized(st.image, 800) }} style={s.fill} contentFit="cover" />
                       </HoverZoom>
                       <Text style={s.cardMeta} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                         {st.brand}

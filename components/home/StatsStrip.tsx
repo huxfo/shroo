@@ -16,9 +16,9 @@ export function StatsStrip({ wide, pad, shops, pieces }: { wide: boolean; pad: n
   const s = useThemedStyles(makeStyles);
   if (shops <= 0 || pieces <= 0) return null;
   const stats: { value: number; label: string }[] = [
-    { value: shops, label: 'independent shops, one search' },
-    { value: pieces, label: 'pieces in one place' },
-    { value: 1, label: 'wardrobe to keep them in' },
+    { value: shops, label: 'UK shops' },
+    { value: pieces, label: 'pieces' },
+    { value: 1, label: 'search for all of them' },
   ];
   return (
     <View style={[s.strip, { paddingHorizontal: pad, flexDirection: wide ? 'row' : 'column' }]}>
