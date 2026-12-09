@@ -93,7 +93,7 @@ function shopMeta(routeKey, shops) {
 /** The home description is the one piece of copy that actually goes stale — built from the live store count, never a hand-typed list of names. */
 // Matches SHARE_LINE in constants/positioning.ts (Sam's words for a shared link).
 function homeDescription() {
-  return 'shop at every retailer in one place';
+  return 'shop every retailer in one place';
 }
 
 /**

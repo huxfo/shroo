@@ -6,10 +6,11 @@
  * first, all in one place. You buy direct from each shop. Fit and sizing help
  * is a feature, not the headline.
  */
-export const TAGLINE = 'every retailer, all in one place';
+/** Sam's tagline (9 Dec 2026). Used in the footer and as the line when the site is shared. */
+export const TAGLINE = 'shop every retailer in one place';
 
-/** For search engines and link previews: the line under "shroo" when the site is shared. Sam's words, Dec 2026. */
-export const SHARE_LINE = 'shop at every retailer in one place';
+/** For search engines and link previews: the line under "shroo" when the site is shared. Same as the tagline. */
+export const SHARE_LINE = TAGLINE;
 
 /**
  * The red strip at the top of the home page slides through these, right to

@@ -23,11 +23,9 @@ describe('routeKeyForFile', () => {
 });
 
 describe('homeDescription', () => {
-  it('is built from the live retailer count, never a hardcoded name list', () => {
-    expect(homeDescription(27)).toContain('27 independent UK clothing shops');
-    expect(homeDescription(27)).not.toMatch(/Princess Polly|Edikted|White Fox|Motel Rocks|Oh Polly/);
-    // Changing the count changes the copy — proves it's computed, not frozen text.
-    expect(homeDescription(30)).toContain('30 independent UK clothing shops');
+  it("is Sam's tagline, never a hardcoded list of shop names", () => {
+    expect(homeDescription()).toBe('shop every retailer in one place');
+    expect(homeDescription()).not.toMatch(/Princess Polly|Edikted|White Fox|Motel Rocks|Oh Polly/);
   });
 });
 
