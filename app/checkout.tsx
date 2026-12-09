@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { DataStatusNote } from '@/components/DataStatusNote';
-import { BagIcon, CloseIcon, ExternalIcon, InfoIcon, ShareIcon, TrashIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { BagIcon, CheckIcon, CloseIcon, ExternalIcon, InfoIcon, ShareIcon, TrashIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
 import { ProductImage } from '@/components/ProductImage';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -71,7 +71,7 @@ export default function ShoppingListScreen() {
   const wide = useIsWideWeb();
   const pad = wide ? 48 : 20;
   const { category } = useLocalSearchParams<{ category?: string }>();
-  const { items, itemsIn, remove } = useWardrobe();
+  const { items, itemsIn, remove, removeCategory } = useWardrobe();
   const checkoutDisabled = isCheckoutDisabled();
 
   const scoped = !!category && category !== UNSORTED;
@@ -121,6 +121,30 @@ export default function ShoppingListScreen() {
   }, [list, failures, verified]);
 
   const total = wardrobeTotal(list);
+
+  // "Buy whole wardrobe": every shop that can take a pre-filled cart, opened
+  // one after another from a single button. Browsers only let one tap open
+  // one new tab, so the button walks through the shops — each cart opens on
+  // that shop's own site and is paid there; shroo never takes the money.
+  const carts = useMemo(
+    () =>
+      checkoutDisabled
+        ? []
+        : groups.flatMap((g) => {
+            const excluded = new Set((g.cartLink?.excluded ?? []).map((p) => p.id));
+            const rows = g.rows.filter((r) => !excluded.has(r.item.id));
+            return g.cartLink && rows.length ? [{ brand: g.brand, url: g.cartLink.url, count: rows.length }] : [];
+          }),
+    [groups, checkoutDisabled],
+  );
+  const inCarts = carts.reduce((n, c) => n + c.count, 0);
+  const [opened, setOpened] = useState<string[]>([]);
+  const nextCart = carts.find((c) => !opened.includes(c.brand));
+  const openNext = () => {
+    if (!nextCart) return;
+    openExternal(nextCart.url, { label: `${nextCart.brand} cart` });
+    setOpened((o) => [...o, nextCart.brand]);
+  };
   // Computed in an effect-free memo off `list` only — reading the clock during
   // render is impure, and the oldest save doesn't need "now" at all.
   const oldest = useMemo(() => (list.length ? list.reduce((m, it) => Math.min(m, it.savedAt), list[0].savedAt) : 0), [list]);
@@ -165,10 +189,84 @@ export default function ShoppingListScreen() {
   const close = () => (router.canGoBack() ? router.back() : router.replace('/wardrobe'));
 
   const count = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
+
+  const doneCount = carts.filter((c) => opened.includes(c.brand)).length;
+  const buyWhole = carts.length > 0 && (
+    <View style={s.whole} accessibilityRole="summary">
+      <Button
+        label={
+          !nextCart
+            ? `all ${carts.length} ${carts.length === 1 ? 'cart' : 'carts'} opened`
+            : doneCount === 0
+              ? `buy whole ${scoped ? 'wardrobe' : 'list'}`
+              : `open cart ${doneCount + 1} of ${carts.length}`
+        }
+        onPress={openNext}
+        disabled={!nextCart || checking}
+        full
+        size={wide ? 'lg' : 'md'}
+        icon={(color) => (nextCart ? <BagIcon size={18} color={color} weight={2} /> : <CheckIcon size={18} color={color} weight={2.4} />)}
+        trailing={nextCart ? (color) => <ExternalIcon size={15} color={color} weight={2.2} /> : undefined}
+        accessibilityLabel={
+          nextCart
+            ? `open ${nextCart.brand}’s cart with ${nextCart.count} ${nextCart.count === 1 ? 'piece' : 'pieces'} in it, shop ${doneCount + 1} of ${carts.length}. you pay ${nextCart.brand} directly.`
+            : 'every cart has been opened'
+        }
+      />
+      <View style={s.wholeShops}>
+        {carts.map((c, i) => {
+          const done = opened.includes(c.brand);
+          const next = c.brand === nextCart?.brand;
+          return (
+            <View key={c.brand} style={s.wholeShop}>
+              <View style={[s.wholeDot, next && s.wholeDotNext, done && s.wholeDotDone]}>
+                {done ? <CheckIcon size={11} color={Brand.offWhite} weight={2.8} /> : <Text style={[s.wholeNum, next && s.wholeNumNext]}>{i + 1}</Text>}
+              </View>
+              <Text style={[s.wholeName, next && s.wholeNameNext, done && s.wholeNameDone]} numberOfLines={1}>
+                {c.brand}
+              </Text>
+              <Text style={s.wholeCount}>
+                {c.count} {c.count === 1 ? 'piece' : 'pieces'}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+      <Text style={s.wholeNote}>
+        {checking
+          ? 'checking each shop first…'
+          : `each shop’s cart opens on its own site with your pieces and sizes already in — you pay each shop directly.${
+              list.length > inCarts
+                ? ` ${list.length - inCarts} ${list.length - inCarts === 1 ? 'piece needs' : 'pieces need'} buying on its own — see below.`
+                : ''
+            }`}
+      </Text>
+      {!nextCart && scoped && (
+        // Once it's bought, the wardrobe has done its job — clear it away so the list of wardrobes stays short.
+        <Button
+          label="bought it · delete"
+          onPress={() => {
+            removeCategory(category as string, { withPieces: true });
+            router.replace('/wardrobe');
+          }}
+          variant="outline"
+          full
+          icon={(color) => <TrashIcon size={16} color={color} weight={2} />}
+          accessibilityLabel={`bought it? delete ${category} and the pieces only in it. you can undo straight after.`}
+        />
+      )}
+      {!nextCart && (
+        <Pressable onPress={() => setOpened([])} accessibilityRole="button" style={s.wholeAgain}>
+          <Text style={s.wholeAgainText}>start again</Text>
+        </Pressable>
+      )}
+    </View>
+  );
   const shops = `${groups.length} ${groups.length === 1 ? 'shop' : 'shops'}`;
 
   const summary = (
     <View style={[s.summary, wide && s.summaryWide, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 160)]}>
+      {buyWhole}
       <Kicker>at the prices you saved</Kicker>
       <Text style={s.total} accessibilityLabel={describeTotal(total)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
         {formatTotal(total)}
@@ -396,7 +494,7 @@ export default function ShoppingListScreen() {
                               onPress={() => remove(r.item.id)}
                               hitSlop={6}
                               accessibilityRole="button"
-                              accessibilityLabel={`remove ${r.item.title} from your wardrobe`}
+                              accessibilityLabel={`remove ${r.item.title} from everything you’ve saved`}
                               style={({ hovered, pressed }) => [
                                 s.bin,
                                 transition('background-color, transform', Dur.fast),
@@ -636,6 +734,21 @@ const makeStyles = (c: Palette) =>
     },
     noteTight: { marginTop: 10 },
     summaryActions: { marginTop: 22, gap: 6 },
+    whole: { marginBottom: 26, paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: c.line, gap: 12 },
+    wholeShops: { gap: 6 },
+    wholeShop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    wholeDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
+    wholeDotNext: { borderColor: Brand.red },
+    wholeDotDone: { backgroundColor: Brand.red, borderColor: Brand.red },
+    wholeNumNext: { color: Brand.red },
+    wholeNameNext: { fontFamily: Fonts.sansBold },
+    wholeNum: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: c.textDim },
+    wholeName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14, color: c.text },
+    wholeNameDone: { color: c.textDim, textDecorationLine: 'line-through' },
+    wholeCount: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
+    wholeNote: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: c.textDim },
+    wholeAgain: { alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
+    wholeAgainText: { fontFamily: Fonts.sansSemi, fontSize: 12.5, color: Brand.red, textDecorationLine: 'underline' },
 
     group: {
       backgroundColor: c.card,

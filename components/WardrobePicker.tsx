@@ -1,7 +1,7 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ArrowIcon, PlusIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { CheckIcon, PlusIcon, TrashIcon } from '@/components/icons/ShrooIcons';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import type { Product } from '@/constants/catalog';
@@ -11,11 +11,13 @@ import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { normalizeCategory, SUGGESTED_CATEGORIES, UNSORTED, useWardrobe } from '@/contexts/WardrobeContext';
 
 /**
- * Saving goes through a small pop-up: add the piece to one of your existing
- * wardrobes, or create a new one for it. Tapping the wardrobe icon on
- * something already saved takes it back out, with no pop-up. One picker for
- * the whole app, mounted once inside `WardrobeProvider` (`app/_layout.tsx`);
- * any save button calls `useSaveToWardrobe()`.
+ * Saving goes through a small pop-up: tick every wardrobe the piece should be
+ * in — as many as you like — or create a new one and name it. Tapping the
+ * wardrobe icon on something already saved opens the same pop-up with its
+ * wardrobes ticked, so it can go in another one too, come out of one, or be
+ * unsaved altogether. One picker for the whole app, mounted once inside
+ * `WardrobeProvider` (`app/_layout.tsx`); any save button calls
+ * `useSaveToWardrobe()`.
  */
 type PickerValue = { saveToWardrobe: (product: Product) => void };
 
@@ -28,20 +30,9 @@ export function useSaveToWardrobe(): (product: Product) => void {
 }
 
 export function WardrobePickerProvider({ children }: { children: ReactNode }) {
-  const { isSaved, toggle } = useWardrobe();
   const [product, setProduct] = useState<Product | null>(null);
-
-  // Stable for the life of the app — product tiles hold on to their save
-  // handler across renders, so it reads the current saved state from a ref
-  // rather than closing over a snapshot.
-  const latest = useRef({ isSaved, toggle });
-  useEffect(() => {
-    latest.current = { isSaved, toggle };
-  }, [isSaved, toggle]);
-  const saveToWardrobe = useCallback((p: Product) => {
-    if (latest.current.isSaved(p.id)) latest.current.toggle(p);
-    else setProduct(p);
-  }, []);
+  // Stable for the life of the app — product tiles hold on to their save handler.
+  const saveToWardrobe = useCallback((p: Product) => setProduct(p), []);
   const value = useMemo(() => ({ saveToWardrobe }), [saveToWardrobe]);
 
   return (
@@ -55,66 +46,60 @@ export function WardrobePickerProvider({ children }: { children: ReactNode }) {
 function WardrobePicker({ product, onClose }: { product: Product; onClose: () => void }) {
   const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
-  const { allCategories, itemsIn, categoryExists, toggle } = useWardrobe();
+  const { allCategories, itemsIn, categoryExists, isSaved, isIn, toggle, addTo, takeOut, remove } = useWardrobe();
   const wardrobes = allCategories.filter((name) => name !== UNSORTED);
+  const saved = isSaved(product.id);
   const [creating, setCreating] = useState(wardrobes.length === 0);
   const [name, setName] = useState('');
 
-  const saveTo = (wardrobe: string) => {
-    toggle(product, wardrobe);
-    onClose();
+  const flip = (wardrobe: string) => {
+    if (isIn(product.id, wardrobe)) takeOut(product.id, wardrobe);
+    else addTo(product, wardrobe);
   };
   const create = (raw: string) => {
     const norm = normalizeCategory(raw);
     if (!norm) return;
-    saveTo(norm);
+    addTo(product, norm);
+    setName('');
+    setCreating(false);
   };
   const suggestions = SUGGESTED_CATEGORIES.filter((sug) => !categoryExists(sug)).slice(0, 4);
   const trimmed = name.trim();
+  const tickedCount = wardrobes.filter((w) => isIn(product.id, w)).length;
 
   return (
-    <Sheet title="save to a wardrobe" note={product.title} onClose={onClose}>
-      {/* No need to organise first: one tap saves it, and it can be sorted into a wardrobe later. */}
-      <Button
-        label="just save it"
-        onPress={() => {
-          toggle(product);
-          onClose();
-        }}
-        full
-        style={{ marginBottom: 14 }}
-      />
+    <Sheet title={saved ? 'your wardrobes' : 'save to wardrobes'} note={product.title} onClose={onClose}>
       {wardrobes.length > 0 && (
-        <ScrollView style={s.list} contentContainerStyle={s.listContent}>
-          {wardrobes.map((w) => {
-            const count = itemsIn(w).length;
-            return (
-              <Pressable
-                key={w}
-                style={({ hovered }) => [s.row, transition('background-color', Dur.fast), hovered && s.rowHover]}
-                onPress={() => saveTo(w)}
-                accessibilityRole="button"
-                accessibilityLabel={`add to ${w}, ${count} ${count === 1 ? 'piece' : 'pieces'}`}>
-                {({ hovered }) => (
-                  <>
-                    <View style={s.mark}>
-                      <WardrobeIcon size={18} color={Brand.red} />
-                    </View>
-                    <Text style={s.rowName} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                      {w.toLowerCase()}
-                    </Text>
-                    <Text style={s.rowCount} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                      {count}
-                    </Text>
-                    <View style={[transition('transform, opacity', Dur.base, Ease.out), s.rowGo, hovered && s.rowGoOn]}>
-                      <ArrowIcon size={16} color={Brand.red} weight={2.2} />
-                    </View>
-                  </>
-                )}
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <>
+          <Text style={s.lead} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            tick every wardrobe it belongs in
+          </Text>
+          <ScrollView style={s.list} contentContainerStyle={s.listContent}>
+            {wardrobes.map((w) => {
+              const count = itemsIn(w).length;
+              const on = isIn(product.id, w);
+              return (
+                <Pressable
+                  key={w}
+                  style={({ hovered }) => [s.row, transition('background-color', Dur.fast), hovered && s.rowHover]}
+                  onPress={() => flip(w)}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked: on }}
+                  accessibilityLabel={`${w}, ${count} ${count === 1 ? 'piece' : 'pieces'}`}>
+                  <View style={[s.box, transition('background-color, border-color', Dur.fast, Ease.out), on && s.boxOn]}>
+                    {on && <CheckIcon size={15} color={Brand.offWhite} weight={2.6} />}
+                  </View>
+                  <Text style={s.rowName} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                    {w.toLowerCase()}
+                  </Text>
+                  <Text style={s.rowCount} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                    {count}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </>
       )}
 
       {creating ? (
@@ -132,7 +117,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
               accessibilityLabel="new wardrobe name"
               maxLength={40}
             />
-            <Button label="create" onPress={() => create(name)} disabled={!trimmed} accessibilityLabel="create wardrobe and save" />
+            <Button label="create" onPress={() => create(name)} disabled={!trimmed} accessibilityLabel="create wardrobe and add this" />
           </View>
           {trimmed.length > 0 && categoryExists(trimmed) && <Text style={s.hint}>you already have this one — it’ll go in there.</Text>}
           {suggestions.length > 0 && (
@@ -143,7 +128,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
                   style={({ hovered }) => [s.chip, transition('background-color, border-color', Dur.fast), hovered && s.chipHover]}
                   onPress={() => create(sug)}
                   accessibilityRole="button"
-                  accessibilityLabel={`create ${sug} and save`}>
+                  accessibilityLabel={`create ${sug} and add this`}>
                   <PlusIcon size={12} color={Brand.red} weight={2.4} />
                   <Text style={s.chipText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                     {sug.toLowerCase()}
@@ -167,6 +152,35 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
           </Text>
         </Pressable>
       )}
+
+      <View style={s.foot}>
+        {saved ? (
+          <Button
+            label="remove from saved"
+            variant="quiet"
+            size="sm"
+            onPress={() => {
+              remove(product.id);
+              onClose();
+            }}
+            icon={(color) => <TrashIcon size={15} color={color} weight={2} />}
+            accessibilityLabel="remove from saved, out of every wardrobe"
+          />
+        ) : (
+          // No need to sort it now: one tap saves it, and it can go in a wardrobe later.
+          <Button
+            label="just save it"
+            variant="quiet"
+            size="sm"
+            onPress={() => {
+              toggle(product);
+              onClose();
+            }}
+            accessibilityLabel="save without a wardrobe"
+          />
+        )}
+        <Button label="done" onPress={onClose} accessibilityLabel={tickedCount > 0 ? `done, in ${tickedCount} ${tickedCount === 1 ? 'wardrobe' : 'wardrobes'}` : 'done'} />
+      </View>
     </Sheet>
   );
 }
@@ -181,8 +195,10 @@ const makeStyles = (c: Palette) =>
     markNew: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: Brand.red },
     rowName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 15.5, color: c.text },
     rowCount: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim },
-    rowGo: { opacity: 0, transform: [{ translateX: -6 }] },
-    rowGoOn: { opacity: 1, transform: [{ translateX: 0 }] },
+    lead: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim, marginBottom: 6 },
+    box: { width: 26, height: 26, marginHorizontal: 5, borderRadius: 8, borderWidth: 1.75, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
+    boxOn: { backgroundColor: Brand.red, borderColor: Brand.red },
+    foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 16 },
     newRow: { marginHorizontal: -10, marginTop: 4 },
     newName: { color: Brand.red },
 

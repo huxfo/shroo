@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ArrowIcon, BagIcon, EditIcon, MoveIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
-import { Reveal } from '@/components/motion/Reveal';
+import { BagIcon, EditIcon, MoveIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { PieceCard } from '@/components/product/PieceCard';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { Sheet } from '@/components/ui/Sheet';
-import { OutfitModel } from '@/components/wardrobe/OutfitModel';
+import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
+import { kindOf, PIECE_KINDS } from '@/constants/pieceKinds';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
@@ -25,7 +25,6 @@ import {
   UNSORTED,
   useWardrobe,
   WARDROBE_SORTS,
-  type WardrobeItem,
   type WardrobeSort,
 } from '@/contexts/WardrobeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
@@ -36,7 +35,7 @@ const PAGE_MAX = 1240;
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /**
- * One wardrobe, opened: its name, the model wearing it, and every piece in
+ * One wardrobe, opened: its name, and every piece in
  * it as a card you can open, move to another wardrobe, or take out. Rename
  * and delete sit under the name; the shopping list for just this wardrobe is
  * the red button.
@@ -51,17 +50,17 @@ export default function CategoryScreen() {
   const cat = normalizeCategory(category ?? UNSORTED) || UNSORTED;
   const isUnsorted = cat.toLowerCase() === UNSORTED.toLowerCase();
 
-  const { itemsIn, categoryTotal, allCategories, categoryExists, move, remove, renameCategory, removeCategory } = useWardrobe();
+  const { itemsIn, categoryTotal, categoryExists, takeOut, remove, renameCategory, removeCategory } = useWardrobe();
+  const openPicker = useSaveToWardrobe();
 
-  const [sheet, setSheet] = useState<'move' | 'rename' | 'delete' | null>(null);
-  const [moveTarget, setMoveTarget] = useState<WardrobeItem | null>(null);
+  const [sheet, setSheet] = useState<'rename' | 'delete' | null>(null);
   // A rename onto a name that's already taken waits here for a yes.
   const [mergeInto, setMergeInto] = useState<string | null>(null);
   const [sort, setSort] = useState<WardrobeSort>('recent');
 
   const items = itemsIn(cat);
   const sorted = sortWardrobe(items, sort);
-  const things = `${items.length} ${items.length === 1 ? 'thing' : 'things'}`;
+  const things = `${items.length} ${items.length === 1 ? 'item' : 'items'}`;
   const spoken = describeTotal(categoryTotal(cat));
 
   const pad = wide ? 48 : 20;
@@ -72,7 +71,6 @@ export default function CategoryScreen() {
 
   const closeSheet = () => {
     setSheet(null);
-    setMoveTarget(null);
     setMergeInto(null);
   };
   const applyRename = (norm: string) => {
@@ -86,15 +84,11 @@ export default function CategoryScreen() {
     if (categoryExists(norm)) setMergeInto(norm);
     else applyRename(norm);
   };
-  const doDelete = () => {
-    removeCategory(cat);
+  const doDelete = (withPieces: boolean) => {
+    removeCategory(cat, { withPieces });
     closeSheet();
     if (router.canGoBack()) router.back();
     else router.replace('/wardrobe');
-  };
-  const doMove = (target: string) => {
-    if (moveTarget) move(moveTarget.id, target);
-    closeSheet();
   };
   const open = (p: Product) => router.push({ pathname: '/listing/[id]', params: { id: p.id } });
   const openList = () => router.push({ pathname: '/checkout', params: { category: cat } });
@@ -145,11 +139,11 @@ export default function CategoryScreen() {
             {wide && items.length > 0 && (
               <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 140)}>
                 <Button
-                  label={`shopping list · ${formatTotal(categoryTotal(cat))}`}
+                  label={`buy whole wardrobe · ${formatTotal(categoryTotal(cat))}`}
                   onPress={openList}
                   size="lg"
                   icon={(color) => <BagIcon size={19} color={color} weight={2} />}
-                  accessibilityLabel={`shopping list for ${cat}, ${spoken} total`}
+                  accessibilityLabel={`buy the whole of ${cat}, ${spoken} total`}
                 />
               </View>
             )}
@@ -160,24 +154,11 @@ export default function CategoryScreen() {
               <View style={s.emptyMark}>
                 <WardrobeIcon size={28} color={Brand.red} />
               </View>
-              <Text style={s.emptyText}>{isUnsorted ? 'nothing unsorted right now.' : 'nothing here yet — move things in from another wardrobe.'}</Text>
+              <Text style={s.emptyText}>{isUnsorted ? 'nothing unsorted right now.' : 'nothing here yet — tap the wardrobe icon on anything you like and tick this one.'}</Text>
               <Button label="find something to save" onPress={() => router.push('/shop/all')} arrow role="link" />
             </View>
           ) : (
             <>
-              {/* The model, wearing this wardrobe. */}
-              <Reveal style={s.section}>
-                <View style={s.sectionHead}>
-                  <View>
-                    <Kicker>the fitting room</Kicker>
-                    <Display size={wide ? 42 : 28} color={c.text} style={s.sectionTitle}>
-                      try it on
-                    </Display>
-                  </View>
-                </View>
-                <OutfitModel items={items} wide={wide} width={inner} priceNote="prices from when you saved each piece" onOpen={open} />
-              </Reveal>
-
               {/* Everything in it. */}
               <View style={s.section}>
                 <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
@@ -206,28 +187,45 @@ export default function CategoryScreen() {
                     })}
                   </View>
                 </View>
-                <View style={[s.grid, { columnGap: gap, rowGap: wide ? 36 : 24 }]}>
-                  {sorted.map((item, i) => (
-                    <View key={item.id} style={[{ width: cardWidth }, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, stagger(i, 45, 12))]}>
-                      <PieceCard item={item} width={cardWidth} saved pending="price not confirmed" onPress={() => open(item)} onToggleSave={() => remove(item.id)} />
-                      {/* Laid over the photo beside the hanger — a sibling of the card, not a child. */}
-                      <Pressable
-                        onPress={() => {
-                          setMoveTarget(item);
-                          setSheet('move');
-                        }}
-                        hitSlop={6}
-                        accessibilityRole="button"
-                        accessibilityLabel={`move ${item.title} to another wardrobe`}
-                        style={({ hovered, pressed }) => [s.move, transition('transform, background-color', Dur.base, Ease.spring), hovered && s.moveHover, pressed && s.movePressed]}>
-                        <MoveIcon size={14} color={Brand.red} weight={2.2} />
-                        <Text style={s.moveText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} importantForAccessibility="no">
-                          move
+                {/* Grouped under a few plain headings — coats, tops, bottoms, shoes, extras. */}
+                {PIECE_KINDS.map(({ key, label }) => {
+                  const group = sorted.filter((it) => kindOf(it.title) === key);
+                  if (group.length === 0) return null;
+                  return (
+                    <View key={key} style={s.kind}>
+                      <View style={s.kindHead}>
+                        <Text style={s.kindLabel} accessibilityRole="header" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          {label}
                         </Text>
-                      </Pressable>
+                        <Text style={s.kindCount} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                          {group.length}
+                        </Text>
+                      </View>
+                      <View style={[s.grid, { columnGap: gap, rowGap: wide ? 36 : 24 }]}>
+                        {group.map((item, i) => (
+                          <View key={item.id} style={[{ width: cardWidth }, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, stagger(i, 45, 12))]}>
+                            <PieceCard item={item} width={cardWidth} saved pending="price not confirmed" onPress={() => open(item)} onToggleSave={() => (isUnsorted ? remove(item.id) : takeOut(item.id, cat, { dropIfLast: true }))} />
+                            {/* Laid over the photo beside the hanger — a sibling of the card, not a child. */}
+                            <Pressable
+                              onPress={() => openPicker(item)}
+                              hitSlop={6}
+                              accessibilityRole="button"
+                              accessibilityLabel={`choose which wardrobes ${item.title} is in`}
+                              style={({ hovered, pressed }) => [s.move, transition('transform, background-color', Dur.base, Ease.spring), hovered && s.moveHover, pressed && s.movePressed]}>
+                              <MoveIcon size={14} color={Brand.red} weight={2.2} />
+                              {/* On a phone the word would crowd the hanger beside it; the icon says it. */}
+                              {(wide || item.wardrobes.length > 1) && (
+                                <Text style={s.moveText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} importantForAccessibility="no">
+                                  {item.wardrobes.length > 1 ? `in ${item.wardrobes.length}` : 'wardrobes'}
+                                </Text>
+                              )}
+                            </Pressable>
+                          </View>
+                        ))}
+                      </View>
                     </View>
-                  ))}
-                </View>
+                  );
+                })}
               </View>
             </>
           )}
@@ -243,15 +241,13 @@ export default function CategoryScreen() {
             <Text style={s.totalBarAmount}>{spoken}</Text>
           </View>
           <Button
-            label="shopping list"
+            label="buy whole wardrobe"
             onPress={openList}
             icon={(color) => <BagIcon size={17} color={color} weight={2} />}
-            accessibilityLabel={`shopping list for ${cat}, ${spoken} total`}
+            accessibilityLabel={`buy the whole of ${cat}, ${spoken} total`}
           />
         </SafeAreaView>
       )}
-
-      {sheet === 'move' && moveTarget && <MoveSheet item={moveTarget} current={cat} targets={allCategories} onMove={doMove} onClose={closeSheet} />}
 
       {sheet === 'rename' && !mergeInto && <RenameSheet current={cat} onClose={closeSheet} onSubmit={doRename} />}
 
@@ -265,91 +261,25 @@ export default function CategoryScreen() {
       )}
 
       {sheet === 'delete' && (
-        <Sheet
-          title="delete this wardrobe?"
-          note={
-            items.length
-              ? `“${cat}” will be removed and its ${items.length} ${items.length === 1 ? 'item' : 'items'} move to Unsorted. you can undo straight after.`
-              : `“${cat}” will be removed. you can undo straight after.`
-          }
-          onClose={closeSheet}>
-          <View style={s.choices}>
-            <Button label="cancel" onPress={closeSheet} variant="outline" style={s.choice} />
-            <Button label="delete" onPress={doDelete} icon={(color) => <TrashIcon size={16} color={color} weight={2} />} style={s.choice} />
-          </View>
+        <Sheet title="delete this wardrobe?" note={`“${cat}” — you can undo straight after.`} onClose={closeSheet}>
+          {items.length > 0 ? (
+            // Bought it? Then the pieces can go too, so old wardrobes don't pile up.
+            <View style={s.deleteChoices}>
+              <Button label="bought it · delete all" onPress={() => doDelete(true)} full icon={(color) => <TrashIcon size={16} color={color} weight={2} />} accessibilityLabel={`bought it: delete ${cat} and the pieces only in it`} />
+              <Button label="delete, keep pieces" onPress={() => doDelete(false)} variant="outline" full accessibilityLabel={`delete ${cat}, keep its pieces saved`} />
+              <Button label="cancel" onPress={closeSheet} variant="quiet" full />
+            </View>
+          ) : (
+            <View style={s.choices}>
+              <Button label="cancel" onPress={closeSheet} variant="outline" style={s.choice} />
+              <Button label="delete" onPress={() => doDelete(false)} icon={(color) => <TrashIcon size={16} color={color} weight={2} />} style={s.choice} />
+            </View>
+          )}
         </Sheet>
       )}
 
       <WardrobeUndoBar raised={!wide && items.length > 0} />
     </SafeAreaView>
-  );
-}
-
-function MoveSheet({
-  item,
-  current,
-  targets,
-  onMove,
-  onClose,
-}: {
-  item: WardrobeItem;
-  current: string;
-  targets: string[];
-  onMove: (t: string) => void;
-  onClose: () => void;
-}) {
-  const { c } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  const [draft, setDraft] = useState('');
-  const isHere = (x: string) => x.toLowerCase() === current.toLowerCase();
-  return (
-    <Sheet title="move to another wardrobe" note={item.title} onClose={onClose}>
-      <ScrollView style={s.catList}>
-        {targets.map((x) => (
-          <Pressable
-            key={x}
-            onPress={() => onMove(x)}
-            disabled={isHere(x)}
-            accessibilityRole="button"
-            accessibilityState={{ disabled: isHere(x) }}
-            accessibilityLabel={isHere(x) ? `${x}, current wardrobe` : `move to ${x}`}
-            style={({ hovered }) => [s.catRow, transition('background-color', Dur.fast), hovered && !isHere(x) && s.catRowHover]}>
-            {({ hovered }) => (
-              <>
-                <Text style={[s.catName, isHere(x) && s.catCurrent]} numberOfLines={1}>
-                  {x.toLowerCase()}
-                  {x === UNSORTED ? '  ·  no wardrobe' : ''}
-                </Text>
-                {isHere(x) ? (
-                  <Text style={s.catHere} importantForAccessibility="no">
-                    here
-                  </Text>
-                ) : (
-                  <View style={[transition('transform', Dur.base, Ease.out), hovered && s.catGo]}>
-                    <ArrowIcon size={16} color={Brand.red} weight={2.2} />
-                  </View>
-                )}
-              </>
-            )}
-          </Pressable>
-        ))}
-      </ScrollView>
-
-      <View style={s.newRow}>
-        <TextInput
-          style={s.newInput}
-          value={draft}
-          onChangeText={setDraft}
-          placeholder="new wardrobe…"
-          placeholderTextColor={c.textFaint}
-          returnKeyType="done"
-          autoCapitalize="sentences"
-          onSubmitEditing={() => draft.trim() && onMove(draft.trim())}
-          accessibilityLabel="new wardrobe name"
-        />
-        <Button label="create & move" onPress={() => onMove(draft.trim())} disabled={!draft.trim()} accessibilityLabel="create wardrobe and move item" />
-      </View>
-    </Sheet>
   );
 }
 
@@ -435,6 +365,11 @@ const makeStyles = (c: Palette) =>
     totalBarCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim },
     totalBarAmount: { fontFamily: Fonts.display, fontSize: 18, color: c.text, marginTop: 1 },
 
+    deleteChoices: { gap: 8 },
+    kind: { marginTop: 8, marginBottom: 36 },
+    kindHead: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingBottom: 12, marginBottom: 18, borderBottomWidth: 1, borderBottomColor: c.line },
+    kindLabel: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.8, color: Brand.red, textTransform: 'uppercase' },
+    kindCount: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
     choices: { flexDirection: 'row', gap: 10, marginTop: 6 },
     choice: { flex: 1, alignSelf: 'auto' },
 

@@ -22,15 +22,16 @@ beforeEach(async () => {
 afterEach(() => con.restore());
 
 describe('add / remove (toggle)', () => {
-  it('adds an item and auto-files it by what it is', async () => {
+  it('adds an item to Unsorted and never makes up a wardrobe for it', async () => {
     const { result } = await mountWardrobe();
     const jeans = makeProduct({ id: 'cur:1', title: 'barrel leg jeans', description: 'rigid denim' });
 
     await act(async () => result.current.toggle(jeans));
 
     expect(result.current.items).toHaveLength(1);
-    expect(result.current.items[0].category).toBe('denim');
-    expect(result.current.categories).toContain('denim');
+    expect(result.current.items[0].wardrobes).toEqual([]);
+    expect(result.current.itemsIn('Unsorted')).toHaveLength(1);
+    expect(result.current.allCategories).toEqual(['Unsorted']);
     expect(result.current.isSaved('cur:1')).toBe(true);
     expect(result.current.savedIds.has('cur:1')).toBe(true);
   });
@@ -50,7 +51,7 @@ describe('add / remove (toggle)', () => {
     const { result } = await mountWardrobe();
     await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Holiday'));
 
-    expect(result.current.items[0].category).toBe('Holiday');
+    expect(result.current.items[0].wardrobes).toEqual(['Holiday']);
     expect(result.current.categoryExists('holiday')).toBe(true); // case-insensitive
   });
 
@@ -74,29 +75,52 @@ describe('add / remove (toggle)', () => {
   });
 });
 
-describe('move', () => {
-  it('moves an item and creates the target section', async () => {
+describe('several wardrobes', () => {
+  it('addTo puts one piece in as many wardrobes as you like, counted once in totals', async () => {
     const { result } = await mountWardrobe();
-    await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Work'));
-    await act(async () => result.current.move('cur:1', 'Festival'));
+    const coat = makeProduct({ id: 'cur:1', priceMinor: 10000, currency: 'GBP', price: '£100.00' });
+    await act(async () => result.current.addTo(coat, 'This winter'));
+    await act(async () => result.current.addTo(coat, 'Work'));
+    await act(async () => result.current.addTo(coat, 'work')); // same wardrobe, any casing
 
-    expect(result.current.items[0].category).toBe('Festival');
-    expect(result.current.allCategories).toContain('Festival');
+    expect(result.current.items).toHaveLength(1);
+    expect(result.current.items[0].wardrobes).toEqual(['This winter', 'Work']);
+    expect(result.current.itemsIn('This winter')).toHaveLength(1);
+    expect(result.current.itemsIn('Work')).toHaveLength(1);
+    expect(result.current.isIn('cur:1', 'WORK')).toBe(true);
+    expect(result.current.total.parts).toEqual([{ currency: 'GBP', minor: 10000 }]);
   });
 
-  it('moving to the same section (any casing) is a no-op', async () => {
+  it('addTo keeps a newly picked size on an already-saved piece', async () => {
     const { result } = await mountWardrobe();
-    await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Work'));
-    const before = result.current.items[0];
-    await act(async () => result.current.move('cur:1', 'work'));
-    expect(result.current.items[0]).toBe(before);
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1' }), 'A'));
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1', size: 'M' }), 'B'));
+    expect(result.current.items[0].size).toBe('M');
   });
 
-  it('moving into Unsorted works', async () => {
+  it('takeOut leaves the piece in its other wardrobes', async () => {
     const { result } = await mountWardrobe();
-    await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Work'));
-    await act(async () => result.current.move('cur:1', 'Unsorted'));
-    expect(result.current.items[0].category).toBe('Unsorted');
+    const p = makeProduct({ id: 'cur:1' });
+    await act(async () => result.current.addTo(p, 'A'));
+    await act(async () => result.current.addTo(p, 'B'));
+    await act(async () => result.current.takeOut('cur:1', 'a', { dropIfLast: true }));
+
+    expect(result.current.items[0].wardrobes).toEqual(['B']);
+    await act(async () => result.current.undoLast());
+    expect(result.current.items[0].wardrobes).toEqual(['B', 'A']);
+  });
+
+  it('takeOut from its last wardrobe unsaves it (with dropIfLast) or leaves it in Unsorted', async () => {
+    const { result } = await mountWardrobe();
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1' }), 'A'));
+    await act(async () => result.current.takeOut('cur:1', 'A'));
+    expect(result.current.itemsIn('Unsorted')).toHaveLength(1);
+
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1' }), 'A'));
+    await act(async () => result.current.takeOut('cur:1', 'A', { dropIfLast: true }));
+    expect(result.current.items).toHaveLength(0);
+    await act(async () => result.current.undoLast());
+    expect(result.current.items[0].wardrobes).toEqual(['A']);
   });
 });
 
@@ -114,7 +138,7 @@ describe('categories', () => {
     const { result } = await mountWardrobe();
     await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'trip'));
     await act(async () => result.current.renameCategory('trip', 'Trip'));
-    expect(result.current.items[0].category).toBe('Trip');
+    expect(result.current.items[0].wardrobes).toEqual(['Trip']);
     expect(result.current.categoryExists('Trip')).toBe(true);
   });
 
@@ -142,12 +166,27 @@ describe('categories', () => {
     expect(result.current.itemsIn('Doomed')).toHaveLength(2);
   });
 
+  it('removeCategory withPieces (a bought wardrobe) unsaves pieces only in it, keeps shared ones, and undoes', async () => {
+    const { result } = await mountWardrobe();
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:1' }), 'Bought'));
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:2' }), 'Bought'));
+    await act(async () => result.current.addTo(makeProduct({ id: 'cur:2' }), 'Work'));
+
+    await act(async () => result.current.removeCategory('Bought', { withPieces: true }));
+    expect(result.current.items.map((i) => i.id)).toEqual(['cur:2']);
+    expect(result.current.items[0].wardrobes).toEqual(['Work']);
+    expect(result.current.categoryExists('Bought')).toBe(false);
+
+    await act(async () => result.current.undoLast());
+    expect(result.current.itemsIn('Bought').map((i) => i.id).sort()).toEqual(['cur:1', 'cur:2']);
+  });
+
   it('cannot rename or delete Unsorted', async () => {
     const { result } = await mountWardrobe();
     await act(async () => result.current.toggle(makeProduct({ id: 'cur:1' }), 'Unsorted'));
     await act(async () => result.current.renameCategory('Unsorted', 'Nope'));
     await act(async () => result.current.removeCategory('Unsorted'));
-    expect(result.current.items[0].category).toBe('Unsorted');
+    expect(result.current.items[0].wardrobes).toEqual([]);
     expect(result.current.categoryExists('Nope')).toBe(false);
   });
 });
@@ -271,7 +310,7 @@ describe('persistence', () => {
     });
 
     const { result } = await mountWardrobe();
-    expect(result.current.items[0].category).toBe('Winter Clothes');
+    expect(result.current.items[0].wardrobes).toEqual(['Winter Clothes']);
     expect(result.current.allCategories.filter((c) => /winter clothes/i.test(c))).toHaveLength(1);
   });
 });
@@ -290,7 +329,7 @@ describe('applyRemoteMerge (first-login merge / account sync)', () => {
     const { result } = await mountWardrobe();
     await act(async () => result.current.toggle(makeProduct({ id: 'cur:local' }), 'A'));
 
-    const remoteOnly: WardrobeItem = makeWardrobeItem({ id: 'cur:remote', category: 'B' });
+    const remoteOnly: WardrobeItem = makeWardrobeItem({ id: 'cur:remote', wardrobes: ['B'] });
     await act(async () =>
       result.current.applyRemoteMerge({ items: [remoteOnly], userCategories: ['B'], tombstones: {} }),
     );
@@ -337,7 +376,7 @@ describe('applyRemoteMerge (first-login merge / account sync)', () => {
     expect(result.current.items).toHaveLength(0);
 
     // remote still has an older, un-deleted copy
-    const staleRemote: WardrobeItem = makeWardrobeItem({ id: 'cur:1', category: 'A', updatedAt: 1 });
+    const staleRemote: WardrobeItem = makeWardrobeItem({ id: 'cur:1', wardrobes: ['A'], updatedAt: 1 });
     await act(async () =>
       result.current.applyRemoteMerge({ items: [staleRemote], userCategories: ['A'], tombstones: {} }),
     );

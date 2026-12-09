@@ -94,7 +94,7 @@ function ProductTileBase({ item, width, imageHeight, onPress, saved, onToggleSav
   const saveLabel = removable
     ? 'remove from this wardrobe'
     : saved
-      ? 'remove from wardrobe'
+      ? 'in your wardrobes, tap to change'
       : 'save to wardrobe';
   // A tile only quotes a price the shop has confirmed. Until then it says so,
   // rather than showing a number from a stale capture as though it were current.
