@@ -57,3 +57,4 @@ export function pushStore<T>(
 export function deleteAccountSyncData(ownerId: string): Promise<void> {
   return safely('deleteAccountData', () => provider.deleteAccountData(ownerId), undefined);
 }
+export { createAccountProvider, SyncConflictError, ACCOUNT_STORES } from './accountProvider';

@@ -22,11 +22,13 @@ export function isWebGateActive(platform: string = Platform.OS): boolean {
 }
 
 /**
- * Sign-in isn't connected for web visitors — independent of the page gate
- * above. See `app/sign-in.tsx`.
+ * Whether sign-in is switched off. On everywhere since Dec 2026 (profiles keep
+ * wardrobes across devices); a build with no Clerk key still shows
+ * "unavailable" on its own. Flip back to `platform === 'web'` to hide it on
+ * the website. See `app/sign-in.tsx`.
  */
-export function isSignInDisabled(platform: string = Platform.OS): boolean {
-  return platform === 'web';
+export function isSignInDisabled(_platform: string = Platform.OS): boolean {
+  return false;
 }
 
 /**

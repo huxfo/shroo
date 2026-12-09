@@ -1,8 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ReactNode } from 'react';
 
-import * as sync from '@/constants/sync';
 import { ClerkAccountProvider, LocalOnlyAccountProvider, useAccount } from '@/contexts/AuthContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import { SearchHistoryProvider } from '@/contexts/SearchHistoryContext';
@@ -23,6 +21,7 @@ const mockClerkAuth = {
   isSignedIn: false,
   userId: null as string | null,
   signOut: jest.fn(async () => {}),
+  getToken: async () => 'test-token',
 };
 const mockClerkUser = { user: null as null | { primaryEmailAddress?: { emailAddress: string }; delete: jest.Mock } };
 
@@ -117,174 +116,115 @@ describe('ClerkAccountProvider — status transitions', () => {
   });
 });
 
-describe('ClerkAccountProvider — first-login merge', () => {
-  it('does not touch local data (local-only provider pulls null → every applyRemoteMerge is a no-op)', async () => {
-    const wardrobeView = renderHook(() => useWardrobe(), { wrapper: DataProviders });
-    await waitFor(() => expect(wardrobeView.result.current.loaded).toBe(true));
-    await act(async () => wardrobeView.result.current.toggle(makeProduct({ id: 'cur:kept' }), 'Keep'));
-    expect(wardrobeView.result.current.items).toHaveLength(1);
+/** A stand-in for /api/account/wardrobe: one saved copy, same "only if nobody saved since" rule. */
+let server: { rev: number; data: unknown } | null;
+let serverDown: boolean;
+const fetchCalls: { method: string; auth: string | null }[] = [];
+const realFetch = global.fetch;
+beforeEach(() => {
+  server = null;
+  serverDown = false;
+  fetchCalls.length = 0;
+  global.fetch = jest.fn(async (_url: string, init: RequestInit = {}) => {
+    const method = init.method ?? 'GET';
+    fetchCalls.push({ method, auth: (init.headers as Record<string, string>)?.authorization ?? null });
+    if (serverDown) return new Response('{}', { status: 500 });
+    if (method === 'GET') return new Response(JSON.stringify({ ok: true, snapshot: server && { ...server, updatedAt: 1 } }));
+    if (method === 'DELETE') {
+      server = null;
+      return new Response('{"ok":true}');
+    }
+    const body = JSON.parse(String(init.body));
+    if ((server?.rev ?? 0) !== body.baseRev) return new Response('{}', { status: 409 });
+    server = { rev: body.baseRev + 1, data: body.data };
+    return new Response(JSON.stringify({ ok: true, rev: server.rev }));
+  }) as unknown as typeof fetch;
+});
+afterAll(() => {
+  global.fetch = realFetch;
+});
+
+const useBoth = () => ({ account: useAccount(), wardrobe: useWardrobe() });
+
+describe('ClerkAccountProvider — wardrobes saved to the profile', () => {
+  it('signing in saves what this device already had to the account, with the sign-in token', async () => {
+    const { result, rerender } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.wardrobe.loaded).toBe(true));
+    await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' }), 'Winter'));
 
     mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_new';
-    mockClerkUser.user = { delete: jest.fn() };
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
+    mockClerkAuth.userId = 'user_1';
+    rerender({});
+    await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
 
-    // the merge runs against a second, independent WardrobeProvider instance in
-    // this test (renderHook per wrapper) — what matters here is that nothing
-    // in the merge path throws, and the *other* instance's local data survives.
-    expect(wardrobeView.result.current.items).toHaveLength(1);
-    expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_new');
+    expect(fetchCalls.every((c) => c.auth === 'Bearer test-token')).toBe(true);
+    const saved = server!.data as { items: { id: string }[]; userCategories: string[] };
+    expect(saved.items.map((i) => i.id)).toEqual(['cur:coat']);
+    expect(saved.userCategories).toEqual(['Winter']);
   });
 
-  it('pulls and pushes every store exactly once per new sign-in', async () => {
-    const pullSpy = jest.spyOn(sync, 'pullStore');
-    const pushSpy = jest.spyOn(sync, 'pushStore');
-
+  it('pieces saved on another device arrive here', async () => {
+    const other = makeProduct({ id: 'cur:boots' });
+    server = {
+      rev: 4,
+      data: { items: [{ ...other, wardrobes: ['Work'], savedAt: 5, rev: 0, updatedAt: 5, deviceId: 'phone' }], userCategories: ['Work'], categoriesUpdatedAt: 5, tombstones: {} },
+    };
     mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_abc';
-    mockClerkUser.user = { delete: jest.fn() };
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_abc'));
-
-    const pulledKeys = pullSpy.mock.calls.map((c) => c[0]).sort();
-    expect(pulledKeys).toEqual(['shroo.fitProfile', 'shroo.profile', 'shroo.searchHistory', 'shroo.wardrobe'].sort());
-    expect(pushSpy).toHaveBeenCalledTimes(4);
-
-    pullSpy.mockRestore();
-    pushSpy.mockRestore();
+    mockClerkAuth.userId = 'user_1';
+    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
+    expect(result.current.wardrobe.items.map((i) => i.id)).toEqual(['cur:boots']);
+    expect(result.current.wardrobe.allCategories).toContain('Work');
   });
 
-  it('does not re-run the merge on a re-render once linked', async () => {
-    const pullSpy = jest.spyOn(sync, 'pullStore');
+  it('a change while signed in is saved shortly after', async () => {
     mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_once';
-    mockClerkUser.user = { delete: jest.fn() };
-
-    const { result, rerender } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    const callsAfterFirstLogin = pullSpy.mock.calls.length;
-    expect(callsAfterFirstLogin).toBeGreaterThan(0);
-
-    rerender({});
-    rerender({});
-    expect(pullSpy.mock.calls.length).toBe(callsAfterFirstLogin);
-    pullSpy.mockRestore();
+    mockClerkAuth.userId = 'user_1';
+    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
+    await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:hat' })));
+    await waitFor(() => expect((server!.data as { items: { id: string }[] }).items.map((i) => i.id)).toEqual(['cur:hat']), { timeout: 4000 });
   });
 });
 
-describe('ClerkAccountProvider — sign-out (Clerk\'s own isSignedIn flips synchronously with signOut(), as documented)', () => {
-  it('clears the link flag and calls Clerk sign-out, without touching local data', async () => {
-    const wardrobeView = renderHook(() => useWardrobe(), { wrapper: DataProviders });
-    await waitFor(() => expect(wardrobeView.result.current.loaded).toBe(true));
-    await act(async () => wardrobeView.result.current.toggle(makeProduct({ id: 'cur:stays' }), 'Keep'));
-
+describe('ClerkAccountProvider — sign-out', () => {
+  it('saves, signs out of Clerk, then takes the wardrobes off this device', async () => {
     mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_out';
-    mockClerkUser.user = { delete: jest.fn() };
+    mockClerkAuth.userId = 'user_1';
+    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
+    await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' }), 'Winter'));
+
     mockClerkAuth.signOut.mockImplementationOnce(async () => {
       mockClerkAuth.isSignedIn = false;
       mockClerkAuth.userId = null;
     });
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_out'));
-
-    await act(async () => result.current.signOut());
+    await act(async () => result.current.account.signOut());
 
     expect(mockClerkAuth.signOut).toHaveBeenCalledTimes(1);
-    expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBeNull();
-    expect(wardrobeView.result.current.items).toHaveLength(1); // untouched
+    expect((server!.data as { items: { id: string }[] }).items.map((i) => i.id)).toEqual(['cur:coat']);
+    expect(result.current.wardrobe.items).toHaveLength(0);
+    expect(result.current.account.status).toBe('anonymous');
   });
 
-  it('still clears the link flag even if the Clerk sign-out call itself throws', async () => {
+  it('keeps them here if the last save failed', async () => {
     mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_flaky';
-    mockClerkUser.user = { delete: jest.fn() };
-    mockClerkAuth.signOut.mockImplementationOnce(async () => {
-      mockClerkAuth.isSignedIn = false;
-      mockClerkAuth.userId = null;
-      throw new Error('network blip');
-    });
-
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_flaky'));
-
-    await act(async () => result.current.signOut());
-    expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBeNull();
-  });
-});
-
-describe('ClerkAccountProvider — sign-out race, fixed', () => {
-  it('does not re-link if Clerk still reports isSignedIn/userId after signOut() resolves', async () => {
-    // `signOut()` awaits `clerkSignOut()`, then clears the link flag. Clerk's
-    // own `isSignedIn`/`userId` are reactive state, not guaranteed to have
-    // flipped to signed-out by the time that await resolves — a lag between
-    // the promise resolving and Clerk's store committing. Before the fix, the
-    // first-login-merge effect saw "linkedUserId went from X to null, but
-    // isSignedIn/userId still say X", read that as a *fresh* sign-in, and
-    // immediately re-linked, undoing the sign-out.
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_race';
-    mockClerkUser.user = { delete: jest.fn() };
-    // signOut() resolves WITHOUT flipping isSignedIn/userId — the risky case.
-
-    const { result, rerender } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_race'));
-
-    await act(async () => result.current.signOut());
-
-    // The stale report is recognised and ignored: no re-link, and the screen
-    // reads anonymous immediately rather than waiting on Clerk to catch up.
-    expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBeNull();
-    expect(result.current.status).toBe('anonymous');
-    expect(result.current.userId).toBeNull();
-
-    // Once Clerk actually catches up, the guard clears and a later legitimate
-    // sign-in links normally. (The mock's fields are mutated directly rather
-    // than through a prop, so `rerender` forces the hook to re-read them —
-    // real Clerk state is reactive and would trigger this on its own.)
-    mockClerkAuth.isSignedIn = false;
-    mockClerkAuth.userId = null;
-    await act(async () => rerender({}));
-    await waitFor(() => expect(result.current.status).toBe('anonymous'));
-
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_race';
-    await act(async () => rerender({}));
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_race'));
+    mockClerkAuth.userId = 'user_1';
+    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
+    await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' })));
+    serverDown = true;
+    await act(async () => result.current.account.signOut());
+    expect(result.current.wardrobe.items.map((i) => i.id)).toEqual(['cur:coat']);
   });
 
-  it('gives up waiting after a timeout and stops ignoring the account, even if Clerk never confirms', async () => {
-    jest.useFakeTimers();
-    try {
-      mockClerkAuth.isSignedIn = true;
-      mockClerkAuth.userId = 'user_stuck';
-      mockClerkUser.user = { delete: jest.fn() };
-
-      const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-      await waitFor(() => expect(result.current.status).toBe('authenticated'));
-      await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_stuck'));
-
-      await act(async () => result.current.signOut());
-      expect(result.current.status).toBe('anonymous');
-
-      // Clerk's isSignedIn/userId never flip — simulate the timeout elapsing.
-      await act(async () => {
-        jest.advanceTimersByTime(8_000);
-      });
-
-      // The guard gave up and Clerk's stale report is trusted again — not
-      // ideal, but it means the device can't get stuck ignoring this account
-      // forever if Clerk's state genuinely never updates.
-      await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    } finally {
-      jest.useRealTimers();
-    }
+  it('reads as signed out straight away, even if Clerk is slow to catch up', async () => {
+    mockClerkAuth.isSignedIn = true;
+    mockClerkAuth.userId = 'user_1';
+    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    await waitFor(() => expect(result.current.account.status).toBe('authenticated'));
+    await act(async () => result.current.account.signOut()); // mock leaves isSignedIn true
+    expect(result.current.account.status).toBe('anonymous');
   });
 });
 
@@ -313,17 +253,22 @@ describe('ClerkAccountProvider — account deletion', () => {
     expect(deleteFn).toHaveBeenCalledTimes(1);
   });
 
-  it('on success, clears the link flag', async () => {
+  it('deletes the saved wardrobes, then the sign-in', async () => {
     mockClerkAuth.isSignedIn = true;
     mockClerkAuth.userId = 'user_gone';
     mockClerkUser.user = { delete: jest.fn(async () => {}) };
 
     const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    await waitFor(async () => expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBe('user_gone'));
+    await waitFor(() => expect(result.current.wardrobeSync).toBe('saved'));
+    expect(server).not.toBeNull();
 
-    const res = await result.current.deleteAccount();
+    let res: { ok: boolean } = { ok: false };
+    await act(async () => {
+      res = await result.current.deleteAccount();
+    });
     expect(res.ok).toBe(true);
-    expect(await AsyncStorage.getItem('shroo.linkedUserId')).toBeNull();
+    expect(server).toBeNull();
+    expect(fetchCalls.some((c) => c.method === 'DELETE')).toBe(true);
+    expect(mockClerkUser.user!.delete).toHaveBeenCalledTimes(1);
   });
 });

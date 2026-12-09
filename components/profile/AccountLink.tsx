@@ -41,10 +41,10 @@ export function AccountLink({ style }: { style?: StyleProp<ViewStyle> }) {
           <Text style={s.title} numberOfLines={1}>
             {label}
           </Text>
-          <Text style={s.sub}>export a copy of everything you’ve saved, or erase it from this device.</Text>
+          <Text style={s.sub}>{signedIn ? 'your wardrobes are saved to your profile, on any device.' : account.configured ? 'keep your wardrobes on any device. we email you a code, no password.' : 'export a copy of everything you’ve saved, or erase it from this device.'}</Text>
           <View style={s.private}>
             <LockIcon size={14} color={c.textDim} weight={2} />
-            <Text style={s.privateText}>kept on this device</Text>
+            <Text style={s.privateText}>{signedIn ? 'only you can see it' : 'kept on this device'}</Text>
           </View>
         </>
       )}

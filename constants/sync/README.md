@@ -1,5 +1,16 @@
 # Account sync
 
+> **Dec 2026: profiles are live for wardrobes.** Signing in (Clerk, emailed
+> 6-digit code, no passwords; `app/sign-in.tsx`) saves the wardrobe store to
+> the shopper's account via `functions/api/account/wardrobe.ts` (D1 table
+> `account_data`, created on first use), through `accountProvider.ts` and
+> `hooks/useWardrobeSync.ts`. Only the wardrobe store syncs; fit profile,
+> profile posts and search history stay on the device. Wardrobe names merge
+> last-write-wins on `categoriesUpdatedAt` (so a deleted wardrobe stays
+> deleted); pieces merge per item as below. Signing out saves, then clears
+> the wardrobes from the device. Setup steps: `PROFILES.md` at the repo root.
+> Where this file disagrees with the code below, the code wins.
+
 Shroo is offline-first: everything works with no account, no network, and no
 server. This module makes every local store **sync-ready** — shaped so it can
 be reconciled with a server copy — without requiring a server to exist. Today

@@ -1,171 +1,152 @@
-import { useSignIn } from '@clerk/expo';
+import { useSignIn, useSignUp } from '@clerk/expo';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text } from 'react-native';
 
-import {
-  needsSentCode,
-  pickSecondFactor,
-  SECOND_FACTOR_LABEL,
-  unsupportedSecondFactorMessage,
-  type SecondFactorStrategy,
-} from '@/constants/auth';
-import { AuthPage, AuthUnavailable, ErrorNote, PasswordField, TextLink } from '@/components/auth/AuthParts';
+import { AuthPage, AuthUnavailable, ErrorNote, TextLink } from '@/components/auth/AuthParts';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
+import { clerkErrorCode, clerkMessage, isNewEmail } from '@/constants/auth';
 import { reportError } from '@/constants/errorReporting';
+import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { isSignInDisabled } from '@/constants/webGate';
 import { useAccount } from '@/contexts/AuthContext';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /**
- * A message Clerk itself already wrote to be shown to a user — never a raw/
- * internal error. `signIn.password()` et al resolve `{ error }` rather than
- * throwing (Clerk's newer "Future" custom-flow API — see
- * https://clerk.com/docs/guides/development/custom-flows/overview) — but a
- * network failure or a bug can still throw, so both paths go through this.
- */
-function clerkMessage(e: unknown): string {
-  const err = e as { longMessage?: string; message?: string } | null | undefined;
-  return err?.longMessage || err?.message || 'something went wrong — check your details and try again.';
-}
-
-type Step = 'password' | 'second-factor';
-
-/**
- * Independent of the page gate (`constants/webGate.ts`) — the website shows
- * the real app again, but accounts aren't connected for web visitors yet.
- * `isSignInDisabled()` is the one switch for this; native is unaffected.
+ * One page for signing in and making a profile: type your email, get a
+ * 6-digit code, type it in. No passwords. If the email has no profile yet,
+ * the same code creates one (Clerk sends it either way). See
+ * `constants/sync/README.md` for what a profile keeps.
  */
 export default function SignInScreen() {
   const { configured } = useAccount();
   if (isSignInDisabled() || !configured) return <AuthUnavailable />;
-  return <RealSignInScreen />;
+  return <EmailCodeSignIn />;
 }
 
-function RealSignInScreen() {
-  const router = useRouter();
-  const { signIn } = useSignIn();
+type Mode = 'sign-in' | 'sign-up';
 
-  const [step, setStep] = useState<Step>('password');
+function EmailCodeSignIn() {
+  const router = useRouter();
+  const s = useThemedStyles(makeStyles);
+  const account = useAccount();
+  const { signIn } = useSignIn();
+  const { signUp } = useSignUp();
+
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const [mode, setMode] = useState<Mode>('sign-in');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [mfaStrategy, setMfaStrategy] = useState<SecondFactorStrategy | null>(null);
-  const [mfaCode, setMfaCode] = useState('');
+  const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const submit = async () => {
+  // Already signed in (or just finished): off to the wardrobes.
+  useEffect(() => {
+    if (account.status === 'authenticated') router.replace('/wardrobe');
+  }, [account.status, router]);
+
+  const sendCode = async () => {
     if (busy) return;
-    const identifier = email.trim();
-    if (!identifier || !password) {
-      setError('enter your email and password.');
+    const emailAddress = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(emailAddress)) {
+      setError('enter your email address.');
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const { error: passwordError } = await signIn.password({ identifier, password });
-      if (passwordError) {
-        reportError(passwordError, { scope: 'auth', detail: { op: 'sign-in.password' } });
-        setError(clerkMessage(passwordError));
+      const { error: signInError } = await signIn.emailCode.sendCode({ emailAddress });
+      if (!signInError) {
+        setMode('sign-in');
+        setStep('code');
         return;
       }
-
-      if (signIn.status === 'needs_second_factor') {
-        const strategy = pickSecondFactor(signIn.supportedSecondFactors);
-        if (!strategy) {
-          setError(unsupportedSecondFactorMessage(signIn.supportedSecondFactors));
-          return;
-        }
-        if (needsSentCode(strategy)) {
-          const { error: sendError } =
-            strategy === 'email_code' ? await signIn.mfa.sendEmailCode() : await signIn.mfa.sendPhoneCode();
-          if (sendError) {
-            reportError(sendError, { scope: 'auth', detail: { op: 'sign-in.mfa.sendCode', strategy } });
-            setError(clerkMessage(sendError));
-            return;
-          }
-        }
-        setMfaStrategy(strategy);
-        setStep('second-factor');
+      if (!isNewEmail(signInError)) {
+        reportError(signInError, { scope: 'auth', detail: { op: 'sign-in.emailCode.sendCode', code: clerkErrorCode(signInError) } });
+        setError(clerkMessage(signInError));
         return;
       }
-
-      if (signIn.status !== 'complete') {
-        // Everything else (`needs_new_password`, `needs_client_trust`,
-        // `needs_protect_check`, an unexpected `needs_identifier` /
-        // `needs_first_factor`) is rare enough for a password-only app that
-        // building a dedicated flow blind, with no live account to verify it
-        // against, would be guessing. Name the actual status rather than a
-        // generic "doesn't work" so support isn't chasing a vague report.
-        setError(
-          signIn.status === 'needs_new_password'
-            ? 'this account needs a new password set first — use "forgot your password?" below.'
-            : `this account can’t finish signing in here yet (status: ${signIn.status}) — try the web dashboard.`,
-        );
+      // No profile for this email yet: make one, with the same kind of code.
+      const { error: createError } = await signUp.create({ emailAddress });
+      if (createError) {
+        reportError(createError, { scope: 'auth', detail: { op: 'sign-up.create', code: clerkErrorCode(createError) } });
+        setError(clerkMessage(createError));
         return;
       }
-      const { error: finalizeError } = await signIn.finalize();
-      if (finalizeError) {
-        reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-in.finalize' } });
-        setError(clerkMessage(finalizeError));
+      const { error: sendError } = await signUp.verifications.sendEmailCode();
+      if (sendError) {
+        reportError(sendError, { scope: 'auth', detail: { op: 'sign-up.sendEmailCode', code: clerkErrorCode(sendError) } });
+        setError(clerkMessage(sendError));
         return;
       }
-      router.replace('/');
+      setMode('sign-up');
+      setStep('code');
     } catch (e) {
-      reportError(e, { scope: 'auth', detail: { op: 'sign-in' } });
+      reportError(e, { scope: 'auth', detail: { op: 'send-code' } });
       setError(clerkMessage(e));
     } finally {
       setBusy(false);
     }
   };
 
-  const submitSecondFactor = async () => {
-    if (busy || !mfaStrategy) return;
-    if (!mfaCode.trim()) {
-      setError('enter the code.');
+  const verify = async () => {
+    if (busy) return;
+    const entered = code.replace(/\s/g, '');
+    if (!entered) {
+      setError('enter the code we emailed you.');
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      const code = mfaCode.trim();
-      const { error: verifyError } =
-        mfaStrategy === 'totp' ? await signIn.mfa.verifyTOTP({ code })
-        : mfaStrategy === 'backup_code' ? await signIn.mfa.verifyBackupCode({ code })
-        : mfaStrategy === 'email_code' ? await signIn.mfa.verifyEmailCode({ code })
-        : await signIn.mfa.verifyPhoneCode({ code });
+      if (mode === 'sign-in') {
+        const { error: verifyError } = await signIn.emailCode.verifyCode({ code: entered });
+        if (verifyError) {
+          setError(clerkMessage(verifyError));
+          return;
+        }
+        if (signIn.status !== 'complete') {
+          reportError(new Error(`sign-in status ${signIn.status}`), { scope: 'auth', detail: { op: 'sign-in.verify' } });
+          setError('that didn’t finish signing you in. email contact@shroo.uk and we’ll sort it.');
+          return;
+        }
+        const { error: finalizeError } = await signIn.finalize();
+        if (finalizeError) {
+          reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-in.finalize' } });
+          setError(clerkMessage(finalizeError));
+        }
+        return;
+      }
+      const { error: verifyError } = await signUp.verifications.verifyEmailCode({ code: entered });
       if (verifyError) {
-        reportError(verifyError, { scope: 'auth', detail: { op: 'sign-in.mfa.verify', strategy: mfaStrategy } });
         setError(clerkMessage(verifyError));
         return;
       }
-      if (signIn.status !== 'complete') {
-        setError('that code didn’t complete sign-in — double check it and try again.');
+      if (signUp.status !== 'complete') {
+        // e.g. the Clerk dashboard still asks for a password or a name.
+        reportError(new Error(`sign-up status ${signUp.status}`), { scope: 'auth', detail: { op: 'sign-up.verify', missing: signUp.missingFields.join(',') } });
+        setError('that didn’t finish making your profile. email contact@shroo.uk and we’ll sort it.');
         return;
       }
-      const { error: finalizeError } = await signIn.finalize();
+      const { error: finalizeError } = await signUp.finalize();
       if (finalizeError) {
-        reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-in.finalize' } });
+        reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-up.finalize' } });
         setError(clerkMessage(finalizeError));
-        return;
       }
-      router.replace('/');
     } catch (e) {
-      reportError(e, { scope: 'auth', detail: { op: 'sign-in-second-factor' } });
+      reportError(e, { scope: 'auth', detail: { op: 'verify-code' } });
       setError(clerkMessage(e));
     } finally {
       setBusy(false);
     }
   };
 
-  if (step === 'password') {
+  if (step === 'email') {
     return (
-      <AuthPage
-        title="sign in"
-        intro="this just signs you in — it doesn’t sync or back up your data anywhere yet. your wardrobe, fit and profile stay on this device either way, and everything here works fully offline if you’d rather skip this.">
+      <AuthPage title="sign in" intro="keep your wardrobes on any device. we’ll email you a code, no password needed.">
         <TextField
           label="email"
           labelId="lbl-email"
@@ -173,64 +154,64 @@ function RealSignInScreen() {
           onChangeText={setEmail}
           autoCapitalize="none"
           autoCorrect={false}
+          autoFocus
           keyboardType="email-address"
           textContentType="emailAddress"
-          returnKeyType="next"
+          autoComplete="email"
+          returnKeyType="go"
+          onSubmitEditing={sendCode}
           accessibilityLabel="email"
         />
-        <View style={styles.password}>
-          <PasswordField
-            label="password"
-            labelId="lbl-password"
-            value={password}
-            onChangeText={setPassword}
-            textContentType="password"
-            returnKeyType="go"
-            onSubmitEditing={submit}
-            accessibilityLabel="password"
-          />
-          <View style={styles.forgot}>
-            <TextLink label="forgot your password?" onPress={() => router.push('/reset-password')} accessibilityLabel="forgot your password?" />
-          </View>
-        </View>
         <ErrorNote text={error} />
-        <Button label={busy ? 'one moment…' : 'sign in'} onPress={submit} disabled={busy} size="lg" full arrow={!busy} accessibilityLabel="sign in" />
-        <TextLink lead="new here?" label="create an account" onPress={() => router.replace('/sign-up')} accessibilityLabel="new here? create an account" />
+        <Button label={busy ? 'one moment…' : 'email me a code'} onPress={sendCode} disabled={busy} size="lg" full arrow={!busy} accessibilityLabel="email me a code" />
+        <Text style={s.small}>
+          new here? the same code makes your profile. by carrying on you agree to the{' '}
+          <Text style={s.smallLink} onPress={() => router.push('/terms')} accessibilityRole="link">
+            terms
+          </Text>{' '}
+          and{' '}
+          <Text style={s.smallLink} onPress={() => router.push('/privacy')} accessibilityRole="link">
+            privacy notice
+          </Text>
+          .
+        </Text>
       </AuthPage>
     );
   }
 
   return (
-    <AuthPage title="one more step" intro={`this account has an extra verification step turned on. enter ${mfaStrategy ? SECOND_FACTOR_LABEL[mfaStrategy] : 'the code'} below.`}>
+    <AuthPage title="check your email" intro={`we sent a 6-digit code to ${email.trim()}. it can take a minute, and might be in spam.`}>
       <TextField
-        label="verification code"
-        labelId="lbl-mfa"
-        value={mfaCode}
-        onChangeText={setMfaCode}
-        keyboardType={mfaStrategy === 'backup_code' ? 'default' : 'number-pad'}
-        autoCapitalize="none"
+        label="code"
+        labelId="lbl-code"
+        value={code}
+        onChangeText={setCode}
+        keyboardType="number-pad"
+        textContentType="oneTimeCode"
+        autoComplete="one-time-code"
         autoFocus
         returnKeyType="go"
-        onSubmitEditing={submitSecondFactor}
-        accessibilityLabel="verification code"
+        onSubmitEditing={verify}
+        accessibilityLabel="6-digit code"
       />
       <ErrorNote text={error} />
-      <Button label={busy ? 'one moment…' : 'verify & sign in'} onPress={submitSecondFactor} disabled={busy} size="lg" full accessibilityLabel="verify and sign in" />
+      <Button label={busy ? 'one moment…' : mode === 'sign-up' ? 'make my profile' : 'sign in'} onPress={verify} disabled={busy} size="lg" full arrow={!busy} />
       <TextLink
         back
-        label="back"
+        label="use a different email"
         onPress={() => {
-          setStep('password');
-          setMfaCode('');
+          setStep('email');
+          setCode('');
           setError(null);
         }}
-        accessibilityLabel="back"
+        accessibilityLabel="use a different email"
       />
     </AuthPage>
   );
 }
 
-const styles = StyleSheet.create({
-  password: { gap: 6 },
-  forgot: { alignSelf: 'flex-end' },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    small: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 19, color: c.textDim, textAlign: 'center' },
+    smallLink: { fontFamily: Fonts.sansBold, color: Brand.red, textDecorationLine: 'underline' },
+  });

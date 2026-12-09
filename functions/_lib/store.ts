@@ -53,6 +53,16 @@ export const SCHEMA = [
     created_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS submission_log_key ON submission_log (key, created_at)`,
+  // One row per signed-in shopper per saved store (today only 'wardrobe').
+  // `user_id` is Clerk's id; no email or name is kept here.
+  `CREATE TABLE IF NOT EXISTS account_data (
+    user_id TEXT NOT NULL,
+    store TEXT NOT NULL,
+    rev INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    data TEXT NOT NULL,
+    PRIMARY KEY (user_id, store)
+  )`,
 ];
 
 const schemaReady = new WeakMap<D1Database, Promise<unknown>>();
@@ -149,4 +159,43 @@ export async function removeSubscriber(db: D1Database, token: string): Promise<b
 /** Saves one answer from the question pop-up. Anonymous: no email, name or IP goes with it. */
 export async function addSurveyAnswer(db: D1Database, a: SurveyAnswer): Promise<void> {
   await db.prepare('INSERT INTO survey_answers (question_id, question, answer, page) VALUES (?, ?, ?, ?)').bind(a.questionId, a.question, a.answer, a.page || null).run();
+}
+
+// ---------------------------------------------------------------------------
+//  Account data (signed-in shoppers' wardrobes)
+// ---------------------------------------------------------------------------
+
+export type AccountSnapshot = { rev: number; updatedAt: number; data: unknown };
+
+export async function getAccountData(db: D1Database, userId: string, store: string): Promise<AccountSnapshot | null> {
+  const row = await db
+    .prepare('SELECT rev, updated_at, data FROM account_data WHERE user_id = ? AND store = ?')
+    .bind(userId, store)
+    .first<{ rev: number; updated_at: number; data: string }>();
+  if (!row) return null;
+  return { rev: row.rev, updatedAt: row.updated_at, data: JSON.parse(row.data) };
+}
+
+/**
+ * Saves a new copy only if nobody else saved since `baseRev` (0 = there was
+ * none yet). Returns the new rev, or null when another device got there first:
+ * the app then pulls, merges and tries again.
+ */
+export async function putAccountData(db: D1Database, userId: string, store: string, baseRev: number, data: string, now = Date.now()): Promise<number | null> {
+  const next = baseRev + 1;
+  const res =
+    baseRev === 0
+      ? await db
+          .prepare('INSERT INTO account_data (user_id, store, rev, updated_at, data) VALUES (?, ?, ?, ?, ?) ON CONFLICT (user_id, store) DO NOTHING')
+          .bind(userId, store, next, now, data)
+          .run()
+      : await db
+          .prepare('UPDATE account_data SET rev = ?, updated_at = ?, data = ? WHERE user_id = ? AND store = ? AND rev = ?')
+          .bind(next, now, data, userId, store, baseRev)
+          .run();
+  return res.meta.changes ? next : null;
+}
+
+export async function deleteAccountData(db: D1Database, userId: string): Promise<void> {
+  await db.prepare('DELETE FROM account_data WHERE user_id = ?').bind(userId).run();
 }

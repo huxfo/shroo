@@ -256,12 +256,12 @@ export function FaqPage() {
             {answer('it’s where the pieces you save go. sort them into wardrobes of your own, and put them on the model to see which kinds of piece an outfit has and what’s still missing.')}
           </Accordion>
           <Accordion question title="do I need an account?">
-            {answer('no. searching, saving and your fit all work without one. signing in isn’t open on the website yet.')}
+            {answer('no. searching, saving and your fit all work without one. sign in (we email you a code, no password) if you want your wardrobes on any device.')}
           </Accordion>
           <Accordion question title="where is my wardrobe kept?">
             <Text style={s.answer}>
-              on this device — on the website, that means in this browser. it isn’t sent to us, which also means it won’t follow you to another device, and clearing this site’s data in your browser removes it. you can
-              save a copy, or erase the lot, from <InfoLink href="/account">the account page</InfoLink>.
+              on this device (on the website, that means in this browser). sign in and your wardrobes are also saved to your profile, so they follow you to any device you sign in on. you can save a copy,
+              or erase the lot, from <InfoLink href="/account">the account page</InfoLink>.
             </Text>
           </Accordion>
           <Accordion question title="how do I tell shroo my size?">
@@ -405,7 +405,10 @@ export function CookiesPage() {
       </InfoSection>
 
       <InfoSection title="signing in">
-        <P>signing in isn’t open on the website yet. it’s handled by Clerk, a sign-in provider, which may use cookies of its own to keep you signed in; this page will list them when sign-in opens.</P>
+        <P>
+          signing in is handled by Clerk, a sign-in provider. if you sign in, it sets a few cookies (such as __session and __client_uat on shroo.uk, and __client on clerk.shroo.uk) that keep you signed in.
+          they’re needed for signing in to work, so they don’t ask first, and they’re only set once you sign in. signing out clears them.
+        </P>
       </InfoSection>
 
       <InfoSection title="clearing it">

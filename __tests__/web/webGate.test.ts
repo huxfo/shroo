@@ -13,8 +13,8 @@ describe('webGate', () => {
     expect(isWebGateActive('android')).toBe(false);
   });
 
-  it('sign-in stays disabled on web; per-shop "buy all" is on everywhere', () => {
-    expect(isSignInDisabled('web')).toBe(true);
+  it('sign-in and per-shop "buy all" are on everywhere', () => {
+    expect(isSignInDisabled('web')).toBe(false);
     expect(isSignInDisabled('ios')).toBe(false);
     expect(isSignInDisabled('android')).toBe(false);
 
