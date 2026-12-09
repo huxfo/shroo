@@ -66,6 +66,16 @@ describe('dueQuestion', () => {
     expect(dueQuestion(readAskState(), T0 + DAY, () => 0)?.id).not.toBe('shop-wish');
   });
 
+  it('saves “how’s shroo doing?” for someone who’s been on the site about 5 minutes', () => {
+    for (const id of ['shop-wish', 'cant-find']) markAnswered(id);
+    expect(dueQuestion(readAskState(), T0, () => 0, 4 * 60_000)).toBeNull();
+    expect(dueQuestion(readAskState(), T0, () => 0, 5 * 60_000)?.id).toBe('thoughts');
+    // While a short question is due, it goes first rather than stacking a second pop-up.
+    resetAskState();
+    markAnswered('shop-wish');
+    expect(dueQuestion(readAskState(), T0, () => 0, 60_000)?.id).toBe('cant-find');
+  });
+
   it('never asks an answered question again, and stops once all are answered', () => {
     markAnswered('shop-wish');
     expect(dueQuestion(readAskState(), T0 + 100 * DAY, () => 0)?.id).not.toBe('shop-wish');

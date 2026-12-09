@@ -17,6 +17,8 @@ import { SURVEY_QUESTIONS, type SurveyQuestion } from '@/functions/_lib/survey';
  * - after any question has shown, nothing else shows for a random 3 to 7 days;
  * - a question someone closed waits 7 days, then 14, 28, 56…;
  * - the shop question goes first; after that the order is random;
+ * - the "how's shroo doing?" comment only once someone's been on the site
+ *   about 5 minutes that visit;
  * - never on forms, checkout or legal pages, nor while the cookie banner is up.
  *
  * All of this is remembered in this browser only, as a few dates per question.
@@ -74,12 +76,15 @@ export function isQuietPage(pathname: string): boolean {
   return QUIET_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-/** The question that's due now, if any. The shop question first; then any due one, at random. */
-export function dueQuestion(state: AskState, now: number, random = Math.random): SurveyQuestion | null {
+/**
+ * The question that's due now, if any. The shop question first; then any due
+ * one, at random. `msOnSite` leaves out a question that needs a longer visit.
+ */
+export function dueQuestion(state: AskState, now: number, random = Math.random, msOnSite = Infinity): SurveyQuestion | null {
   if (state.quietUntil && now < state.quietUntil) return null;
-  const due = SURVEY_QUESTIONS.filter((q) => {
+  const due = (SURVEY_QUESTIONS as readonly SurveyQuestion[]).filter((q) => {
     const st = state.questions[q.id];
-    return !st?.answered && !(st?.waitUntil && now < st.waitUntil);
+    return !st?.answered && !(st?.waitUntil && now < st.waitUntil) && msOnSite >= (q.minMsOnSite ?? 0);
   });
   if (!due.length) return null;
   if (due[0].id === SURVEY_QUESTIONS[0].id && !state.questions[due[0].id]) return due[0];

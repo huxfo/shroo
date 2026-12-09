@@ -10,7 +10,8 @@ Two forms on shroo.uk, both saved in Cloudflare and both emailed to contact@shro
 
 The question pop-up (`components/AskPrompt.tsx`) asks three short questions now and then, at random:
 at most one a visit, never on the first page, 3–7 days apart, and a question closed with the cross waits
-7 days, then 14, 28… before it comes back. Answered questions never return. Never on forms or legal pages,
+7 days, then 14, 28… before it comes back. Answered questions never return. The "how's shroo doing?" comment only shows once someone's been on
+the site about 5 minutes. Never on forms or legal pages,
 nor while the cookie banner is up. Timing is in `constants/survey.ts`; the questions are in
 `functions/_lib/survey.ts`. Answers are anonymous and don't trigger an email.
 

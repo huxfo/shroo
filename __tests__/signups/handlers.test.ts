@@ -206,7 +206,7 @@ describe('/api/answer', () => {
   it('refuses an unknown question or an empty answer', async () => {
     expect((await answer(post('/api/answer', { questionId: 'nope', answer: 'x' }))).status).toBe(400);
     expect((await answer(post('/api/answer', { questionId: 'shop-wish', answer: '   ' }))).status).toBe(400);
-    expect((await answer(post('/api/answer', { questionId: 'shop-wish', answer: 'x'.repeat(501) }))).status).toBe(400);
+    expect((await answer(post('/api/answer', { questionId: 'shop-wish', answer: 'x'.repeat(1001) }))).status).toBe(400);
   });
 
   it('refuses another site posting', async () => {

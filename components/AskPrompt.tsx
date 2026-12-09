@@ -63,9 +63,14 @@ export function AskPrompt() {
         otherBannerShowing: here.current.consentBannerShowing,
       });
       if (!ok) return;
+      const state = readAskState();
+      const q = dueQuestion(state, now, Math.random, now - started);
+      if (!q) {
+        // Keep watching only if a question that needs a longer visit could still come up.
+        if (!dueQuestion(state, now)) clearInterval(timer);
+        return;
+      }
       clearInterval(timer);
-      const q = dueQuestion(readAskState(), now);
-      if (!q) return;
       markShown(q.id, now);
       setQuestion(q);
     }, 5_000);
@@ -116,7 +121,7 @@ export function AskPrompt() {
             <Text style={[s.question, small && s.textSmall]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               {question.text}
             </Text>
-            <View style={s.row}>
+            <View style={[s.row, question.long && s.rowLong]}>
               <TextInput
                 value={answer}
                 onChangeText={(t) => {
@@ -127,9 +132,11 @@ export function AskPrompt() {
                 placeholder={question.placeholder}
                 placeholderTextColor={c.textFaint}
                 maxLength={MAX_ANSWER}
-                returnKeyType="send"
+                multiline={!!question.long}
+                numberOfLines={question.long ? 3 : 1}
+                returnKeyType={question.long ? 'default' : 'send'}
                 accessibilityLabel={question.text}
-                style={[s.input, small && s.inputSmall]}
+                style={[s.input, small && s.inputSmall, question.long && s.inputLong]}
               />
               <Pressable onPress={send} disabled={status === 'busy'} style={[s.send, small && s.sendSmall, status === 'busy' && s.sendBusy]} accessibilityRole="button" accessibilityLabel="send">
                 <ArrowIcon size={small ? 15 : 17} color={Brand.offWhite} weight={2.4} />
@@ -179,6 +186,9 @@ const makeStyles = (c: Palette) =>
     },
     send: { width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     sendBusy: { opacity: 0.6 },
+    // The longer "how's shroo doing?" comment: a few lines to write in.
+    rowLong: { alignItems: 'flex-end' },
+    inputLong: { minHeight: 84, paddingVertical: 10, borderRadius: 14, textAlignVertical: 'top' },
     // Phones: a smaller card, so it takes as little of the screen as it can.
     wrapSmall: { paddingHorizontal: 10 },
     cardSmall: { maxWidth: 290, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
