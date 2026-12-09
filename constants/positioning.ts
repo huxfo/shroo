@@ -16,16 +16,24 @@ export function siteDescription(shopCount: number): string {
 /**
  * The red strip at the top of the home page slides through these, right to
  * left, for ever. Short, lower case, one idea each. Add, cut or reword here.
+ * `valuesTicker` slots in "<shop> new releases!" for the shops that added
+ * pieces most recently (from the nightly catalogue refresh).
  */
 export const VALUES_TICKER = [
   'all indie shops in one place',
   'based in Manchester',
   'create your own wardrobe',
   'live prices from each shop',
-  'you buy direct from the shop',
   'no fast fashion',
 ];
 
-export function valuesTicker(): string[] {
-  return VALUES_TICKER;
+export function valuesTicker(newFrom: string[] = []): string[] {
+  const news = newFrom.map((shop) => `${shop} new releases!`);
+  // One shop's news after every other value, so they're spread through the strip.
+  const out: string[] = [];
+  VALUES_TICKER.forEach((m, i) => {
+    out.push(m);
+    if (i % 2 === 1 && news.length) out.push(news.shift()!);
+  });
+  return [...out, ...news];
 }
