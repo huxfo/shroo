@@ -71,6 +71,7 @@ export function EditorialHeader({
   onCategory,
   shops,
   pieces,
+  newFrom = [],
   cover,
   features,
   manchesterBrands,
@@ -95,6 +96,8 @@ export function EditorialHeader({
   /** How many shops and pieces the loaded catalogue really holds (0 until it's in). */
   shops: number;
   pieces: number;
+  /** Shops that added pieces most recently, newest first, for the banner. */
+  newFrom?: string[];
   cover?: Story;
   features: Story[];
   manchesterBrands: Panel[];
@@ -163,7 +166,7 @@ export function EditorialHeader({
 
   return (
     <View style={{ width, backgroundColor: c.bg }}>
-      <Ticker items={valuesTicker(shops)} wide={wide} />
+      <Ticker items={valuesTicker(newFrom)} wide={wide} />
       <HeroPanels width={width} wide={wide} departments={departments} onDepartment={onDepartment} />
       <SearchBand wide={wide} pad={pad} shops={shops} onSearch={onSearch} />
       {/* The first listings, straight under search: real pieces, one tap from their product pages. */}

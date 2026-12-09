@@ -22,7 +22,7 @@ import { FILTERS, isKind, kindByKey, NO_FILTERS, sortAndFilter, SORTS, type Shop
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LandingPage } from '@/components/web/LandingPage';
 import type { RailCategory } from '@/components/home/CategoryRail';
-import { browseProducts, getCatalogProduct, listRetailers, retryCatalog, searchProducts } from '@/constants/catalog';
+import { browseProducts, getCatalogProduct, listRetailers, newArrivalProducts, retryCatalog, searchProducts } from '@/constants/catalog';
 import { reportError } from '@/constants/errorReporting';
 import { fitFilterActive, fitsProfile } from '@/constants/fitFilter';
 import { recommendedFeed } from '@/constants/recommend';
@@ -82,7 +82,10 @@ const RAIL_KINDS = ['dresses', 'jackets', 'knitwear', 'jeans', 't-shirts', 'shir
  * and how many pieces there are in all. Sections with too little in them
  * are left off.
  */
-function readCatalogueIndex(): { categories: RailCategory[]; pieces: number } {
+/** How many shops the top banner names for their newest pieces. */
+const NEW_RELEASE_SHOPS = 3;
+
+function readCatalogueIndex(): { categories: RailCategory[]; pieces: number; newFrom: string[] } {
   const all = browseProducts({ limit: Number.MAX_SAFE_INTEGER });
   const categories = RAIL_KINDS.flatMap((key) => {
     const kind = kindByKey.get(key);
@@ -90,7 +93,14 @@ function readCatalogueIndex(): { categories: RailCategory[]; pieces: number } {
     const of = all.filter((p) => isKind(p, kind));
     return of.length >= 5 ? [{ key, label: kind.label, count: of.length, product: of[0] }] : [];
   });
-  return { categories, pieces: all.length };
+  // The shops that most recently added something, by their own dates, for
+  // the banner's "<shop> new releases!" messages.
+  const newFrom: string[] = [];
+  for (const p of newArrivalProducts({ limit: 300 })) {
+    if (!newFrom.includes(p.brand)) newFrom.push(p.brand);
+    if (newFrom.length >= NEW_RELEASE_SHOPS) break;
+  }
+  return { categories, pieces: all.length, newFrom };
 }
 
 /** The Manchester labels featured at the top of the browse page. */
@@ -340,7 +350,7 @@ function RealDiscoverScreen() {
     },
     [setSearch, record],
   );
-  const catalogueIndex = useMemo(() => (catalogReady ? readCatalogueIndex() : { categories: [], pieces: 0 }), [catalogReady]);
+  const catalogueIndex = useMemo(() => (catalogReady ? readCatalogueIndex() : { categories: [], pieces: 0, newFrom: [] }), [catalogReady]);
   const shopCount = useMemo(() => (catalogReady ? listRetailers().length : 0), [catalogReady]);
   const shopCategory = useCallback((key: string) => router.push({ pathname: '/shop/all', params: { kind: key } }), [router]);
   const viewMore = useCallback(() => setPaging({ key: feedKey, pages: pages + 1 }), [feedKey, pages]);
@@ -484,6 +494,7 @@ function RealDiscoverScreen() {
                     onCategory={shopCategory}
                     shops={shopCount}
                     pieces={catalogueIndex.pieces}
+                    newFrom={catalogueIndex.newFrom}
                     cover={mag.cover}
                     features={mag.features}
                     manchesterBrands={manchesterBrands}
