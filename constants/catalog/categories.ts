@@ -189,7 +189,7 @@ const KIDS_RE = /\b(kids?|junior|juniors|toddlers?|infants?|youth|girls|boys|bab
 
 /** Listings that aren't anything you wear: homeware, decor, toys, merch odds and ends, beauty. */
 const NOT_WORN_RE =
-  /\b(statues?|figurines?|ornaments?|sculptures?|busts?|vases?|tablecloths?|candle ?holders?|incense|plushies|plush toys?|soft toys?|toys?|guitar picks?|grip ?tape|coasters?|key ?rings?|keychains?|lanyards?|enamel pins?|pin badges?|(printed|woven|embroidered|back) ?patch(es)?|backpatch(es)?|pomade|hair dye|hair colour|contact lenses|playing cards|skateboards?|skate decks?|wheels|bearings|ashtrays?|lighters?|trays?|cushions?|rugs?|tapestr(y|ies)|wall art|art prints?|flags?|mugs?|tumblers?|water bottles?|books?)\b/i;
+  /\b(statues?|figurines?|ornaments?|sculptures?|busts?|vases?|tablecloths?|candle ?holders?|incense|plushies|plush toys?|soft toys?|toys?|guitar picks?|grip ?tape|coasters?|key ?rings?|keychains?|lanyards?|enamel pins?|pin badges?|(printed|woven|embroidered|back) ?patch(es)?|backpatch(es)?|pomade|hair dye|hair colour|contact lenses|playing cards|skateboards?|skate decks?|wheels|bearings|ashtrays?|lighters?|trays?|cushions?|rugs?|tapestr(y|ies)|wall art|art prints?|flags?|mugs?|tumblers?|water bottles?|books?|chocolate bars?|gift box(es)?|gift wrap)\b/i;
 
 /** Hats are worn — the one accessory the shop pages carry (see the menu's "hats"). */
 const HAT_RE = /\b(hats?|caps?|beanies?|beanys?|berets?|bucket hats?|snapbacks?|trucker)\b/i;

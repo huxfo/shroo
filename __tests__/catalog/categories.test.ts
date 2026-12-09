@@ -26,6 +26,8 @@ describe('isClothingOrShoes', () => {
     expect(isClothingOrShoes('DRINKWARE', 'YETI Rambler 8oz Cup')).toBe(false);
     expect(isClothingOrShoes('Dog Accessories', 'Dog Lead | Silver')).toBe(false);
     expect(isClothingOrShoes('Snowboard > Goggles', 'Anon Sync Snow Goggles')).toBe(false);
+    expect(isClothingOrShoes(undefined, 'FATSO Mini Dark Chocolate Bars – 40g')).toBe(false);
+    expect(isClothingOrShoes('Dresses', 'Chocolate Satin Halter Maxi Dress')).toBe(true);
     // Garments whose type or name shares a word stay.
     expect(isClothingOrShoes('Games Blazer', 'Brown Tweed Games Blazer')).toBe(true);
     expect(isClothingOrShoes('Cardigans', 'Chunky Cable Knit Cardigan')).toBe(true);
