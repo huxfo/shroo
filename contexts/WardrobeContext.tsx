@@ -43,9 +43,25 @@ export const SUGGESTED_CATEGORIES = ['Winter clothes', 'Wedding outfit', 'Summer
 export type WardrobeItemCore = Product & { wardrobes: string[]; savedAt: number };
 export type WardrobeItem = Synced<WardrobeItemCore>;
 
-type State = { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> };
+/**
+ * `categoriesUpdatedAt` is when the list of wardrobe names last changed on
+ * this device. Two devices' lists merge last-write-wins on it, so a wardrobe
+ * deleted on a phone stays deleted instead of coming back from the laptop.
+ */
+type State = {
+  items: WardrobeItem[];
+  userCategories: string[];
+  categoriesUpdatedAt: number;
+  tombstones: SyncedCollection<WardrobeItemCore>;
+};
 
-const DEFAULTS: State = { items: [], userCategories: [], tombstones: {} };
+/** What a signed-in shopper's account keeps: the whole wardrobe store, deletes included. */
+export type WardrobeSnapshot = State;
+
+const DEFAULTS: State = { items: [], userCategories: [], categoriesUpdatedAt: 0, tombstones: {} };
+
+/** An empty wardrobe store, e.g. for clearing a device after signing out. */
+export const EMPTY_WARDROBE: WardrobeSnapshot = DEFAULTS;
 
 // --- category name handling ------------------------------------------------
 
@@ -283,9 +299,69 @@ const store: StoreConfig<State> = {
       }),
     }));
 
-    return { data: { items, userCategories: categories, tombstones }, clean: items.length === rawItems.length };
+    const categoriesUpdatedAt = isFiniteNum(raw.categoriesUpdatedAt) ? raw.categoriesUpdatedAt : 0;
+    return { data: { items, userCategories: categories, categoriesUpdatedAt, tombstones }, clean: items.length === rawItems.length };
   },
 };
+
+/** A wardrobe snapshot from somewhere else (an account), checked and repaired the same way as one read from disk. */
+export function repairWardrobeSnapshot(raw: unknown): WardrobeSnapshot | null {
+  return store.validate(raw)?.data ?? null;
+}
+
+/** Deleted pieces are remembered this long, so every device has time to hear about the delete. */
+const TOMBSTONE_KEEP_MS = 180 * 24 * 60 * 60 * 1000;
+
+/**
+ * Two copies of a wardrobe (this device, and the account) merged into one.
+ * Pure and order-independent: pieces merge one by one (newest edit wins, a
+ * delete is an edit), the list of wardrobe names comes from whichever side
+ * changed it last, and any wardrobe a kept piece is still in is never lost.
+ */
+export function mergeWardrobeState(local: WardrobeSnapshot, remote: WardrobeSnapshot, now = Date.now()): WardrobeSnapshot {
+  const all = (st: WardrobeSnapshot) => {
+    const out: SyncedCollection<WardrobeItemCore> = { ...st.tombstones };
+    for (const it of st.items) out[it.id] = it;
+    return out;
+  };
+  const merged = mergeCollections(all(local), all(remote));
+  const items = liveRecords(merged).sort((a, b) => b.savedAt - a.savedAt || (a.id < b.id ? -1 : 1));
+  const tombstones: SyncedCollection<WardrobeItemCore> = {};
+  for (const [id, r] of Object.entries(merged)) if (r.deletedAt && now - r.deletedAt < TOMBSTONE_KEEP_MS) tombstones[id] = r;
+
+  const newer =
+    local.categoriesUpdatedAt === remote.categoriesUpdatedAt
+      ? null
+      : local.categoriesUpdatedAt > remote.categoriesUpdatedAt
+        ? local
+        : remote;
+  let userCategories = newer
+    ? dedupeCategories(newer.userCategories)
+    : mergeArrayUnion(local.userCategories, remote.userCategories, (c) => normalizeCategory(c).toLowerCase());
+  for (const it of items) {
+    for (const w of it.wardrobes) if (!userCategories.some((c) => sameCategory(c, w))) userCategories = [...userCategories, w];
+  }
+  return {
+    items,
+    userCategories,
+    categoriesUpdatedAt: Math.max(local.categoriesUpdatedAt, remote.categoriesUpdatedAt),
+    tombstones,
+  };
+}
+
+/** A stable text form of a snapshot, for "are these two the same?" checks (ignores item order and key order). */
+export function wardrobeSnapshotKey(st: WardrobeSnapshot): string {
+  const stable = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(stable);
+    if (v && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      return Object.fromEntries(Object.keys(o).sort().filter((k) => o[k] !== undefined).map((k) => [k, stable(o[k])]));
+    }
+    return v;
+  };
+  const items = [...st.items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return JSON.stringify(stable({ ...st, items }));
+}
 
 /** A new list of wardrobes with `raw` added (canonical spelling), and the wardrobe list to match. */
 function withWardrobe(s: State, wardrobes: string[], raw: string) {
@@ -364,16 +440,24 @@ type WardrobeValue = {
   pendingUndo: { nonce: string; label: string } | null;
   undoLast: () => void;
   clearUndo: () => void;
-  /** Sync-only: merge a server snapshot into local state. See `constants/sync`. */
-  applyRemoteMerge: (
-    remote: { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> } | null,
-  ) => void;
+  /** Sync-only: this device's whole wardrobe store, deletes included. See `hooks/useWardrobeSync`. */
+  syncSnapshot: () => WardrobeSnapshot;
+  /** Sync-only: replace local state with an already-merged snapshot. */
+  replaceFromSync: (merged: WardrobeSnapshot) => void;
 };
 
 const WardrobeContext = createContext<WardrobeValue | null>(null);
 
 export function WardrobeProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(DEFAULTS);
+  const [state, setRawState] = useState<State>(DEFAULTS);
+  // Every edit goes through this: when the list of wardrobe names changes,
+  // stamp when, so the list can merge last-write-wins across devices.
+  const setState = useCallback((update: State | ((s: State) => State)) => {
+    setRawState((s) => {
+      const next = typeof update === 'function' ? update(s) : update;
+      return next !== s && next.userCategories !== s.userCategories ? { ...next, categoriesUpdatedAt: Date.now() } : next;
+    });
+  }, []);
   const [loaded, setLoaded] = useState(false);
   const hydrated = useRef(false);
 
@@ -414,7 +498,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
     loadPersisted(store)
       .then((r) => {
         if (!alive) return;
-        setState(r.value);
+        setRawState(r.value);
         settle();
       })
       .catch(settle);
@@ -435,7 +519,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       clearUndo();
       hydrated.current = true;
     });
-  }, [clearUndo]);
+  }, [clearUndo, setState]);
 
   // Let the catalogue repository resolve saved items by id — so a wardrobe piece
   // still opens from a deep link / reload even if it has left the browse feed.
@@ -465,12 +549,13 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       const now = Date.now();
       const { [product.id]: _dropped, ...tombstones } = s.tombstones; // re-adding un-tombstones it
       return {
+        ...s,
         userCategories,
         tombstones,
         items: [{ ...product, wardrobes, savedAt: now, rev: 0, updatedAt: now, deviceId: deviceId() }, ...s.items],
       };
     });
-  }, []);
+  }, [setState]);
 
   const addTo = useCallback((product: Product, wardrobe: string) => {
     setState((s) => {
@@ -480,6 +565,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
         const { wardrobes, userCategories } = withWardrobe(s, [], wardrobe);
         const { [product.id]: _dropped, ...tombstones } = s.tombstones;
         return {
+          ...s,
           userCategories,
           tombstones,
           items: [{ ...product, wardrobes, savedAt: now, rev: 0, updatedAt: now, deviceId: deviceId() }, ...s.items],
@@ -497,7 +583,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
         ),
       };
     });
-  }, []);
+  }, [setState]);
 
   const takeOut = useCallback((id: string, wardrobe: string, opts?: { dropIfLast?: boolean }) => {
     const item = stateRef.current.items.find((it) => it.id === id);
@@ -515,20 +601,20 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       items: s.items.map((it) => (it.id === id ? { ...it, wardrobes: rest, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() } : it)),
     }));
     if (opts?.dropIfLast) pushUndo(`took “${item.title}” out of ${name.toLowerCase()}`, { kind: 'take-out', id, name });
-  }, [pushUndo]);
+  }, [pushUndo, setState]);
 
   const remove = useCallback((id: string) => {
     const item = stateRef.current.items.find((it) => it.id === id);
     if (!item) return;
     setState((s) => tombstone(s, item, deviceId()));
     pushUndo(`removed “${item.title}”`, { kind: 'remove-item', item });
-  }, [pushUndo]);
+  }, [pushUndo, setState]);
 
   const addCategory = useCallback((name: string) => {
     const norm = normalizeCategory(name);
     if (!norm || isUnsorted(norm)) return;
     setState((s) => (s.userCategories.some((c) => sameCategory(c, norm)) ? s : { ...s, userCategories: [...s.userCategories, norm] }));
-  }, []);
+  }, [setState]);
 
   const renameCategory = useCallback((from: string, to: string) => {
     const target = normalizeCategory(to);
@@ -550,7 +636,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
         }),
       };
     });
-  }, []);
+  }, [setState]);
 
   const removeCategory = useCallback((name: string, opts?: { withPieces?: boolean }) => {
     if (isUnsorted(name)) return;
@@ -582,7 +668,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
           : `deleted “${canonicalFrom}”`,
       { kind: 'remove-category', name: canonicalFrom, itemIds: affected.map((it) => it.id), dropped },
     );
-  }, [pushUndo]);
+  }, [pushUndo, setState]);
 
   const undoLast = useCallback(() => {
     const entry = undoRef.current;
@@ -619,35 +705,11 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       });
     }
     clearUndo();
-  }, [clearUndo]);
+  }, [clearUndo, setState]);
 
-  /**
-   * Merge a server snapshot into local state — the one path both first login
-   * and every later sync go through (see `constants/sync/README.md`). A `null`
-   * remote (nothing synced for this account yet) is a no-op: local state is
-   * already the correct result of "merge against empty".
-   */
-  const applyRemoteMerge = useCallback(
-    (remote: { items: WardrobeItem[]; userCategories: string[]; tombstones: SyncedCollection<WardrobeItemCore> } | null) => {
-      if (!remote) return;
-      setState((s) => {
-        const localAll: SyncedCollection<WardrobeItemCore> = { ...s.tombstones };
-        for (const it of s.items) localAll[it.id] = it;
-        const remoteAll: SyncedCollection<WardrobeItemCore> = { ...remote.tombstones };
-        for (const it of remote.items) remoteAll[it.id] = it;
-
-        const merged = mergeCollections(localAll, remoteAll);
-        const items = liveRecords(merged);
-        const tombstones: SyncedCollection<WardrobeItemCore> = {};
-        for (const [id, r] of Object.entries(merged)) if (r.deletedAt) tombstones[id] = r;
-
-        const userCategories = mergeArrayUnion(s.userCategories, remote.userCategories, (c) => normalizeCategory(c).toLowerCase());
-
-        return { items, tombstones, userCategories };
-      });
-    },
-    [],
-  );
+  const syncSnapshot = useCallback(() => stateRef.current, []);
+  // Straight to the raw setter: a merged list keeps the merged timestamp.
+  const replaceFromSync = useCallback((merged: WardrobeSnapshot) => setRawState(merged), []);
 
   const value = useMemo<WardrobeValue>(() => {
     const { items, userCategories } = state;
@@ -678,9 +740,10 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       pendingUndo: undo ? { nonce: undo.nonce, label: undo.label } : null,
       undoLast,
       clearUndo,
-      applyRemoteMerge,
+      syncSnapshot,
+      replaceFromSync,
     };
-  }, [state, loaded, undo, toggle, addTo, takeOut, remove, addCategory, renameCategory, removeCategory, undoLast, clearUndo, applyRemoteMerge]);
+  }, [state, loaded, undo, toggle, addTo, takeOut, remove, addCategory, renameCategory, removeCategory, undoLast, clearUndo, syncSnapshot, replaceFromSync]);
 
   return <WardrobeContext.Provider value={value}>{children}</WardrobeContext.Provider>;
 }

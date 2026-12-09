@@ -23,6 +23,15 @@ import { headingLevel } from '@/constants/a11y';
 
 type Styles = ReturnType<typeof makeStyles>;
 
+const SIGNED_OUT_NOTE = 'sign in to keep your wardrobes on any device. no password, just a sign-in code by email.';
+
+const SYNC_CAPTION: Record<'off' | 'syncing' | 'saved' | 'error', string> = {
+  off: 'wardrobes saved to your profile',
+  syncing: 'saving your wardrobes…',
+  saved: 'wardrobes saved to your profile',
+  error: 'couldn’t reach your profile just now. your wardrobes are safe here and will save next time.',
+};
+
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /**
@@ -141,12 +150,11 @@ export default function AccountScreen() {
           <Text style={s.noticeText}>everything here is saved in this browser.</Text>
         </View>
       ) : (
-        // The sync provider's own disclaimer, not a claim this screen writes
-        // itself — see the file header. Today (`localOnlyProvider`) it says
-        // plainly that signing in identifies you and nothing more.
-        <View style={s.notice} accessible accessibilityRole="text" accessibilityLabel={sync.disclaimer}>
+        // Signed in: the account provider's own line on what it keeps.
+        // Signed out: what signing in would add.
+        <View style={s.notice} accessible accessibilityRole="text" accessibilityLabel={signedIn ? sync.disclaimer : SIGNED_OUT_NOTE}>
           <OfflineIcon size={18} color={Brand.red} />
-          <Text style={s.noticeText}>{sync.disclaimer}</Text>
+          <Text style={s.noticeText}>{signedIn ? sync.disclaimer : SIGNED_OUT_NOTE}</Text>
         </View>
       )}
 
@@ -164,10 +172,10 @@ export default function AccountScreen() {
                 <Text style={s.identityValue} numberOfLines={1}>
                   {account.email ?? account.userId}
                 </Text>
-                <Text style={s.identityCaption}>on this device only — see above</Text>
+                <Text style={s.identityCaption}>{SYNC_CAPTION[account.wardrobeSync]}</Text>
               </>
             ) : (
-              <Text style={s.identityValue}>using shroo anonymously, on this device only</Text>
+              <Text style={s.identityValue}>your wardrobes are on this device only</Text>
             )}
           </View>
           <View style={[s.identityActions, !wide && s.identityActionsPhone]}>
@@ -179,12 +187,11 @@ export default function AccountScreen() {
                 disabled={busy === 'signOut'}
                 full={!wide}
                 accessibilityLabel="sign out"
-                accessibilityHint="keeps everything on this device — just stops it being linked to your account"
+                accessibilityHint="your wardrobes stay in your account and come back when you sign in"
               />
             ) : (
               <>
-                <Button label="sign in" onPress={() => router.push('/sign-in')} full={!wide} />
-                <Button label="create an account" onPress={() => router.push('/sign-up')} variant="outline" full={!wide} />
+                <Button label="sign in" onPress={() => router.push('/sign-in')} full={!wide} accessibilityHint="we email you a code, no password" />
               </>
             )}
           </View>
@@ -263,14 +270,14 @@ export default function AccountScreen() {
             order={2}
             icon={<ProfileIcon size={22} color={Brand.red} />}
             title="delete account"
-            text="removes your sign-in. what’s saved on this device stays unless you also erase it."
+            text="deletes your profile and the wardrobes saved in it. what’s on this device stays unless you also erase it."
             after={note('delete')}
             confirm={
               asking === 'delete' && (
                 <Confirm
                   s={s}
                   title="delete your account?"
-                  text="this removes your sign-in. your wardrobe, fit profile and picks stay on this device unless you also erase them."
+                  text="this deletes your profile and the wardrobes saved to it, for good. what’s on this device stays unless you also erase it."
                   yes={busy === 'delete' ? 'deleting…' : 'delete account'}
                   yesLabel="yes, delete my account"
                   busy={busy === 'delete'}
@@ -286,8 +293,8 @@ export default function AccountScreen() {
 
       {account.configured && (
       <Text style={s.footnote}>
-        signing out never deletes anything on this device — your wardrobe, fit profile and picks stay exactly as they are, just no longer linked to an account. deleting your account removes your sign-in;
-        it doesn’t erase this device unless you ask it to, above. {sync.disclaimer}
+        signed in, your wardrobes are saved to your profile. signing out takes them off this device; they come back when you sign in again. your sizes, fit profile and searches always stay on
+        this device only.
       </Text>
       )}
     </SheetPage>

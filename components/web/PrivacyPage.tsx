@@ -33,8 +33,7 @@ export function PrivacyPage() {
           your wardrobe, fit profile and search history are saved in your browser (or on your phone, in the app) and nowhere else. we never see them.
         </P>
         <P>
-          if you create an account, that’s handled by Clerk, a sign-in provider, who hold your email and password. right now, signing in only identifies you; it doesn’t back up or sync your wardrobe
-          data anywhere. if that changes, this page will say so.
+          if you make a profile, your wardrobes are also saved to it so they follow you to other devices. see “if you make a profile” below.
         </P>
         <P>
           in the phone app, your device reads prices and stock straight from each of the {SHOPIFY_STORES.length} shops’ own sites, the same as visiting their site directly. that means each shop can see your
@@ -55,6 +54,25 @@ export function PrivacyPage() {
         </P>
         <P>
           apart from the two forms below and our occasional questions, this site collects nothing from you. there are no analytics or advertising trackers.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="if you make a profile">
+        <P>
+          signing in is handled by Clerk, a sign-in provider that works for us. it holds your email address and emails you a code each time you sign in (there are no passwords). it also keeps basic security
+          records, like when you signed in and from which browser, to protect your profile.
+        </P>
+        <P>
+          while you’re signed in, your wardrobes (the pieces you’ve saved, the sizes you picked and the names of your wardrobes) are saved to your profile, so you can see them on any device. they’re kept
+          against Clerk’s id for you, not your name or email. your sizes, fit profile and search history are not saved to your profile; they stay on your device.
+        </P>
+        <P>
+          we use this only to give you your wardrobes wherever you sign in. our lawful basis is that you’ve asked us to (keeping your profile is the service you signed up for). we don’t use your profile to
+          send you marketing; that’s only the separate email list, if you join it.
+        </P>
+        <P>
+          we keep your profile until you delete it. you can do that at any time from <InfoLink href="/account">the account page</InfoLink>: it deletes your sign-in at Clerk and the wardrobes saved to your
+          profile straight away. what’s on your device stays until you erase it there too.
         </P>
       </InfoSection>
 
@@ -88,8 +106,8 @@ export function PrivacyPage() {
 
       <InfoSection title="where your details are kept">
         <P>
-          both forms, and answers to our questions, save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
-          when it does, it uses the safeguards UK data protection law requires. we never sell your details or share them with the shops or anyone else.
+          your profile’s wardrobes, both forms, and answers to our questions save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
+          when it does, it uses the safeguards UK data protection law requires. Clerk is based in the USA and stores sign-in details there, under the same kind of safeguards. we never sell your details or share them with the shops or anyone else.
         </P>
         <P>
           to stop spam, the forms briefly keep a scrambled code made from your IP address (never the address itself), and delete it within a day.

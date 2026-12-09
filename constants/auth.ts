@@ -70,3 +70,27 @@ export function unsupportedSecondFactorMessage(supported: { strategy: string }[]
 export function webSafeTokenCache<T>(cache: T, platformOS: string): T | undefined {
   return platformOS === 'web' ? undefined : cache;
 }
+
+/**
+ * The machine-readable code of a Clerk error. A server answer
+ * (ClerkAPIResponseError) carries the useful code in `errors[0].code`; its own
+ * top-level `code` is just "api_response_error", so look in `errors` first.
+ */
+export function clerkErrorCode(e: unknown): string | undefined {
+  const err = e as { code?: unknown; errors?: { code?: unknown }[] } | null | undefined;
+  const first = Array.isArray(err?.errors) ? err.errors[0]?.code : undefined;
+  if (typeof first === 'string') return first;
+  return typeof err?.code === 'string' ? err.code : undefined;
+}
+
+/** A message Clerk itself wrote to be shown to people — never a raw/internal error. */
+export function clerkMessage(e: unknown): string {
+  const err = e as { longMessage?: string; errors?: { longMessage?: string; message?: string }[] } | null | undefined;
+  const first = Array.isArray(err?.errors) ? err.errors[0] : undefined;
+  return err?.longMessage || first?.longMessage || first?.message || 'something went wrong. check your email address and try again.';
+}
+
+/** Clerk's answer when the email has no profile yet, so the code should make one instead. */
+export function isNewEmail(e: unknown): boolean {
+  return clerkErrorCode(e) === 'form_identifier_not_found';
+}

@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS survey_answers (
   page TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
 );
+
+CREATE TABLE IF NOT EXISTS account_data (
+  user_id TEXT NOT NULL,
+  store TEXT NOT NULL,
+  rev INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  data TEXT NOT NULL,
+  PRIMARY KEY (user_id, store)
+);

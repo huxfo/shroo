@@ -254,12 +254,12 @@ export function FaqPage() {
             {answer('it’s where the pieces you save go. make as many wardrobes as you like, name them, and buy a whole one in one go.')}
           </Accordion>
           <Accordion question title="do I need an account?">
-            {answer('no. searching, saving and your fit all work without one. signing in isn’t open on the website yet.')}
+            {answer('no. searching, saving and your fit all work without one. sign in (no password, just a sign-in code by email) if you want your wardrobes on any device.')}
           </Accordion>
           <Accordion question title="where is my wardrobe kept?">
             <Text style={s.answer}>
-              in this browser. it isn’t sent to us, so it won’t follow you to another device, and clearing this site’s data removes it. you can
-              save a copy, or erase the lot, from <InfoLink href="/account">the account page</InfoLink>.
+              on this device (on the website, that means in this browser). sign in and your wardrobes are also saved to your profile, so they follow you to any device you sign in on. you can save a copy,
+              or erase the lot, from <InfoLink href="/account">the account page</InfoLink>.
             </Text>
           </Accordion>
           <Accordion question title="how do I tell shroo my size?">
@@ -338,7 +338,7 @@ export function TermsPage() {
 
       <InfoSection title="accounts and your saved things">
         <P>
-          your wardrobe, fit and searches are saved in your browser, and you can erase them from the account page. how your information is handled is on the <InfoLink href="/privacy">privacy page</InfoLink>.
+          your wardrobe, fit and searches are saved in your browser, and you can erase them from the account page. if you make a profile, your wardrobes are also saved to it; keep access to your email safe, as that’s how you sign in. you can delete your profile at any time from the account page. how your information is handled is on the <InfoLink href="/privacy">privacy page</InfoLink>.
         </P>
       </InfoSection>
 
@@ -401,7 +401,10 @@ export function CookiesPage() {
       </InfoSection>
 
       <InfoSection title="signing in">
-        <P>there are no accounts on the website yet, so no sign-in cookies.</P>
+        <P>
+          signing in is handled by Clerk, a sign-in provider. if you sign in, it sets a few cookies (such as __session and __client_uat on shroo.uk, and __client on clerk.shroo.uk) that keep you signed in.
+          they’re needed for signing in to work, so they don’t ask first, and they’re only set once you sign in. signing out clears them.
+        </P>
       </InfoSection>
 
       <InfoSection title="clearing it">

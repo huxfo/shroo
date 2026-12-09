@@ -92,3 +92,20 @@ describe('webSafeTokenCache', () => {
     expect(webSafeTokenCache(cache, 'android')).toBe(cache);
   });
 });
+
+describe('Clerk error codes', () => {
+  // Imported here so the rest of this file's imports stay as they were.
+  const { clerkErrorCode, isNewEmail } = jest.requireActual('@/constants/auth') as typeof import('@/constants/auth');
+
+  it('reads the server code from errors[], not the generic top-level code', () => {
+    const apiError = { code: 'api_response_error', errors: [{ code: 'form_identifier_not_found', message: 'Couldn’t find your account.' }] };
+    expect(clerkErrorCode(apiError)).toBe('form_identifier_not_found');
+    expect(isNewEmail(apiError)).toBe(true);
+  });
+
+  it('falls back to the top-level code, and is false for other errors', () => {
+    expect(clerkErrorCode({ code: 'network_error' })).toBe('network_error');
+    expect(isNewEmail({ errors: [{ code: 'form_code_incorrect' }] })).toBe(false);
+    expect(isNewEmail(null)).toBe(false);
+  });
+});
