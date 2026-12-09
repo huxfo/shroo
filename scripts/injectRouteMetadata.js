@@ -91,8 +91,9 @@ function shopMeta(routeKey, shops) {
 }
 
 /** The home description is the one piece of copy that actually goes stale — built from the live store count, never a hand-typed list of names. */
-function homeDescription(retailerCount) {
-  return `Shop ${retailerCount} independent UK clothing shops in one place, Manchester first. Prices and stock are checked live with each shop, and you buy direct on the shop's own site.`;
+// Matches SHARE_LINE in constants/positioning.ts (Sam's words for a shared link).
+function homeDescription() {
+  return 'shop at every retailer in one place';
 }
 
 /**
@@ -102,7 +103,7 @@ function homeDescription(retailerCount) {
  */
 function buildRoutes(retailerCount) {
   return withDefaultCanonicalPaths({
-    '/': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: true },
+    '/': { title: 'shroo', description: homeDescription(retailerCount), index: true },
     '/search': {
       title: 'Search — Shroo',
       description: 'Search independent UK clothing shops in one place, with prices and stock checked live with each shop.',
@@ -204,7 +205,7 @@ function buildRoutes(retailerCount) {
     // literally contains "(tabs)"), present only because the static
     // exporter writes one file per route-tree node. Canonicalise to the
     // real path rather than index them as if they were their own page.
-    '/(tabs)': { title: 'Shroo · every retailer, all in one place', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
+    '/(tabs)': { title: 'shroo', description: homeDescription(retailerCount), index: false, canonicalPath: '/' },
     '/(tabs)/profile': { title: 'Your profile — Shroo', description: 'Your Shroo profile.', index: false, canonicalPath: '/profile' },
     '/(tabs)/wardrobe': {
       title: 'Your wardrobe — Shroo',
@@ -269,7 +270,10 @@ function applyMetadataToHtml(html, meta) {
   // doesn't reliably fall back to the real one and shows the bare URL in
   // the tab instead. Deleted outright so exactly one <title> survives.
   out = out.replace(/<title[^>]*><\/title>/g, '');
-  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`);
+  // The tab itself is all lower case with a "·", matching what app/_layout.tsx
+  // sets after load; link previews (og/twitter below) keep the full title.
+  const tabTitle = meta.title.replace(/ — Shroo$/, ' · shroo').toLowerCase();
+  out = out.replace(/<title>[^<]*<\/title>/, `<title>${esc(tabTitle)}</title>`);
 
   out = out.replace(/<meta name="description" content="[^"]*"\/>/, `<meta name="description" content="${esc(meta.description)}"/>`);
   out = out.replace(/<meta property="og:title" content="[^"]*"\/>/, `<meta property="og:title" content="${esc(meta.title)}"/>`);

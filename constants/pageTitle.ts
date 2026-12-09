@@ -10,7 +10,7 @@ import { Platform } from 'react-native';
 export function usePageTitle(title: string | undefined): void {
   useEffect(() => {
     if (Platform.OS !== 'web' || !title) return;
-    document.title = `${title} · Shroo`;
+    document.title = `${title} · shroo`.toLowerCase(); // lower case, like every tab title
   }, [title]);
 }
 

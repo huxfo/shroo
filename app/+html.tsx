@@ -1,8 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { ReactNode } from 'react';
 
-import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
-import { siteDescription } from '@/constants/positioning';
+import { SHARE_LINE } from '@/constants/positioning';
 
 /**
  * Web-only root HTML, wrapping every statically-exported page
@@ -52,9 +51,9 @@ const SITE_URL = 'https://shroo.uk';
 // route *except* the five public ones `scripts/injectRouteMetadata.js`
 // overwrites after export — see that file for the per-route versions and
 // why this one file can't do per-route metadata on its own.
-const TITLE = 'Shroo · every retailer, all in one place';
+const TITLE = 'shroo';
 const ICON_VERSION = '3';
-const DESCRIPTION = siteDescription(SHOPIFY_STORES.length);
+const DESCRIPTION = SHARE_LINE;
 
 export default function Root({ children }: { children: ReactNode }) {
   return (
