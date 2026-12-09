@@ -163,7 +163,7 @@ function EmailCodeSignIn() {
           accessibilityLabel="email"
         />
         <ErrorNote text={error} />
-        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={sendCode} disabled={busy} size="lg" full arrow={!busy} accessibilityLabel="send sign-in code" />
+        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={sendCode} disabled={busy} arrow={!busy} accessibilityLabel="send sign-in code" />
         <Text style={s.small}>
           new here? the same code makes your profile. by carrying on you agree to the{' '}
           <Text style={s.smallLink} onPress={() => router.push('/terms')} accessibilityRole="link">
@@ -195,7 +195,7 @@ function EmailCodeSignIn() {
         accessibilityLabel="6-digit code"
       />
       <ErrorNote text={error} />
-      <Button label={busy ? 'one moment…' : mode === 'sign-up' ? 'make my profile' : 'sign in'} onPress={verify} disabled={busy} size="lg" full arrow={!busy} />
+      <Button label={busy ? 'one moment…' : mode === 'sign-up' ? 'make my profile' : 'sign in'} onPress={verify} disabled={busy} arrow={!busy} />
       <TextLink
         back
         label="use a different email"
