@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BootSplash } from '@/components/BootSplash';
 import { Notice } from '@/components/Notice';
 import { StorageNotice } from '@/components/StorageNotice';
+import { AskPrompt } from '@/components/AskPrompt';
 import { ConsentBanner } from '@/components/ConsentBanner';
 import { WardrobePickerProvider } from '@/components/WardrobePicker';
 import { SiteHeader } from '@/components/web/SiteHeader';
@@ -215,6 +216,7 @@ function ThemedNavigator() {
       </View>
       {introDone && <StorageNotice />}
       {introDone && <ConsentBanner />}
+      {introDone && <AskPrompt />}
       <Notice />
       {!introDone && <BootSplash onDone={() => setIntroDone(true)} />}
     </>

@@ -14,7 +14,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  * `SHOPIFY_STORES.length` rather than hand-typed — the "in the app" section
  * used to name five retailers against twenty-seven real ones.
  */
-const LAST_UPDATED = '5 December 2026';
+const LAST_UPDATED = '9 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
 // The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
@@ -54,7 +54,7 @@ export function PrivacyPage() {
           Advertising) so that shroo can earn a commission if you buy, but only if you’ve said yes to affiliate links on the cookie banner. the network records that you followed the link, usually with a cookie on its own site, under its own privacy policy. it doesn’t cost you anything.
         </P>
         <P>
-          beyond that and the two forms below, this site doesn’t collect anything from you — no analytics, no advertising trackers — though whoever hosts this site may keep basic server logs (like any website
+          beyond that, the two forms below and our occasional questions, this site doesn’t collect anything from you — no analytics, no advertising trackers — though whoever hosts this site may keep basic server logs (like any website
           does) that we don’t control.
         </P>
       </InfoSection>
@@ -79,9 +79,17 @@ export function PrivacyPage() {
         <P>if we don’t list your shop, we delete the application within 12 months. if we do, we keep your details for as long as you’re listed.</P>
       </InfoSection>
 
+      <InfoSection title="if you answer one of our quick questions">
+        <P>
+          now and then, a small box in the corner may ask you one short question, like which shop you’d like to see on shroo. answering is up to you. we save only your answer, the question and the page you
+          were on, with no name, email or other way to tell who wrote it, and use the answers to decide what to add to shroo. this browser keeps a note of which questions you’ve answered or closed, so we don’t
+          keep asking. it stays on your device.
+        </P>
+      </InfoSection>
+
       <InfoSection title="where your details are kept">
         <P>
-          both forms save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
+          both forms, and answers to our questions, save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
           when it does, it uses the safeguards UK data protection law requires. we never sell your details or share them with the shops or anyone else.
         </P>
         <P>

@@ -6,6 +6,13 @@ Two forms on shroo.uk, both saved in Cloudflare and both emailed to contact@shro
 | --- | --- | --- | --- |
 | Shoppers join the email list | `/join`, the end of the home page | D1 table `subscribers` | `functions/api/subscribe.ts` |
 | Independent shops apply to be listed | `/list-your-shop` | D1 table `shop_applications` | `functions/api/apply.ts` |
+| Shoppers answer the one-off question pop-up | any page (bottom corner) | D1 table `survey_answers` | `functions/api/answer.ts` |
+
+The question pop-up (`components/AskPrompt.tsx`) asks three short questions now and then, at random:
+at most one a visit, never on the first page, 3–7 days apart, and a question closed with the cross waits
+7 days, then 14, 28… before it comes back. Answered questions never return. Never on forms or legal pages,
+nor while the cookie banner is up. Timing is in `constants/survey.ts`; the questions are in
+`functions/_lib/survey.ts`. Answers are anonymous and don't trigger an email.
 
 What each form asks, and the consent wording saved with every record, is in
 `functions/_lib/forms.ts` (the website's forms import the same text, so what
@@ -47,7 +54,7 @@ addresses verified in Email Routing → Destination addresses. Set the Worker's
 
 ## Seeing who signed up
 
-- **Download a spreadsheet:** open `https://shroo.uk/api/admin/export?list=subscribers` (or `?list=shops`).
+- **Download a spreadsheet:** open `https://shroo.uk/api/admin/export?list=subscribers` (or `?list=shops`, or `?list=answers` for the pop-up's answers).
   Your browser asks for a username (anything) and password (`ADMIN_TOKEN`). Each subscriber row
   includes their personal unsubscribe link, ready for a mail merge.
 - **Look in the dashboard:** D1 → `shroo-signups` → Console, e.g. `SELECT * FROM shop_applications WHERE status = 'new'`.

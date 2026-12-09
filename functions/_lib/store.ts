@@ -1,4 +1,5 @@
 import type { D1Database } from './cf';
+import type { SurveyAnswer } from './survey';
 import { CONSENT_VERSION, SHOP_CONTACT_CONSENT, SHOP_LISTING_CONSENT, SUBSCRIBER_CONSENT, type ShopApplication, type Subscriber } from './forms';
 
 /**
@@ -37,6 +38,14 @@ export const SCHEMA = [
     contact_consent_text TEXT NOT NULL,
     consent_version TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'new',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+  )`,
+  `CREATE TABLE IF NOT EXISTS survey_answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_id TEXT NOT NULL,
+    question TEXT NOT NULL,
+    answer TEXT NOT NULL,
+    page TEXT,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
   )`,
   `CREATE TABLE IF NOT EXISTS submission_log (
@@ -135,4 +144,9 @@ export async function removeSubscriber(db: D1Database, token: string): Promise<b
   if (!/^[0-9a-f]{48}$/.test(token)) return false;
   const res = await db.prepare('DELETE FROM subscribers WHERE unsubscribe_token = ?').bind(token).run();
   return (res.meta.changes ?? 0) > 0;
+}
+
+/** Saves one answer from the question pop-up. Anonymous: no email, name or IP goes with it. */
+export async function addSurveyAnswer(db: D1Database, a: SurveyAnswer): Promise<void> {
+  await db.prepare('INSERT INTO survey_answers (question_id, question, answer, page) VALUES (?, ?, ?, ?)').bind(a.questionId, a.question, a.answer, a.page || null).run();
 }
