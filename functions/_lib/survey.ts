@@ -14,7 +14,7 @@ export const SURVEY_QUESTIONS = [
   // Sam, 9 Dec 2026: the "how's it going" comment, only after about 5 minutes
   // on the site, with room to write more. Replaced "what would make shroo better?".
   // Heading only, empty box (Sam, 9 Dec 2026).
-  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: '', long: true, minMsOnSite: 300_000 },
+  { id: 'thoughts', text: 'tell us what you think, it’s anonymous', placeholder: 'type here', long: true, minMsOnSite: 300_000 },
 ] as const satisfies readonly { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number }[];
 
 export type SurveyQuestion = { id: string; text: string; placeholder: string; long?: boolean; minMsOnSite?: number };
