@@ -33,7 +33,7 @@
 
 import { isClothingOrShoes } from '@/constants/catalog/categories';
 
-import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture } from './catalogData';
+import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture, loadShopCapture, onPartialCapture, rawCaptureVersion } from './catalogData';
 import { SHOPIFY_STORES, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
 
 export type IndexEntry = {
@@ -140,6 +140,8 @@ let cache: IndexEntry[] | null = null;
 /** Whether `cache` was built from the real capture rather than "not loaded yet". */
 let cacheIsReal = false;
 let byId: Map<string, IndexEntry> | null = null;
+/** Which partial list `cache` was built from, while the full one is still on its way. */
+let builtFromVersion = -2;
 
 function buildEntries(raw: unknown[]): IndexEntry[] {
   const seen = new Set<string>();
@@ -158,11 +160,41 @@ function buildEntries(raw: unknown[]): IndexEntry[] {
  */
 export function indexEntries(): IndexEntry[] {
   if (cache && cacheIsReal) return cache;
+  const version = rawCaptureVersion();
+  if (cache && version === builtFromVersion && !isRawCaptureLoaded()) return cache;
   const raw = getRawCaptureSync();
   cache = raw ? buildEntries(raw) : [];
   cacheIsReal = isRawCaptureLoaded();
+  builtFromVersion = version;
   byId = null;
   return cache;
+}
+
+/**
+ * Whether some pieces are in hand before the full list (web only): the starter
+ * file, or the one shop a product link asked for. Enough to show the home feed
+ * or that one product; not enough to say a search found nothing or a piece is
+ * gone — those still wait for `isIndexReady()`.
+ */
+export function hasIndexPreview(): boolean {
+  return isRawCaptureLoaded() || (getRawCaptureSync()?.length ?? 0) > 0;
+}
+
+/** Changes whenever more early pieces arrive; `-1` once the full list is in. For `useSyncExternalStore`. */
+export function indexPreviewVersion(): number {
+  return isRawCaptureLoaded() ? -1 : rawCaptureVersion();
+}
+
+/**
+ * Fetch the shop behind a product id (`cur:<domain>:<n>`, wrapped or not)
+ * ahead of the rest of the list, so a product link opens as soon as that one
+ * shop's file lands. A no-op once everything is loaded.
+ */
+export function preloadEntryShop(id: string | undefined): Promise<void> {
+  if (!id || isRawCaptureLoaded()) return Promise.resolve();
+  const m = /cur:([^:]+):\d+/.exec(id);
+  const store = m ? SHOPIFY_STORES.find((st) => st.domain === m[1]) : undefined;
+  return store ? loadShopCapture(store.retailerId) : Promise.resolve();
 }
 
 export function indexEntry(id: string): IndexEntry | undefined {
@@ -203,6 +235,9 @@ export const subscribeIndexReady = subscribeIndexStatus;
 function notifyStatus(): void {
   for (const listener of statusListeners) listener();
 }
+
+// Early pieces arriving count as a change too, so screens that show a preview re-render.
+onPartialCapture(notifyStatus);
 
 /**
  * Waits for the raw capture (a no-op on native, where it's already there).

@@ -33,7 +33,7 @@ import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
-import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
+import { useCatalogLoadStatus, useCatalogPreviewVersion } from '@/hooks/useCatalogLoadStatus';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useGridColumns, useIsWideWeb } from '@/hooks/useResponsive';
 
@@ -198,12 +198,30 @@ function RealDiscoverScreen() {
     setReloadKey((k) => k + 1);
   }, []);
 
+  // On the website a small starter list lands before the full one, so the
+  // feed can show straight away. Search still waits for everything, so it
+  // never says "nothing matched" about pieces that simply haven't arrived.
+  const previewVersion = useCatalogPreviewVersion();
+  const shownEarly = useRef<TileItem[]>([]);
+
   const { feed, failed } = useMemo<{ feed: TileItem[]; failed: boolean }>(() => {
     try {
-      if (!catalogReady) return { feed: [], failed: false };
-      const items = submitted
+      if (!catalogReady) {
+        if (submitted || previewVersion <= 0) return { feed: [], failed: false };
+        const early = recommendedFeed(searchHistory, MAX_ITEMS);
+        shownEarly.current = early;
+        return { feed: early, failed: false };
+      }
+      let items = submitted
         ? searchProducts(query, { descriptors, limit: MAX_ITEMS })
         : recommendedFeed(searchHistory, MAX_ITEMS);
+      // Keep what was already on screen where it was when the rest arrives,
+      // so the feed doesn't reshuffle under someone's thumb.
+      if (!submitted && shownEarly.current.length) {
+        const early = shownEarly.current;
+        const seen = new Set(early.map((p) => p.id));
+        items = [...early, ...items.filter((p) => !seen.has(p.id))].slice(0, MAX_ITEMS);
+      }
       return { feed: items, failed: false };
     } catch (e) {
       // `query` itself never goes in `detail` — it's what the user typed, not
@@ -212,11 +230,11 @@ function RealDiscoverScreen() {
       return { feed: [], failed: true };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [submitted, query, descriptors, reloadKey, searchHistory, catalogReady]);
+  }, [submitted, query, descriptors, reloadKey, searchHistory, catalogReady, previewVersion]);
 
   // Still downloading the list (web only, briefly) — distinct from a failed
   // download, and from a loaded list that turned out empty.
-  const indexLoading = loadStatus === 'loading' && !failed;
+  const indexLoading = loadStatus === 'loading' && !failed && (submitted || feed.length === 0);
   // Unavailable: the download failed, building the feed threw, or the list
   // loaded but browse came back empty.
   const catalogUnavailable = loadStatus === 'failed' || failed || (catalogReady && !submitted && feed.length === 0);

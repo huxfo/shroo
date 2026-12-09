@@ -10,7 +10,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 let mockStatus: 'loading' | 'ready' | 'failed' = 'failed';
 const mockRetry = jest.fn(async () => {});
 
-jest.mock('@/hooks/useCatalogLoadStatus', () => ({ useCatalogLoadStatus: () => mockStatus }));
+jest.mock('@/hooks/useCatalogLoadStatus', () => ({ useCatalogLoadStatus: () => mockStatus, useCatalogPreviewVersion: () => 0 }));
 jest.mock('@/constants/catalog', () => ({ ...jest.requireActual('@/constants/catalog'), retryCatalog: () => mockRetry() }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }),

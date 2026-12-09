@@ -27,3 +27,16 @@ export function isRawCaptureLoaded(): boolean {
 export function loadRawCapture(): Promise<unknown[]> {
   return Promise.resolve(RAW as unknown[]);
 }
+
+/** Native has the whole list from the start, so there's never a partial one. */
+export function onPartialCapture(_listener: () => void): () => void {
+  return () => {};
+}
+
+export function rawCaptureVersion(): number {
+  return -1;
+}
+
+export function loadShopCapture(_retailerId: string): Promise<void> {
+  return Promise.resolve();
+}
