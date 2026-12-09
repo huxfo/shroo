@@ -126,8 +126,8 @@ describe('the website loader (catalogData.web) after a failure', () => {
     expect(mod.isRawCaptureLoaded()).toBe(false);
     up = true;
     await expect(mod.loadRawCapture()).resolves.toEqual(SAMPLE);
-    // Per-shop files first (the index answers but lists none here), then the single-file list.
-    expect(urls).toEqual(['/catalog/index.json', '/curated-products.json', '/catalog/index.json', '/curated-products.json']);
+    // The starter file and the per-shop index first, then the single-file list.
+    expect(urls).toEqual(['/catalog/starter.json', '/catalog/index.json', '/curated-products.json', '/catalog/starter.json', '/catalog/index.json', '/curated-products.json']);
   });
 
   it('with the server down, a retry still tries the server first, then falls back to the bundled list', async () => {
@@ -140,13 +140,56 @@ describe('the website loader (catalogData.web) after a failure', () => {
     await expect(mod.loadRawCapture()).resolves.toEqual(SAMPLE);
     expect(urls).toEqual([
       'https://api.shroo.example/catalog/capture',
+      '/catalog/starter.json',
       '/catalog/index.json',
       '/curated-products.json',
       'https://api.shroo.example/catalog/capture',
+      '/catalog/starter.json',
       '/catalog/index.json',
       '/curated-products.json',
     ]);
     warn.mockRestore();
+  });
+});
+
+describe('the website loader (catalogData.web) head starts', () => {
+  const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
+  const row = (domain: string, n: number, images = 1) => ({ id: `${domain}:${n}`, brand: 'X', name: `piece ${n}`, url: `https://${domain}/products/p${n}`, images: Array.from({ length: images }, (_, i) => `https://cdn/${n}-${i}.jpg`) });
+
+  function loader() {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url === '/catalog/index.json') return ok({ shops: [{ id: 'a', file: 'a.json' }, { id: 'b', file: 'b.json' }] });
+      if (url === '/catalog/starter.json') return ok([row('a.com', 1), row('b.com', 2)]);
+      if (url === '/catalog/a.json') return ok([row('a.com', 1, 3), row('a.com', 3, 3)]);
+      if (url === '/catalog/b.json') {
+        await gate;
+        return ok([row('b.com', 2, 3)]);
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as unknown as Response;
+    }) as unknown as typeof fetch;
+    let mod!: typeof import('@/constants/catalog/live/catalogData.web');
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('../../constants/catalog/live/catalogData.web');
+    });
+    return { mod, release };
+  }
+
+  it('shows the starter pieces before the full list, and a linked shop's full rows replace them', async () => {
+    const { mod, release } = loader();
+    const full = mod.loadRawCapture();
+    await mod.loadShopCapture('a');
+    const early = mod.getRawCaptureSync() as { id: string; images: string[] }[];
+    expect(mod.isRawCaptureLoaded()).toBe(false);
+    expect(early.map((r) => r.id).sort()).toEqual(['a.com:1', 'a.com:3', 'b.com:2']);
+    expect(early.find((r) => r.id === 'a.com:1')?.images).toHaveLength(3);
+    release();
+    await full;
+    expect(mod.isRawCaptureLoaded()).toBe(true);
+    expect((mod.getRawCaptureSync() as unknown[]).length).toBe(3);
   });
 });
 

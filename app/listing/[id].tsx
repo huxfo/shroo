@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LOGO_BAR_H } from '@/components/web/LogoBar';
-import { getRetailer, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
+import { getRetailer, preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
 import { fitCues } from '@/constants/fit/descriptionCues';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
@@ -28,7 +28,7 @@ import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/t
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
-import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
+import { useCatalogLoadStatus, useCatalogPreviewVersion } from '@/hooks/useCatalogLoadStatus';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { usePageScroll } from '@/hooks/usePageScroll';
 import { headingLevel } from '@/constants/a11y';
@@ -65,8 +65,15 @@ export default function ListingScreen() {
   // opened cold must wait for it rather than report the piece as missing.
   const loadStatus = useCatalogLoadStatus();
   const catalogReady = loadStatus === 'ready';
+  // Don't wait for every shop: fetch this piece's own shop first, so a shared
+  // link opens as soon as that one small file arrives.
+  const previewVersion = useCatalogPreviewVersion();
+  useEffect(() => {
+    void preloadCatalogEntry(id);
+  }, [id]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const known = useMemo<Listing | null>(() => resolveProduct(id) ?? null, [id, items, catalogReady]);
+  const known = useMemo<Listing | null>(() => resolveProduct(id) ?? null, [id, items, catalogReady, previewVersion]);
+  const knownNow = !!known;
 
   // Ask the shop about this exact product as the screen opens. Everything
   // trust-sensitive below — price, which sizes can be bought, the fabric — comes
@@ -76,8 +83,8 @@ export default function ListingScreen() {
   // opened cold on the website), the lookup finds nothing, is recorded as a
   // failed check and is never asked again — "price not confirmed" forever.
   useEffect(() => {
-    if (id && catalogReady) verify([id]);
-  }, [id, verify, catalogReady]);
+    if (id && (catalogReady || knownNow)) verify([id]);
+  }, [id, verify, catalogReady, knownNow]);
 
   // "You may also like" — similar pieces, checked with their shops too so the
   // prices shown are real ones.

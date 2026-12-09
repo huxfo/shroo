@@ -115,6 +115,26 @@ function panelPhotos(shops) {
   return out;
 }
 
+/** Pieces per shop in the starter file. */
+export const STARTER_PER_SHOP = 30;
+const STARTER_FIELDS = ['id', 'brand', 'name', 'url', 'images', 'type', 'gender', 'createdAt', 'price', 'currency'];
+
+/**
+ * A small first file for the website (`public/catalog/starter.json`): each
+ * shop's newest pieces, trimmed to what a feed tile needs (one photo; a product page reads its shop's full file), so the home page
+ * can show a feed before the full catalogue arrives.
+ */
+export function starterPieces(shops) {
+  return shops.flatMap((s) => {
+    const pieces = JSON.parse(readFileSync(join(DIR, s.file), 'utf8'));
+    return pieces
+      .filter((p) => !NOT_A_COVER.test(p.name ?? ''))
+      .sort((a, b) => (Date.parse(b.createdAt ?? '') || 0) - (Date.parse(a.createdAt ?? '') || 0))
+      .slice(0, STARTER_PER_SHOP)
+      .map((p) => ({ ...Object.fromEntries(STARTER_FIELDS.filter((k) => p[k] !== undefined && p[k] !== null).map((k) => [k, p[k]])), images: p.images?.slice(0, 1) }));
+  });
+}
+
 async function main() {
   const indexFile = join(DIR, 'index.json');
   const previous = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { shops: [] };
@@ -138,8 +158,9 @@ async function main() {
     }
   }
   // Shops no longer shown leave the catalogue completely.
-  const keep = new Set(shops.map((s) => s.file).concat('index.json'));
+  const keep = new Set(shops.map((s) => s.file).concat('index.json', 'starter.json'));
   for (const f of readdirSync(DIR)) if (f.endsWith('.json') && !keep.has(f)) unlinkSync(join(DIR, f));
+  writeFileSync(join(DIR, 'starter.json'), JSON.stringify(starterPieces(shops)));
   writeFileSync(indexFile, JSON.stringify({ builtAt: new Date().toISOString(), shops, panels: panelPhotos(shops) }, null, 1));
   // The phone app bundles one combined file (`constants/catalog/live/catalogData.ts`); keep it in step.
   const combined = shops.flatMap((s) => JSON.parse(readFileSync(join(DIR, s.file), 'utf8')).slice(0, COMBINED_PER_SHOP));

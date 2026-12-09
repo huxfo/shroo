@@ -46,7 +46,7 @@ it('loads one small file per shop when no server is configured', async () => {
           : reply(200, BUNDLED_LIST),
   );
   expect(await load()).toEqual([...SHOP_A, ...SHOP_B]);
-  expect(urls).toEqual(['/catalog/index.json', '/catalog/shop-a.json', '/catalog/shop-b.json']);
+  expect(urls).toEqual(['/catalog/starter.json', '/catalog/index.json', '/catalog/shop-a.json', '/catalog/shop-b.json']);
 });
 
 it('leaves out a shop whose file fails, rather than failing the page', async () => {

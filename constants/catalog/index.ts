@@ -39,6 +39,9 @@ export {
   subscribeIndexStatus as subscribeCatalogIndexReady,
   indexLoadStatus as catalogLoadStatus,
   subscribeIndexStatus as subscribeCatalogLoadStatus,
+  hasIndexPreview as hasCatalogPreview,
+  indexPreviewVersion as catalogPreviewVersion,
+  preloadEntryShop as preloadCatalogEntry,
   type IndexLoadStatus as CatalogLoadStatus,
 } from './live/index';
 
