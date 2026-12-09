@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import type { Context, D1Database, D1PreparedStatement, Env } from '@/functions/_lib/cf';
 import { authorised, csvCell, onRequestGet as exportGet } from '@/functions/api/admin/export';
+import { onRequestPost as answer } from '@/functions/api/answer';
 import { onRequestPost as apply } from '@/functions/api/apply';
 import { onRequestPost as subscribe } from '@/functions/api/subscribe';
 import { onRequestGet as unsubscribeGet, onRequestPost as unsubscribePost } from '@/functions/api/unsubscribe';
@@ -189,5 +190,36 @@ describe('/api/admin/export', () => {
     expect(csvCell('+1')).toBe(`"'+1"`);
     expect(csvCell('a "b"')).toBe('"a ""b"""');
     expect(csvCell(null)).toBe('""');
+  });
+});
+
+describe('/api/answer', () => {
+  it('saves an anonymous answer with the question wording, and sends no email', async () => {
+    const res = await answer(post('/api/answer', { questionId: 'shop-wish', answer: '  Oi Polloi  ', page: '/search' }));
+    expect(await res.json()).toEqual({ ok: true });
+    await Promise.all(pending);
+    const row = await env.SIGNUPS_DB!.prepare('SELECT * FROM survey_answers').first<Record<string, string>>();
+    expect(row).toMatchObject({ question_id: 'shop-wish', question: 'what shop would you like to see on shroo?', answer: 'Oi Polloi', page: '/search' });
+    expect(sent).toHaveLength(0);
+  });
+
+  it('refuses an unknown question or an empty answer', async () => {
+    expect((await answer(post('/api/answer', { questionId: 'nope', answer: 'x' }))).status).toBe(400);
+    expect((await answer(post('/api/answer', { questionId: 'shop-wish', answer: '   ' }))).status).toBe(400);
+    expect((await answer(post('/api/answer', { questionId: 'shop-wish', answer: 'x'.repeat(501) }))).status).toBe(400);
+  });
+
+  it('refuses another site posting', async () => {
+    const res = await answer(post('/api/answer', { questionId: 'shop-wish', answer: 'x' }, { headers: { origin: 'https://evil.example' } }));
+    expect(res.status).toBe(403);
+  });
+
+  it('turns up in the export as its own list', async () => {
+    await answer(post('/api/answer', { questionId: 'shop-wish', answer: '=HYPERLINK("x")' }));
+    const res = await exportGet(ctx('/api/admin/export?list=answers', { headers: { authorization: `Basic ${btoa('sam:a-long-enough-admin-token')}` } }));
+    const csv = await res.text();
+    expect(res.headers.get('content-disposition')).toContain('shroo-answers-');
+    expect(csv).toContain('"question","answer","page"');
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
   });
 });

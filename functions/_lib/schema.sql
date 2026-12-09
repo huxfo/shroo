@@ -39,3 +39,12 @@ CREATE TABLE IF NOT EXISTS submission_log (
   );
 
 CREATE INDEX IF NOT EXISTS submission_log_key ON submission_log (key, created_at);
+
+CREATE TABLE IF NOT EXISTS survey_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  question_id TEXT NOT NULL,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  page TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+);
