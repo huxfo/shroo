@@ -132,7 +132,7 @@ export function PrivacyPage() {
       <InfoSection title="who is responsible">
         <P>
           {OPERATOR.name ? `${OPERATOR.name},` : 'shroo'} is responsible for the information described here.{OPERATOR.address ? ` postal address: ${OPERATOR.address}.` : ''}
-          {OPERATOR.icoNumber ? ` registered with the Information Commissioner’s Office, number ${OPERATOR.icoNumber}.` : ''} you can ask what we hold about you, to correct it, or for it to be deleted, at any time,
+          {OPERATOR.icoNumber ? ` ICO registration number: ${OPERATOR.icoNumber}.` : ''} you can ask what we hold about you, to correct it, or for it to be deleted, at any time,
           and you can complain to the ICO (ico.org.uk) if you’re unhappy with how we handle it.
         </P>
       </InfoSection>
