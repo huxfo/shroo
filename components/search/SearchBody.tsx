@@ -150,7 +150,7 @@ export function SearchBody({
               style={s.tagInput}
               value={tagDraft}
               onChangeText={setTagDraft}
-              placeholder="add a detail — cropped, size m, linen"
+              placeholder="add a detail, like cropped, size m, linen"
               placeholderTextColor={c.textFaint}
               autoCapitalize="none"
               returnKeyType="done"
@@ -207,7 +207,7 @@ export function SearchBody({
               ))}
             </View>
             <View style={[s.column, wide && s.columnWide]}>
-              <Heading>{pieces.length > 0 ? 'pieces' : ready ? 'no pieces match that yet — try fewer words' : 'loading the shops…'}</Heading>
+              <Heading>{pieces.length > 0 ? 'pieces' : ready ? 'no pieces match that yet, try fewer words' : 'loading the shops…'}</Heading>
               <View style={s.pieces}>
                 {pieces.map((p, i) => (
                   <Pressable
@@ -321,7 +321,7 @@ export function SearchBody({
                   <TuneIcon size={17} color={Brand.red} />
                 </View>
                 <Text style={s.fitText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  add your sizes — we’ll pick yours on every piece
+                  add your sizes, we’ll pick yours on every piece
                 </Text>
                 <ChevronIcon direction="right" size={16} color={c.textDim} />
               </Pressable>

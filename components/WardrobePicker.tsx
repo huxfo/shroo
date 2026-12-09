@@ -119,7 +119,7 @@ function WardrobePicker({ product, onClose }: { product: Product; onClose: () =>
             />
             <Button label="create" onPress={() => create(name)} disabled={!trimmed} accessibilityLabel="create wardrobe and add this" />
           </View>
-          {trimmed.length > 0 && categoryExists(trimmed) && <Text style={s.hint}>you already have this one — it’ll go in there.</Text>}
+          {trimmed.length > 0 && categoryExists(trimmed) && <Text style={s.hint}>you already have this one, it’ll go in there.</Text>}
           {suggestions.length > 0 && (
             <View style={s.chips}>
               {suggestions.map((sug) => (

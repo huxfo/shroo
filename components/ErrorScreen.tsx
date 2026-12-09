@@ -49,7 +49,7 @@ const PRESET: Record<Variant, { icon: (color: string) => ReactNode; title: strin
   error: {
     icon: (color) => <AlertIcon size={30} color={color} />,
     title: 'something went sideways',
-    message: 'that screen hit a snag. it’s not you — try again, and if it keeps happening, restart the app.',
+    message: 'that screen hit a snag. it’s not you, try again, and if it keeps happening, restart the app.',
   },
   offline: {
     icon: (color) => <OfflineIcon size={30} color={color} />,

@@ -68,7 +68,7 @@ export default function WardrobeScreen() {
                 wardrobe
               </Display>
               <Text style={s.sub}>
-                {empty ? 'save pieces from any shop, sort them into wardrobes, buy a whole wardrobe at once.' : `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${describeTotal(total)}`}
+                {empty ? 'save pieces from any shop, sort them into wardrobes, then fill each shop’s basket in one go.' : `${items.length} ${items.length === 1 ? 'item' : 'items'} · ${describeTotal(total)}`}
               </Text>
               {inAppBrowser && <Text style={s.sub}>you’re in an app’s own browser. open shroo in Safari or Chrome to keep your wardrobe.</Text>}
             </View>
@@ -100,7 +100,7 @@ export default function WardrobeScreen() {
                   style={s.addInput}
                   value={name}
                   onChangeText={setName}
-                  placeholder="name a wardrobe — winter clothes, wedding outfit…"
+                  placeholder="name a wardrobe, like winter clothes"
                   placeholderTextColor={c.textFaint}
                   autoFocus
                   returnKeyType="done"
@@ -138,8 +138,8 @@ export default function WardrobeScreen() {
                   start a wardrobe
                 </Display>
                 <Text style={s.lede}>
-                  make a wardrobe for anything — this winter, a wedding, a trip — and name it whatever you like. then tap the little wardrobe icon on
-                  any piece from any shop to add it. when you’re ready, buy the whole wardrobe in one go.
+                  make a wardrobe for anything, like this winter, a wedding or a trip, and name it whatever you like. then tap the little wardrobe icon on
+                  any piece from any shop to add it. when you’re ready, buy the lot, one shop at a time.
                 </Text>
               </View>
               <View style={s.emptyActions}>
@@ -228,7 +228,7 @@ function WardrobeCard({
           <Display size={26} color={Brand.red} lines={1} header={false}>
             {name}
           </Display>
-          <Text style={s.cardMeta}>empty — move things in from here</Text>
+          <Text style={s.cardMeta}>empty, move things in from here</Text>
         </View>
         <ArrowIcon size={20} color={Brand.red} weight={2} />
       </Pressable>

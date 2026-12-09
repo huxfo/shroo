@@ -27,7 +27,7 @@ async function signedInUser({ request, env }: Context): Promise<string | Respons
     const userId = await verifyClerkToken(token, { issuer, allowedOrigins: [origin, 'https://shroo.uk', 'https://www.shroo.uk'] });
     return userId ?? fail(401, 'sign in again.');
   } catch {
-    return fail(503, 'couldn’t check your sign-in just now — try again.');
+    return fail(503, 'couldn’t check your sign-in just now, try again.');
   }
 }
 
@@ -45,7 +45,7 @@ export const onRequestPut: Handler = async (ctx) => {
   if (user instanceof Response) return user;
 
   const text = await ctx.request.text();
-  if (text.length > MAX_BYTES) return fail(413, 'that wardrobe is too big to save — remove a few pieces and try again.');
+  if (text.length > MAX_BYTES) return fail(413, 'that wardrobe is too big to save, remove a few pieces and try again.');
   let body: { baseRev?: unknown; data?: unknown };
   try {
     body = JSON.parse(text);

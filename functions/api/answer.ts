@@ -13,10 +13,10 @@ import { parseSurveyAnswer } from '../_lib/survey';
 export const onRequestPost: Handler = async ({ request, env }) => {
   if (!sameOrigin(request)) return fail(403, 'answer from shroo.uk itself.');
   const db = env.SIGNUPS_DB;
-  if (!db) return fail(503, 'answers aren’t switched on yet — nothing was saved.');
+  if (!db) return fail(503, 'answers aren’t switched on yet, nothing was saved.');
 
   const body = await readJsonObject(request, 4_000);
-  if (!body) return fail(400, 'something went wrong sending that — try again.');
+  if (!body) return fail(400, 'something went wrong sending that, try again.');
   if (isBot(body)) return json({ ok: true });
 
   const parsed = parseSurveyAnswer(body);
@@ -24,7 +24,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
 
   await ensureSchema(db);
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
-  if (!(await underRateLimit(db, await rateKey(ip, 'answer'), 10))) return fail(429, 'thanks — that’s plenty for now.');
+  if (!(await underRateLimit(db, await rateKey(ip, 'answer'), 10))) return fail(429, 'thanks, that’s plenty for now.');
 
   await addSurveyAnswer(db, parsed.value);
   return json({ ok: true });

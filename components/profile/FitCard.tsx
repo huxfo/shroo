@@ -31,7 +31,7 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
         accessible
         accessibilityRole="button"
         accessibilityLabel="describe your fit"
-        accessibilityHint="opens your fit profile — style, body and measurements">
+        accessibilityHint="opens your fit profile, style, body and measurements">
         {({ hovered }) => (
           <>
             <View style={s.labelRow}>
@@ -42,7 +42,7 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
             </View>
             <Text style={s.redTitle}>describe your fit</Text>
             <Text style={s.redSub}>
-              your usual sizes or your measurements. once a shop confirms your size isn’t in stock, that item drops out of your feed — give it either
+              your usual sizes or your measurements. once a shop confirms your size isn’t in stock, that item drops out of your feed, give it either
               one and it starts working straight away.
             </Text>
             <View style={s.redGo}>

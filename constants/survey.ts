@@ -134,8 +134,8 @@ export async function sendAnswer(input: { questionId: string; answer: string; pa
     });
     const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
     if (res.ok && data?.ok) return { ok: true };
-    return { ok: false, error: data?.error ?? 'something went wrong on our end — try again in a bit.' };
+    return { ok: false, error: data?.error ?? 'something went wrong on our end, try again in a bit.' };
   } catch {
-    return { ok: false, error: 'couldn’t reach the server — check your connection and try again.' };
+    return { ok: false, error: 'couldn’t reach the server, check your connection and try again.' };
   }
 }

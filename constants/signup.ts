@@ -40,9 +40,9 @@ async function post(path: string, body: Record<string, unknown>): Promise<Signup
     const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; field?: string } | null;
     if (res.ok && data?.ok) return { ok: true };
     if (data?.error) return { ok: false, error: data.error, field: data.field };
-    return { ok: false, error: 'something went wrong on our end — try again in a bit.' };
+    return { ok: false, error: 'something went wrong on our end, try again in a bit.' };
   } catch {
-    return { ok: false, error: 'couldn’t reach the server — check your connection and try again.' };
+    return { ok: false, error: 'couldn’t reach the server, check your connection and try again.' };
   }
 }
 
@@ -59,7 +59,7 @@ export type SubscriberInput = {
 /** A shopper joins the email list. Checks the email and consent before touching the network. */
 export async function submitSignup(input: SubscriberInput): Promise<SignupResult> {
   const email = input.email.trim();
-  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email — check it and try again.', field: 'email' };
+  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email, check it and try again.', field: 'email' };
   if (!input.consent) return { ok: false, error: 'tick the box to say you’re happy for us to email you.', field: 'consent' };
   const { trap, ...rest } = input;
   return post('/api/subscribe', { ...rest, email, ...(trap ? { [HONEYPOT_FIELD]: trap } : {}) });

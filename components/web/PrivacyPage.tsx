@@ -1,7 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
-import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { OPERATOR } from '@/constants/legal';
 import { Fonts, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
@@ -10,9 +9,8 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  * Plain-English, and specific rather than boilerplate: every claim here is
  * checked against what the app's code actually does (same discipline as
  * `LandingPage.tsx`), not written as generic privacy-policy filler. It is not
- * legal advice, and says so. The retailer count is read from
- * `SHOPIFY_STORES.length` rather than hand-typed — the "in the app" section
- * used to name five retailers against twenty-seven real ones.
+ * legal advice, and says so. There's no public phone app, so the page only
+ * describes the website.
  */
 const LAST_UPDATED = '9 December 2026';
 
@@ -30,22 +28,17 @@ export function PrivacyPage() {
       note={`last updated ${LAST_UPDATED}`}>
       <InfoSection title="what stays with you">
         <P>
-          your wardrobe, fit profile and search history are saved in your browser (or on your phone, in the app) and nowhere else. we never see them linked to you (see “how we count visits” below).
+          your wardrobe, fit profile and search history are saved in your browser and nowhere else. we never see them linked to you (see “how we count visits” below).
         </P>
         <P>
           if you make a profile, your wardrobes are also saved to it so they follow you to other devices. see “if you make a profile” below.
         </P>
-        <P>
-          in the phone app, your device reads prices and stock straight from each of the {SHOPIFY_STORES.length} shops’ own sites, the same as visiting their site directly. that means each shop can see your
-          device’s IP address, as it would if you visited it. we don’t see or store that traffic.
-        </P>
-        <P>we don’t run analytics or ad trackers in the app.</P>
       </InfoSection>
 
       <InfoSection title="on this website">
         <P>
           {VIA_SERVER
-            ? 'on this website, prices, sizes and stock are checked by shroo’s own price checker, which asks each shop on your behalf. your browser only talks to shroo, so the shops don’t see your IP address while you browse. like any website, the server’s hosting provider keeps basic request logs (IP address, time and page) for a short time to keep the service secure.'
+            ? 'on this website, prices, sizes and stock are checked by shroo’s own price checker, which asks each shop on your behalf, so the shops don’t see your IP address from that. product photos and some story pictures load straight from the shops’ own sites and Shopify, so, as with any site that shows their pictures, they can see your IP address when those load. like any website, the server’s hosting provider keeps basic request logs (IP address, time and page) for a short time to keep the service secure.'
             : 'on this website, your browser reads prices, sizes and stock straight from each shop’s own site while you browse, the same as visiting their site directly, so each shop can see your IP address. nothing about that passes through us.'}
         </P>
         <P>

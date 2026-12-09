@@ -104,7 +104,7 @@ export default function PersonalProfile() {
                 <CountUp value={items.length} ms={900} style={s.bigNumber} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
                 <Text style={s.cardSub}>
                   {items.length === 0
-                    ? 'nothing saved yet — tap the hanger on anything you like.'
+                    ? 'nothing saved yet, tap the hanger on anything you like.'
                     : `${items.length === 1 ? 'thing' : 'things'} saved${categories.length ? ` across ${categories.length} ${categories.length === 1 ? 'wardrobe' : 'wardrobes'}` : ''}.`}
                 </Text>
               </>
@@ -113,6 +113,8 @@ export default function PersonalProfile() {
           <AccountLink style={wide && s.dashSide} />
         </View>
 
+        {/* Hidden until it's finished (Sam, 9 Dec 2026): only shows once something's been added. */}
+        {posts.length > 0 && (
         <View style={s.section}>
           <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
             <View style={s.sectionWords}>
@@ -132,7 +134,7 @@ export default function PersonalProfile() {
                 <WardrobeIcon size={28} color={Brand.red} />
               </View>
               <Text style={s.emptyText}>
-                keep a private record of what you’ve bought and where — photo or a quick outfit video, plus the link back to the shop. just for you.
+                keep a private record of what you’ve bought and where, photo or a quick outfit video, plus the link back to the shop. just for you.
               </Text>
               <Button label="add a piece" onPress={add} icon={(color) => <PlusIcon size={17} color={color} weight={2.2} />} style={s.centre} accessibilityLabel="add a piece" />
             </Reveal>
@@ -214,6 +216,7 @@ export default function PersonalProfile() {
             </View>
           )}
         </View>
+        )}
       </View>
       {Platform.OS === 'web' && <SiteFooter />}
     </ScrollView>

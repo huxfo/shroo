@@ -59,7 +59,7 @@ export function StorageNotice() {
           <Text style={s.sub}>
             {hard
               ? 'the unreadable data is backed up on this device. you can start these sections fresh, or leave it and try again later.'
-              : 'the rest was kept — nothing else you need to do.'}
+              : 'the rest was kept, nothing else you need to do.'}
           </Text>
           <View style={s.actions}>
             {hard && (

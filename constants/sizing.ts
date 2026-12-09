@@ -55,11 +55,11 @@ export function checkMeasurement(key: MeasurementKey, raw: string): MeasurementC
   if (n < min) {
     const asCm = Math.round(n * 2.54);
     if (asCm >= min && asCm <= max) {
-      return { ok: false, kind: 'unit', message: `that looks like inches — in cm it’s about ${asCm}`, cm: asCm };
+      return { ok: false, kind: 'unit', message: `that looks like inches, in cm it’s about ${asCm}`, cm: asCm };
     }
-    return { ok: false, kind: 'range', message: `that’s below ${min} cm — measure in centimetres` };
+    return { ok: false, kind: 'range', message: `that’s below ${min} cm, measure in centimetres` };
   }
-  if (n > max) return { ok: false, kind: 'range', message: `that’s above ${max} cm — check the tape is in cm` };
+  if (n > max) return { ok: false, kind: 'range', message: `that’s above ${max} cm, check the tape is in cm` };
 
   return { ok: true, cm: Math.round(n * 10) / 10 };
 }
@@ -127,7 +127,7 @@ export const RETAILER_SIZING: Record<string, RetailerSizing> = {
   'Princess Polly': { note: 'shoppers mostly report true to size', lean: 'true' },
   Edikted: { note: 'often reported small, especially fitted styles', lean: 'small' },
   'White Fox': { note: 'roughly true to size; bodycon styles fit tight', lean: 'true' },
-  'Motel Rocks': { note: 'widely reported to run small — many size up', lean: 'small' },
+  'Motel Rocks': { note: 'widely reported to run small, many size up', lean: 'small' },
   'Oh Polly': { note: 'bodycon and corset styles run very small', lean: 'small' },
   'H&M': { note: 'womenswear tends to run small and varies by line', lean: 'small' },
 };
@@ -277,10 +277,10 @@ export function sizeGuidance(
   const runs: FitLean | undefined = brandNote?.lean;
   const brandCaveat = brandNote
     ? `${signals.brand}: ${brandNote.note}`
-    : `no ${signals.brand ?? 'shop'} size chart in the data — this is a general estimate`;
+    : `no ${signals.brand ?? 'shop'} size chart in the data, this is a general estimate`;
   const runsCaveat =
-    runs === 'small' ? 'shoppers say it runs small — the next size up may be safer'
-    : runs === 'large' ? 'shoppers say it runs big — the next size down may be closer'
+    runs === 'small' ? 'shoppers say it runs small. the next size up may be safer'
+    : runs === 'large' ? 'shoppers say it runs big. the next size down may be closer'
     : null;
 
   // --- measurements path -------------------------------------------------
@@ -299,15 +299,15 @@ export function sizeGuidance(
 
   if (placed) {
     const caveats = [brandCaveat];
-    if (placed.between) caveats.push(`your ${placed.dimension} sits between sizes — ${placed.size} is the nearest`);
+    if (placed.between) caveats.push(`your ${placed.dimension} sits between sizes, ${placed.size} is the nearest`);
     else if (placed.edge) {
       caveats.push(
-        `you’re near the ${placed.neighbour} line — ${placed.edge === 'up' ? 'size up for a looser fit' : 'size down for a fitted look'}`,
+        `you’re near the ${placed.neighbour} line, ${placed.edge === 'up' ? 'size up for a looser fit' : 'size down for a fitted look'}`,
       );
     }
-    if (placed.snapped) caveats.push(`${placed.ideal} would be closest but isn’t in stock — ${placed.size} is nearest`);
+    if (placed.snapped) caveats.push(`${placed.ideal} would be closest but isn’t in stock, ${placed.size} is nearest`);
     const isOnePiece = /dress|gown|jumpsuit|playsuit|romper/.test(opts.title.toLowerCase());
-    if (garment === 'top' && isOnePiece) caveats.push('a one-piece also fits at the hip and length — chest alone is a rough guide');
+    if (garment === 'top' && isOnePiece) caveats.push('a one-piece also fits at the hip and length, chest alone is a rough guide');
     if (runsCaveat) caveats.push(runsCaveat);
 
     const shaky = placed.between || placed.snapped || (garment === 'top' && isOnePiece);
@@ -334,11 +334,11 @@ export function sizeGuidance(
     const norm = u.toUpperCase();
     const listed = inStockCI(stock, norm);
     const caveats = [
-      'this is the size you told us you usually wear — not checked against your measurements or the shop’s chart',
+      'this is the size you told us you usually wear, not checked against your measurements or the shop’s chart',
     ];
     if (brandNote) caveats.push(`${signals.brand}: ${brandNote.note}`);
     if (!listed) caveats.push(`${u} isn’t listed as in stock here`);
-    if (runsCaveat) caveats.push(runsCaveat.split(' — ')[0]);
+    if (runsCaveat) caveats.push(runsCaveat.split('. ')[0]);
 
     return {
       size: norm,
