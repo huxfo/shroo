@@ -8,10 +8,8 @@
  */
 export const TAGLINE = 'every retailer, all in one place';
 
-/** For search engines and link previews (sentence case). */
-export function siteDescription(shopCount: number): string {
-  return `Shop ${shopCount} independent UK clothing shops in one place, Manchester first. Prices and stock are checked live with each shop, and you buy direct on the shop's own site.`;
-}
+/** For search engines and link previews: the line under "shroo" when the site is shared. Sam's words, Dec 2026. */
+export const SHARE_LINE = 'shop at every retailer in one place';
 
 /**
  * The red strip at the top of the home page slides through these, right to
