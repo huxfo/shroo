@@ -11,6 +11,7 @@ import { Dur, Ease, enter, web } from '@/constants/motion';
 import { dueQuestion, goodMoment, markAnswered, markClosed, markShown, readAskState, sendAnswer, visitDelay } from '@/constants/survey';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useIsWideWeb } from '@/hooks/useResponsive';
 import { MAX_ANSWER, type SurveyQuestion } from '@/functions/_lib/survey';
 
 /** How long the thank-you stays before the card leaves on its own. */
@@ -26,6 +27,7 @@ export function AskPrompt() {
   const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  const small = !useIsWideWeb();
   const pathname = usePathname();
   const consent = useAffiliateConsent();
   const consentBannerShowing = consent === undefined && affiliateLinksEnabled();
@@ -95,23 +97,23 @@ export function AskPrompt() {
   };
 
   return (
-    <View style={[s.wrap, { paddingBottom: 16 + insets.bottom }]} pointerEvents="box-none">
-      <View style={[s.card, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, 0, Ease.spring)]} role="dialog" aria-label="a quick question">
+    <View style={[s.wrap, small && s.wrapSmall, { paddingBottom: (small ? 10 : 16) + insets.bottom }]} pointerEvents="box-none">
+      <View style={[s.card, small && s.cardSmall, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, 0, Ease.spring)]} role="dialog" aria-label="a quick question">
         <Pressable
           onPress={() => {
             if (status !== 'done') markClosed(question.id);
             setStatus('gone');
           }}
-          hitSlop={10} style={s.close} accessibilityRole="button" accessibilityLabel="close">
-          <CloseIcon size={15} color={c.textFaint} weight={2.2} />
+          hitSlop={10} style={[s.close, small && s.closeSmall]} accessibilityRole="button" accessibilityLabel="close">
+          <CloseIcon size={small ? 13 : 15} color={c.textFaint} weight={2.2} />
         </Pressable>
         {status === 'done' ? (
-          <Text style={s.thanks} accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+          <Text style={[s.thanks, small && s.textSmall]} accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             thank you.
           </Text>
         ) : (
           <>
-            <Text style={s.question} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            <Text style={[s.question, small && s.textSmall]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               {question.text}
             </Text>
             <View style={s.row}>
@@ -127,10 +129,10 @@ export function AskPrompt() {
                 maxLength={MAX_ANSWER}
                 returnKeyType="send"
                 accessibilityLabel={question.text}
-                style={s.input}
+                style={[s.input, small && s.inputSmall]}
               />
-              <Pressable onPress={send} disabled={status === 'busy'} style={[s.send, status === 'busy' && s.sendBusy]} accessibilityRole="button" accessibilityLabel="send">
-                <ArrowIcon size={17} color={Brand.offWhite} weight={2.4} />
+              <Pressable onPress={send} disabled={status === 'busy'} style={[s.send, small && s.sendSmall, status === 'busy' && s.sendBusy]} accessibilityRole="button" accessibilityLabel="send">
+                <ArrowIcon size={small ? 15 : 17} color={Brand.offWhite} weight={2.4} />
               </Pressable>
             </View>
             <Honeypot value={trap} onChange={setTrap} />
@@ -177,5 +179,13 @@ const makeStyles = (c: Palette) =>
     },
     send: { width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     sendBusy: { opacity: 0.6 },
+    // Phones: a smaller card, so it takes as little of the screen as it can.
+    wrapSmall: { paddingHorizontal: 10 },
+    cardSmall: { maxWidth: 290, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
+    closeSmall: { top: 4, right: 4, width: 28, height: 28 },
+    textSmall: { fontSize: 13.5, lineHeight: 18 },
+    // 16px stops iPhones zooming the page when the box is tapped.
+    inputSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, fontSize: 16 },
+    sendSmall: { width: 36, height: 36, borderRadius: 18 },
     error: { fontFamily: Fonts.sansMedium, fontSize: 13, color: Brand.red },
   });
