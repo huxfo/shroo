@@ -1,357 +1,357 @@
 {
- "builtAt": "2026-12-10T18:19:00.013Z",
+ "builtAt": "2026-12-11T19:42:11.818Z",
  "shops": [
   {
    "id": "jigsaw",
    "file": "jigsaw.json",
    "count": 700,
-   "readAt": "2026-12-10T18:13:22.963Z"
+   "readAt": "2026-12-11T19:36:10.457Z"
   },
   {
    "id": "percival",
    "file": "percival.json",
-   "count": 581,
-   "readAt": "2026-12-10T18:13:29.752Z"
+   "count": 580,
+   "readAt": "2026-12-11T19:36:17.555Z"
   },
   {
    "id": "killstar",
    "file": "killstar.json",
    "count": 700,
-   "readAt": "2026-12-10T18:13:35.325Z"
+   "readAt": "2026-12-11T19:36:23.357Z"
   },
   {
    "id": "disturbia",
    "file": "disturbia.json",
    "count": 700,
-   "readAt": "2026-12-10T18:13:46.431Z"
+   "readAt": "2026-12-11T19:36:35.445Z"
   },
   {
    "id": "kates-clothing",
    "file": "kates-clothing.json",
    "count": 700,
-   "readAt": "2026-12-10T18:13:58.152Z"
+   "readAt": "2026-12-11T19:36:47.352Z"
   },
   {
    "id": "punk-rock-shop",
    "file": "punk-rock-shop.json",
    "count": 700,
-   "readAt": "2026-12-10T18:14:10.638Z"
+   "readAt": "2026-12-11T19:36:59.996Z"
   },
   {
    "id": "rollersnakes",
    "file": "rollersnakes.json",
    "count": 700,
-   "readAt": "2026-12-10T18:14:20.881Z"
+   "readAt": "2026-12-11T19:37:10.413Z"
   },
   {
    "id": "represent",
    "file": "represent.json",
    "count": 700,
-   "readAt": "2026-12-10T18:14:30.058Z"
+   "readAt": "2026-12-11T19:37:20.023Z"
   },
   {
    "id": "private-white-vc",
    "file": "private-white-vc.json",
-   "count": 125,
-   "readAt": "2026-12-10T18:14:32.740Z"
+   "count": 124,
+   "readAt": "2026-12-11T19:37:22.920Z"
   },
   {
    "id": "oi-polloi",
    "file": "oi-polloi.json",
    "count": 700,
-   "readAt": "2026-12-10T18:14:43.625Z"
+   "readAt": "2026-12-11T19:37:33.693Z"
   },
   {
    "id": "lucy-and-yak",
    "file": "lucy-and-yak.json",
    "count": 249,
-   "readAt": "2026-12-10T18:14:44.456Z"
+   "readAt": "2026-12-11T19:37:34.758Z"
   },
   {
    "id": "lazy-oaf",
    "file": "lazy-oaf.json",
-   "count": 270,
-   "readAt": "2026-12-10T18:14:55.356Z"
+   "count": 268,
+   "readAt": "2026-12-11T19:37:46.381Z"
   },
   {
    "id": "damson-madder",
    "file": "damson-madder.json",
-   "count": 364,
-   "readAt": "2026-12-10T18:14:57.624Z"
+   "count": 687,
+   "readAt": "2026-12-11T19:37:50.675Z"
   },
   {
    "id": "nobodys-child",
    "file": "nobodys-child.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:09.040Z"
+   "readAt": "2026-12-11T19:38:02.728Z"
   },
   {
    "id": "never-fully-dressed",
    "file": "never-fully-dressed.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:15.423Z"
+   "readAt": "2026-12-11T19:38:09.796Z"
   },
   {
    "id": "thought",
    "file": "thought.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:20.810Z"
+   "readAt": "2026-12-11T19:38:15.389Z"
   },
   {
    "id": "rokit",
    "file": "rokit.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:32.046Z"
+   "readAt": "2026-12-11T19:38:26.750Z"
   },
   {
    "id": "wax-london",
    "file": "wax-london.json",
-   "count": 506,
-   "readAt": "2026-12-10T18:15:36.430Z"
+   "count": 505,
+   "readAt": "2026-12-11T19:38:31.719Z"
   },
   {
    "id": "oliver-spencer",
    "file": "oliver-spencer.json",
    "count": 479,
-   "readAt": "2026-12-10T18:15:41.247Z"
+   "readAt": "2026-12-11T19:38:37.553Z"
   },
   {
    "id": "folk",
    "file": "folk.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:52.436Z"
+   "readAt": "2026-12-11T19:38:50.277Z"
   },
   {
    "id": "albam",
    "file": "albam.json",
    "count": 61,
-   "readAt": "2026-12-10T18:15:52.697Z"
+   "readAt": "2026-12-11T19:38:50.565Z"
   },
   {
    "id": "finisterre",
    "file": "finisterre.json",
    "count": 700,
-   "readAt": "2026-12-10T18:15:58.189Z"
+   "readAt": "2026-12-11T19:38:56.525Z"
   },
   {
    "id": "sugarhill-brighton",
    "file": "sugarhill-brighton.json",
-   "count": 211,
-   "readAt": "2026-12-10T18:15:58.869Z"
+   "count": 212,
+   "readAt": "2026-12-11T19:38:57.335Z"
   },
   {
    "id": "soot-and-ty",
    "file": "soot-and-ty.json",
    "count": 76,
-   "readAt": "2026-12-10T18:15:59.227Z"
+   "readAt": "2026-12-11T19:38:57.726Z"
   },
   {
    "id": "stuart-trevor",
    "file": "stuart-trevor.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:08.050Z"
+   "readAt": "2026-12-11T19:39:07.113Z"
   },
   {
    "id": "second-stories",
    "file": "second-stories.json",
    "count": 144,
-   "readAt": "2026-12-10T18:16:09.026Z"
+   "readAt": "2026-12-11T19:39:07.887Z"
   },
   {
    "id": "busby-and-fox",
    "file": "busby-and-fox.json",
-   "count": 293,
-   "readAt": "2026-12-10T18:16:11.123Z"
+   "count": 319,
+   "readAt": "2026-12-11T19:39:10.287Z"
   },
   {
    "id": "aym-studio",
    "file": "aym-studio.json",
    "count": 89,
-   "readAt": "2026-12-10T18:16:11.378Z"
+   "readAt": "2026-12-11T19:39:10.873Z"
   },
   {
    "id": "peregrine",
    "file": "peregrine.json",
-   "count": 97,
-   "readAt": "2026-12-10T18:16:11.733Z"
+   "count": 100,
+   "readAt": "2026-12-11T19:39:11.235Z"
   },
   {
    "id": "bee-inspired",
    "file": "bee-inspired.json",
-   "count": 404,
-   "readAt": "2026-12-10T18:16:14.204Z"
+   "count": 393,
+   "readAt": "2026-12-11T19:39:13.793Z"
   },
   {
    "id": "baukjen",
    "file": "baukjen.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:19.999Z"
+   "readAt": "2026-12-11T19:39:21.119Z"
   },
   {
    "id": "aspiga",
    "file": "aspiga.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:26.216Z"
+   "readAt": "2026-12-11T19:39:27.621Z"
   },
   {
    "id": "maebe",
    "file": "maebe.json",
    "count": 235,
-   "readAt": "2026-12-10T18:16:28.095Z"
+   "readAt": "2026-12-11T19:39:29.727Z"
   },
   {
    "id": "jaded-london",
    "file": "jaded-london.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:39.084Z"
+   "readAt": "2026-12-11T19:39:41.115Z"
   },
   {
    "id": "hudson-shoes",
    "file": "hudson-shoes.json",
-   "count": 56,
-   "readAt": "2026-12-10T18:16:39.578Z"
+   "count": 55,
+   "readAt": "2026-12-11T19:39:41.675Z"
   },
   {
    "id": "drakes",
    "file": "drakes.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:51.499Z"
+   "readAt": "2026-12-11T19:39:54.847Z"
   },
   {
    "id": "steranko",
    "file": "steranko.json",
    "count": 700,
-   "readAt": "2026-12-10T18:16:59.574Z"
+   "readAt": "2026-12-11T19:40:03.410Z"
   },
   {
    "id": "yards-store",
    "file": "yards-store.json",
    "count": 700,
-   "readAt": "2026-12-10T18:17:11.383Z"
+   "readAt": "2026-12-11T19:40:15.704Z"
   },
   {
    "id": "parasol-store",
    "file": "parasol-store.json",
    "count": 700,
-   "readAt": "2026-12-10T18:17:22.294Z"
+   "readAt": "2026-12-11T19:40:27.551Z"
   },
   {
    "id": "beaumont-organic",
    "file": "beaumont-organic.json",
-   "count": 308,
-   "readAt": "2026-12-10T18:17:25.326Z"
+   "count": 307,
+   "readAt": "2026-12-11T19:40:30.791Z"
   },
   {
    "id": "the-norah-store",
    "file": "the-norah-store.json",
-   "count": 396,
-   "readAt": "2026-12-10T18:17:32.461Z"
+   "count": 393,
+   "readAt": "2026-12-11T19:40:38.387Z"
   },
   {
    "id": "mcqueen-independent",
    "file": "mcqueen-independent.json",
-   "count": 495,
-   "readAt": "2026-12-10T18:17:36.989Z"
+   "count": 499,
+   "readAt": "2026-12-11T19:40:43.049Z"
   },
   {
    "id": "pop-boutique",
    "file": "pop-boutique.json",
    "count": 700,
-   "readAt": "2026-12-10T18:17:47.538Z"
+   "readAt": "2026-12-11T19:40:54.934Z"
   },
   {
    "id": "room-14",
    "file": "room-14.json",
    "count": 71,
-   "readAt": "2026-12-10T18:17:48.066Z"
+   "readAt": "2026-12-11T19:40:55.437Z"
   },
   {
    "id": "this-thing-of-ours",
    "file": "this-thing-of-ours.json",
    "count": 700,
-   "readAt": "2026-12-10T18:17:55.947Z"
+   "readAt": "2026-12-11T19:41:04.290Z"
   },
   {
    "id": "clints",
    "file": "clints.json",
-   "count": 162,
-   "readAt": "2026-12-10T18:17:56.560Z"
+   "count": 161,
+   "readAt": "2026-12-11T19:41:04.939Z"
   },
   {
    "id": "permanent-orbit",
    "file": "permanent-orbit.json",
    "count": 5,
-   "readAt": "2026-12-10T18:18:07.502Z"
+   "readAt": "2026-12-11T19:41:16.200Z"
   },
   {
    "id": "sylk",
    "file": "sylk.json",
-   "count": 538,
-   "readAt": "2026-12-10T18:18:19.417Z"
+   "count": 535,
+   "readAt": "2026-12-11T19:41:28.818Z"
   },
   {
    "id": "community-clothing",
    "file": "community-clothing.json",
-   "count": 227,
-   "readAt": "2026-12-10T18:18:20.144Z"
+   "count": 225,
+   "readAt": "2026-12-11T19:41:29.600Z"
   },
   {
    "id": "2tall",
    "file": "2tall.json",
    "count": 700,
-   "readAt": "2026-12-10T18:18:31.055Z"
+   "readAt": "2026-12-11T19:41:40.433Z"
   },
   {
    "id": "blackhorse-lane",
    "file": "blackhorse-lane.json",
    "count": 250,
-   "readAt": "2026-12-10T18:18:33.720Z"
+   "readAt": "2026-12-11T19:41:43.099Z"
   },
   {
    "id": "collectif",
    "file": "collectif.json",
    "count": 700,
-   "readAt": "2026-12-10T18:18:41.410Z"
+   "readAt": "2026-12-11T19:41:51.976Z"
   },
   {
    "id": "hell-bunny",
    "file": "hell-bunny.json",
    "count": 700,
-   "readAt": "2026-12-10T18:18:47.774Z"
+   "readAt": "2026-12-11T19:41:58.600Z"
   },
   {
    "id": "monkee-genes",
    "file": "monkee-genes.json",
    "count": 70,
-   "readAt": "2026-12-10T18:18:48.073Z"
+   "readAt": "2026-12-11T19:41:58.974Z"
   },
   {
    "id": "sister-jane",
    "file": "sister-jane.json",
    "count": 700,
-   "readAt": "2026-12-10T18:18:52.672Z"
+   "readAt": "2026-12-11T19:42:03.388Z"
   },
   {
    "id": "howies",
    "file": "howies.json",
-   "count": 278,
-   "readAt": "2026-12-10T18:18:54.933Z"
+   "count": 277,
+   "readAt": "2026-12-11T19:42:06.063Z"
   },
   {
    "id": "run-and-fly",
    "file": "run-and-fly.json",
    "count": 327,
-   "readAt": "2026-12-10T18:18:57.468Z"
+   "readAt": "2026-12-11T19:42:09.078Z"
   },
   {
    "id": "silverstick",
    "file": "silverstick.json",
-   "count": 396,
-   "readAt": "2026-12-10T18:18:59.896Z"
+   "count": 397,
+   "readAt": "2026-12-11T19:42:11.683Z"
   }
  ],
  "panels": {
   "men": "https://cdn.shopify.com/s/files/1/1479/8488/files/BroncoFordTshirtPERCIVAL_MENSWEAR5.jpg?v=1796298748",
-  "women": "https://cdn.shopify.com/s/files/1/0320/4907/0220/files/FELIXJEAN-CHECK_BRUSHEDTASSLESCARF_UTILITYTOTEINHEAVYCOTTON-BLUE_029.jpg?v=1795521372"
+  "women": "https://cdn.shopify.com/s/files/1/0320/4907/0220/files/2_82c0eb3a-3c7f-44d1-923b-a9ddc9b99acc_12_1_38.jpg?v=1755197293"
  }
 }
