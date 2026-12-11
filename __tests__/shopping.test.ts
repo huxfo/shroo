@@ -1,6 +1,6 @@
 import { departmentsOf, isKind, kindByKey, kindsFor } from '@/constants/shopping';
 
-const p = (title: string, brand = 'Some Shop', gender?: 'women' | 'men') => ({ title, brand, gender });
+const p = (title: string, brand = 'Some Shop', gender?: 'women' | 'men' | 'unisex') => ({ title, brand, gender });
 const kind = (key: string) => kindByKey.get(key)!;
 
 describe('departmentsOf — which shop page a piece belongs on', () => {
@@ -18,6 +18,21 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
   it('reads clear garment words before falling back to both pages', () => {
     expect(departmentsOf(p('Remix High Neck Cut Out Romper'))).toEqual(['women']);
     expect(departmentsOf(p('Logo Beanie'))).toEqual(['women', 'men']);
+  });
+
+  it('puts a piece the shop tagged for both on both pages', () => {
+    expect(departmentsOf(p('Waffle Sock', 'Folk', 'unisex'))).toEqual(['women', 'men']);
+    expect(departmentsOf(p('Black Drummer Hoodie', 'Killstar', 'unisex'))).toEqual(['women', 'men']);
+    expect(departmentsOf(p('Unisex Logo Tee', 'Hell Bunny'))).toEqual(['women', 'men']);
+  });
+
+  it('trusts the shop\'s own tag over a garment word in the name', () => {
+    expect(departmentsOf(p('US Marine Corporal Dress Tunic', 'Stuart Trevor', 'men'))).toEqual(['men']);
+  });
+
+  it('keeps untagged stock from one-sided shops on their own page', () => {
+    expect(departmentsOf(p('Ma Boheme Top', 'Hell Bunny'))).toEqual(['women']);
+    expect(departmentsOf(p('Otto Quilted Overshirt', 'Wax London'))).toEqual(['men']);
   });
 });
 

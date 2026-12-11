@@ -18,6 +18,7 @@ import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { genderFromTags } from '../constants/catalog/live/gender.ts';
 import { SHOPIFY_STORES, storeBase } from '../constants/catalog/live/stores.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,9 +70,8 @@ export function toEntry(p, store) {
   const compare = variants.map((v) => Number(v.compare_at_price)).filter((n) => n > 0);
   const price = prices.length ? Math.min(...prices) : undefined;
   const was = compare.length && price !== undefined && Math.max(...compare) > price ? Math.max(...compare) : undefined;
-  const tags = (Array.isArray(p.tags) ? p.tags.join(' ') : p.tags ?? '').toLowerCase();
-  const meta = `${p.product_type ?? ''} ${tags}`;
-  const gender = /\bwom[ae]n'?s?\b|\bladies\b/.test(meta) ? 'women' : /\bm[ae]n'?s?\b/.test(meta) ? 'men' : undefined;
+  // 'women', 'men', 'unisex' (tagged for both), or nothing — see constants/catalog/live/gender.ts.
+  const gender = genderFromTags(p.product_type, p.tags);
   return {
     id: `${store.domain}:${p.id}`,
     brand: store.brand,
@@ -109,7 +109,7 @@ function panelPhotos(shops) {
   for (const store of SHOPIFY_STORES) {
     if (!store.department || out[store.department] || !shops.some((s) => s.id === store.retailerId)) continue;
     const pieces = JSON.parse(readFileSync(join(DIR, `${store.retailerId}.json`), 'utf8'));
-    const p = pieces.find((x) => (x.images?.length ?? 0) >= 3 && !NOT_A_COVER.test(x.name));
+    const p = pieces.find((x) => (x.images?.length ?? 0) >= 3 && !NOT_A_COVER.test(x.name) && (!x.gender || x.gender === store.department));
     if (p) out[store.department] = p.images[2];
   }
   return out;

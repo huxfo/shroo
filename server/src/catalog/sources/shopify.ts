@@ -1,4 +1,5 @@
 import { categoryFor, isClothingOrShoes } from '../../../../constants/catalog/categories.ts';
+import { genderFromTags } from '../../../../constants/catalog/live/gender.ts';
 import { storeBase, type ShopifyStore } from '../../../../constants/catalog/live/stores.ts';
 import { SourceCapped, SourceThrottled, type CatalogProduct, type CatalogSource } from '../types.ts';
 
@@ -192,9 +193,8 @@ export function normalizeShopifyProduct(input: unknown, store: ShopifyStore, che
   const wasPriceMinor = priceMinor !== null && wasMax !== null && wasMax > priceMinor ? wasMax : null;
 
   const productType = str(p.product_type) ?? null;
-  const tags = (Array.isArray(p.tags) ? p.tags.join(' ') : typeof p.tags === 'string' ? p.tags : '').toLowerCase();
-  const meta = `${productType ?? ''} ${tags}`.toLowerCase();
-  const tagged = /\bwom[ae]n'?s?\b|\bladies\b/.test(meta) ? 'women' : /\bm[ae]n'?s?\b/.test(meta) ? 'men' : null;
+  // Tagged for both sides (unisex) is stored as no single department.
+  const tagged = genderFromTags(productType, p.tags as string[] | string | undefined);
   const createdMs = typeof p.created_at === 'string' ? Date.parse(p.created_at) : NaN;
 
   return {
@@ -208,7 +208,7 @@ export function normalizeShopifyProduct(input: unknown, store: ShopifyStore, che
     productType,
     category: categoryFor(productType ?? undefined, title),
     wearable: isClothingOrShoes(productType ?? undefined, title),
-    gender: tagged ?? store.department ?? null,
+    gender: tagged === 'unisex' ? null : (tagged ?? store.department ?? null),
     image: images[0],
     images,
     currency: store.currency,

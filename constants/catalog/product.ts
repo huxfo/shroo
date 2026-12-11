@@ -44,9 +44,9 @@ export type Product = {
    * The retailer's own stated department — present only where a shop
    * actually tags it per-product (see `constants/catalog/README.md`).
    * Absent means "not stated", never "unisex": don't read a missing value
-   * as a claim either way.
+   * as a claim either way. `'unisex'` means the shop tagged it for both.
    */
-  gender?: 'women' | 'men';
+  gender?: 'women' | 'men' | 'unisex';
 
   /** Formatted current price in GBP, e.g. "£55.00". Absent until a shop confirms a price *and* a live GBP rate for its currency is in hand. Derived from `priceMinor` + `currency`. */
   price?: string;
