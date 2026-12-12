@@ -91,10 +91,13 @@ function shopMeta(routeKey, shops) {
 }
 
 /** The home description is the one piece of copy that actually goes stale — built from the live store count, never a hand-typed list of names. */
-// Matches SHARE_LINE in constants/positioning.ts (Sam's words for a shared link).
+// Matches SEARCH_DESCRIPTION in constants/positioning.ts: the line under
+// "shroo" in Google. Too short a description and Google quotes page text instead.
 function homeDescription() {
-  return 'shop every retailer in one place';
+  return 'shop every retailer in one place. search clothes from independent UK shops, compare live prices, build your wardrobe and buy it all in one go.';
 }
+// Matches SHARE_LINE in constants/positioning.ts (Sam's words for a shared link).
+const HOME_SHARE_LINE = 'shop every retailer in one place';
 
 /**
  * path -> { title, description, index, canonicalPath }. `canonicalPath`
@@ -103,7 +106,7 @@ function homeDescription() {
  */
 function buildRoutes(retailerCount) {
   return withDefaultCanonicalPaths({
-    '/': { title: 'shroo', description: homeDescription(retailerCount), index: true },
+    '/': { title: 'shroo', description: homeDescription(retailerCount), shareDescription: HOME_SHARE_LINE, index: true },
     '/search': {
       title: 'Search — Shroo',
       description: 'Search independent UK clothing shops in one place, with prices and stock checked live with each shop.',
@@ -279,12 +282,12 @@ function applyMetadataToHtml(html, meta) {
   out = out.replace(/<meta property="og:title" content="[^"]*"\/>/, `<meta property="og:title" content="${esc(meta.title)}"/>`);
   out = out.replace(
     /<meta property="og:description" content="[^"]*"\/>/,
-    `<meta property="og:description" content="${esc(meta.description)}"/>`,
+    `<meta property="og:description" content="${esc(meta.shareDescription ?? meta.description)}"/>`,
   );
   out = out.replace(/<meta name="twitter:title" content="[^"]*"\/>/, `<meta name="twitter:title" content="${esc(meta.title)}"/>`);
   out = out.replace(
     /<meta name="twitter:description" content="[^"]*"\/>/,
-    `<meta name="twitter:description" content="${esc(meta.description)}"/>`,
+    `<meta name="twitter:description" content="${esc(meta.shareDescription ?? meta.description)}"/>`,
   );
 
   const canonicalPath = meta.canonicalPath ?? null;

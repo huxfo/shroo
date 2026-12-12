@@ -23,14 +23,19 @@ describe('routeKeyForFile', () => {
 });
 
 describe('homeDescription', () => {
-  it("is Sam's tagline, never a hardcoded list of shop names", () => {
-    expect(homeDescription()).toBe('shop every retailer in one place');
+  it("starts with Sam's tagline and is never a hardcoded list of shop names", () => {
+    expect(homeDescription()).toMatch(/^shop every retailer in one place\. /);
+    expect(homeDescription().length).toBeLessThanOrEqual(160);
     expect(homeDescription()).not.toMatch(/Princess Polly|Edikted|White Fox|Motel Rocks|Oh Polly/);
   });
 });
 
 describe('buildRoutes', () => {
   const routes = buildRoutes(27);
+
+  it('keeps the tagline for home link previews', () => {
+    expect(routes['/'].shareDescription).toBe('shop every retailer in one place');
+  });
 
   it('marks every real public page indexable', () => {
     for (const path of ['/', '/search', '/style', '/privacy', '/contact']) {
