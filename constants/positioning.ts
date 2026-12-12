@@ -13,6 +13,14 @@ export const TAGLINE = 'shop every retailer in one place';
 export const SHARE_LINE = TAGLINE;
 
 /**
+ * The line under "shroo" in Google results (meta description). Longer than the
+ * tagline on purpose: Google swaps a too-short description for page text, which
+ * showed the shop ticker ("based in Manchester · Private White VC new releases").
+ */
+export const SEARCH_DESCRIPTION =
+  'shop every retailer in one place. search clothes from independent UK shops, compare live prices, build your wardrobe and buy it all in one go.';
+
+/**
  * The red strip at the top of the home page slides through these, right to
  * left, for ever. Short, lower case, one idea each. Add, cut or reword here.
  * `valuesTicker` slots in "<shop> new releases!" for the shops that added
