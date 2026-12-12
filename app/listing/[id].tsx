@@ -602,7 +602,7 @@ export default function ListingScreen() {
             <View style={[s.crumbs, { width: thumbsWidth(gallery.length) + stageW + gap + infoW }]}>
               <View style={s.trail} accessibilityRole="none">
                 <Crumb label="shop" onPress={() => router.push('/shop/all')} />
-                {listing.gender && <Crumb label={listing.gender} onPress={() => router.push(listing.gender === 'men' ? '/shop/men' : '/shop/women')} />}
+                {(listing.gender === 'women' || listing.gender === 'men') && <Crumb label={listing.gender} onPress={() => router.push(listing.gender === 'men' ? '/shop/men' : '/shop/women')} />}
                 <Text style={s.trailHere} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                   {listing.brand}
                 </Text>

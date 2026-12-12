@@ -49,7 +49,7 @@ export function similarProducts(item: Product, limit = 12): Product[] {
   const colour = item.color?.toLowerCase();
   const scored = pool
     .filter((p) => p.id !== item.id && p.title.toLowerCase() !== item.title.toLowerCase())
-    .filter((p) => !item.gender || !p.gender || p.gender === item.gender)
+    .filter((p) => !item.gender || !p.gender || item.gender === 'unisex' || p.gender === 'unisex' || p.gender === item.gender)
     .map((p) => {
       let score = 0;
       for (const w of words(p.title)) if (mine.has(w)) score += 1;

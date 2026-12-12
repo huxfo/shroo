@@ -51,7 +51,7 @@ export type IndexEntry = {
    * all (see `constants/catalog/README.md`), so absence means "the shop
    * didn't say", not "unisex" or "men's".
    */
-  gender?: 'women' | 'men';
+  gender?: 'women' | 'men' | 'unisex';
   image: string;
   images?: string[];
   productUrl: string;
@@ -72,7 +72,7 @@ type RawCapture = {
   image?: string;
   images?: string[];
   type?: string | null;
-  gender?: 'women' | 'men';
+  gender?: 'women' | 'men' | 'unisex';
   createdAt?: string;
   price?: number;
   currency?: string;
@@ -125,7 +125,7 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
     title,
     productType: r.type?.trim() || undefined,
     // The product's own tag, else the shop's single department (`ShopifyStore.department`).
-    gender: r.gender === 'women' || r.gender === 'men' ? r.gender : store.department,
+    gender: r.gender === 'women' || r.gender === 'men' || r.gender === 'unisex' ? r.gender : store.department,
     image: gallery[0],
     images: gallery.length > 1 ? gallery : undefined,
     productUrl: `${storeBase(store)}/products/${handle}`,

@@ -125,7 +125,7 @@ function pickPanelImages(): Record<string, string> {
   );
   for (const p of pool) {
     const dept = singleDepartment.get(p.brand);
-    if (dept && !out[dept]) out[dept] = shot(p);
+    if (dept && !out[dept] && (!p.gender || p.gender === dept)) out[dept] = shot(p);
     if (MANCHESTER_BRANDS.includes(p.brand) && !out[p.brand]) out[p.brand] = shot(p);
   }
   return out;

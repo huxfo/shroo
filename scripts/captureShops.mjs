@@ -2,7 +2,7 @@
  * Adds (or refreshes) shops in the bundled catalogue capture,
  * `public/curated-products.json`, from their public Shopify `products.json`.
  *
- *   node scripts/captureShops.mjs "Represent=representclo.com" "Oi Polloi=www.oipolloi.com"
+ *   node --experimental-strip-types scripts/captureShops.mjs "Represent=representclo.com" "Oi Polloi=www.oipolloi.com"
  *
  * Each argument is `Brand name=domain` (the brand must match the shop's
  * entry in `constants/catalog/live/shopify.ts`). Replaces that brand's
@@ -14,6 +14,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { genderFromTags } from '../constants/catalog/live/gender.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = join(ROOT, 'public/curated-products.json');
@@ -49,9 +51,7 @@ function toEntry(p, brand, domain) {
   const compare = variants.map((v) => Number(v.compare_at_price)).filter((n) => n > 0);
   const price = prices.length ? Math.min(...prices) : undefined;
   const was = compare.length && price !== undefined && Math.max(...compare) > price ? Math.max(...compare) : undefined;
-  const tags = (Array.isArray(p.tags) ? p.tags.join(' ') : p.tags ?? '').toLowerCase();
-  const meta = `${p.product_type ?? ''} ${tags}`;
-  const gender = /\bwom[ae]n'?s?\b|\bladies\b/.test(meta) ? 'women' : /\bm[ae]n'?s?\b/.test(meta) ? 'men' : undefined;
+  const gender = genderFromTags(p.product_type, p.tags);
   return {
     id: `${domain}:${p.id}`,
     brand,

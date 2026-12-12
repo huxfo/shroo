@@ -135,6 +135,13 @@ though the whole catalogue is menswear — a product with no tag still shows as
 Kill and Kate's Clothing publish no gender tag on anything sampled, so none
 of their products carry one.
 
+Since Dec 2026 tags are read by `constants/catalog/live/gender.ts`, which splits
+them into plain words (so `Gender_Mens` and `categoryfields:mens` count), skips
+`...|FALSE` and size-guide tags (Rokit tags every piece `ATT|Mens|TRUE/FALSE`
+and `ATT|Womens|TRUE/FALSE`), and stores `'unisex'` for a piece tagged for both
+sides, which then shows on both shop pages. Before this, a piece tagged for both
+counted as women's only, and underscore tags were missed.
+
 ## New in (`IndexEntry.createdAt`)
 
 The "new in" feed (`app/(tabs)/index.tsx`, `newArrivalProducts` in

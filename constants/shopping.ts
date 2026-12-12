@@ -47,28 +47,38 @@ const SHOP_LEAN: Record<string, 'women' | 'men'> = {
   Killstar: 'women',
   Disturbia: 'women',
   Jigsaw: 'women',
+  'Hell Bunny': 'women',
+  Collectif: 'women',
   // Men-led shops, the same the other way round.
   'Oi Polloi': 'men',
   'Private White V.C.': 'men',
   Represent: 'men',
+  'Wax London': 'men',
+  'This Thing Of Ours': 'men',
 };
 
 /**
- * Which shop page(s) a product belongs on. A name that says "women's" or
- * "men's" outright comes first; then what the shop itself said
- * (`Product.gender`, including single-department shops); then a clear word in
- * the name ("dress", "corset"); then the shop's lean. Anything still
- * undecided — unisex basics, band tees, outerwear — goes on both, so every
- * listing is reachable from the women's or men's page.
+ * Which shop page(s) a product belongs on. A name that says "women's",
+ * "men's" or "unisex" outright comes first; then what the shop itself said
+ * (`Product.gender`, including single-department shops, and `'unisex'` for a
+ * piece tagged for both); then a clear word in the name ("dress", "corset");
+ * then the shop's lean. Anything still undecided — unisex basics, band tees,
+ * outerwear — goes on both, so every listing is reachable from the women's or
+ * men's page.
  */
 export function departmentsOf(p: Pick<Product, 'gender' | 'title' | 'brand'>): ('women' | 'men')[] {
   // A name that says outright whose it is beats any shop-wide label
   // (True Classic is tagged a men's shop, but sells a "Womens" range too).
-  if (/\b(women'?s|womens|ladies)\b/i.test(p.title)) return ['women'];
-  if (MENS.test(p.title)) return ['men'];
+  // One that names both ("Ladies & Mens Tee") is for both.
+  const saysWomen = /\b(wom[ae]n'?s?|ladies)\b/i.test(p.title);
+  const saysMen = MENS.test(p.title);
+  if (saysWomen && saysMen) return ['women', 'men'];
+  if (saysWomen) return ['women'];
+  if (saysMen) return ['men'];
+  if (/\bunisex\b/i.test(p.title)) return ['women', 'men'];
+  if (p.gender === 'unisex') return ['women', 'men'];
   if (p.gender === 'women' || p.gender === 'men') return [p.gender];
   if (WOMENS.test(p.title)) return ['women'];
-  if (MENS.test(p.title)) return ['men'];
   const lean = SHOP_LEAN[p.brand];
   return lean ? [lean] : ['women', 'men'];
 }
