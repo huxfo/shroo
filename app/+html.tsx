@@ -52,7 +52,7 @@ const SITE_URL = 'https://shroo.uk';
 // overwrites after export — see that file for the per-route versions and
 // why this one file can't do per-route metadata on its own.
 const TITLE = 'shroo';
-const ICON_VERSION = '3';
+const ICON_VERSION = '4';
 const DESCRIPTION = SHARE_LINE;
 
 export default function Root({ children }: { children: ReactNode }) {
@@ -70,8 +70,10 @@ export default function Root({ children }: { children: ReactNode }) {
         {/*
           Tab icons — the bold "S" mark (`assets/images/favicon.png`), never
           the six-letter wordmark, which is illegible at 16–32px. Expo's own
-          build also injects `<link rel="icon" href="/favicon.ico">` from
-          `app.json`'s `web.favicon`. The explicit PNG sizes cover Chrome,
+          build used to inject an unversioned `<link rel="icon" href="/favicon.ico">`
+          from `app.json`'s `web.favicon`; Safari cached that one for good, so
+          `web.favicon` is gone and `public/favicon.ico` is linked here with
+          `?v=` like the rest. The explicit PNG sizes cover Chrome,
           Firefox and Edge; Safari (tabs, tab groups, Favorites) uses the
           apple-touch-icon and otherwise draws a plain letter tile. The
           manifest gives Chrome/Android their home-screen sizes. All of
@@ -83,6 +85,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <link rel="icon" type="image/png" sizes="16x16" href={`/favicon-16x16.png?v=${ICON_VERSION}`} />
         <link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32x32.png?v=${ICON_VERSION}`} />
         <link rel="icon" type="image/png" sizes="48x48" href={`/favicon-48x48.png?v=${ICON_VERSION}`} />
+        <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={`/favicon.ico?v=${ICON_VERSION}`} />
         <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${ICON_VERSION}`} />
         <link rel="manifest" href={`/manifest.webmanifest?v=${ICON_VERSION}`} />
 

@@ -24,8 +24,8 @@ Outputs:
   public/icon-192.png, icon-512.png         web manifest icons (Chrome/Android)
   public/og-image.png                       1200x630 link-preview card
 
-Expo's own web build also turns `assets/images/favicon.png` into
-`/favicon.ico` via app.json's `web.favicon`.
+public/favicon.ico (16/32/48) is written here too and linked with ?v= in
+app/+html.tsx; app.json has no web.favicon, so Expo adds no unversioned link.
 """
 
 from PIL import Image
@@ -110,7 +110,8 @@ def main():
     # the S centred at about 60% of the height. The master's S nearly fills
     # its square, which at 16-32px reads as a cream block with thin red edges.
     tab = padded_mark(tab)
-    tab.save("assets/images/favicon-tab.png")  # app.json web.favicon -> /favicon.ico
+    tab.save("assets/images/favicon-tab.png")
+    tab.save("public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     for px, name in (
         (16, "favicon-16x16.png"),
         (32, "favicon-32x32.png"),
