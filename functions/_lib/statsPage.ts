@@ -53,7 +53,6 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
   return { days, by, totals: totals.results, periods: periods.results, shops: shops.results, searches: searches.results };
 }
 
-const pounds = (minor: number) => `£${(minor / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '–');
 const num = (n: number) => n.toLocaleString('en-GB');
 
@@ -66,18 +65,16 @@ function byKind(rows: { kind: string; n: number }[]): Record<string, number> {
 
 export function renderStatsPage(d: StatsData): string {
   const t = byKind(d.totals);
-  const value = (kind: string) => Number(d.totals.find((r) => r.kind === kind)?.value_minor ?? 0);
   const itemsIn = (kind: string) => Number(d.totals.find((r) => r.kind === kind)?.items ?? 0);
   const visits = t.visit ?? 0;
   const clicksOut = (t.buy ?? 0) + (t.cart ?? 0) + (t.shop_visit ?? 0);
-  const sentValue = value('buy') + value('cart');
 
   const funnel = [
     ['visits', visits, 'each time someone opens the site'],
     ['searched', t.reach_search ?? 0, 'visits with at least one search'],
     ['viewed a piece', t.reach_view ?? 0, 'visits that opened a product page'],
     ['saved to a wardrobe', t.reach_save ?? 0, 'visits that saved at least one piece'],
-    ['clicked through to buy', t.reach_buy ?? 0, 'visits that went on to a shop to buy'],
+    ['clicked through to a shop', t.reach_buy ?? 0, 'visits that clicked at least one link to a shop'],
   ] as const;
   const top = Math.max(1, visits);
 
@@ -99,13 +96,12 @@ export function renderStatsPage(d: StatsData): string {
     .map((name) => {
       const rows = d.shops.filter((s) => s.shop === name);
       const k = byKind(rows);
-      const v = rows.filter((r) => r.kind === 'buy' || r.kind === 'cart').reduce((a, r) => a + Number(r.value_minor || 0), 0);
-      return { name, views: k.view ?? 0, saves: k.save ?? 0, out: (k.buy ?? 0) + (k.cart ?? 0) + (k.shop_visit ?? 0), v };
+      return { name, views: k.view ?? 0, saves: k.save ?? 0, out: (k.buy ?? 0) + (k.cart ?? 0) + (k.shop_visit ?? 0) };
     })
     .sort((a, b) => b.out - a.out || b.views - a.views)
     .map(
       (s) =>
-        `<tr><td>${escapeHtml(s.name)}</td><td>${num(s.views)}</td><td>${num(s.saves)}</td><td>${num(s.out)}</td><td>${pounds(s.v)}</td></tr>`,
+        `<tr><td>${escapeHtml(s.name)}</td><td>${num(s.views)}</td><td>${num(s.saves)}</td><td>${num(s.out)}</td></tr>`,
     )
     .join('');
 
@@ -148,9 +144,8 @@ export function renderStatsPage(d: StatsData): string {
 
 <div class="tiles">
   <div class="tile"><b>${num(visits)}</b><span>visits</span></div>
-  <div class="tile"><b>${pct(t.reach_buy ?? 0, visits)}</b><span>of visits clicked through to buy at a shop</span></div>
-  <div class="tile"><b>${num(clicksOut)}</b><span>clicks sent to shops</span></div>
-  <div class="tile"><b>${pounds(sentValue)}</b><span>worth of clothes sent to shops’ checkouts</span></div>
+  <div class="tile"><b>${pct(t.reach_buy ?? 0, visits)}</b><span>of visits clicked through to a shop</span></div>
+  <div class="tile"><b>${num(clicksOut)}</b><span>clicks through to shops</span></div>
 </div>
 
 <h2>funnel</h2>
@@ -164,25 +159,25 @@ ${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${lab
   <div class="tile"><b>${num(t.view ?? 0)}</b><span>product pages viewed</span></div>
   <div class="tile"><b>${num(t.save ?? 0)}</b><span>pieces saved to wardrobes</span></div>
   <div class="tile"><b>${num(t.buy ?? 0)}</b><span>“buy” clicks (one piece)</span></div>
-  <div class="tile"><b>${num(t.cart ?? 0)}</b><span>ready-filled carts opened · ${num(itemsIn('cart'))} pieces</span></div>
+  <div class="tile"><b>${num(t.cart ?? 0)}</b><span>“buy all” clicks · ${num(itemsIn('cart'))} pieces</span></div>
   <div class="tile"><b>${num(t.wardrobe_buy ?? 0)}</b><span>“buy whole wardrobe” presses</span></div>
-  <div class="tile"><b>${num(t.shop_visit ?? 0)}</b><span>visits to a shop’s home page</span></div>
+  <div class="tile"><b>${num(t.shop_visit ?? 0)}</b><span>clicks to a shop’s home page</span></div>
 </div>
 
 <h2>by ${d.by}</h2>
-<div class="scroll"><table><tr><th>${d.by === 'week' ? 'week from' : 'day'}</th><th>visits</th><th>searches</th><th>views</th><th>saves</th><th>buy clicks</th><th>visits that bought</th><th>click-through</th></tr>
+<div class="scroll"><table><tr><th>${d.by === 'week' ? 'week from' : 'day'}</th><th>visits</th><th>searches</th><th>views</th><th>saves</th><th>buy clicks</th><th>visits that clicked out</th><th>click-through</th></tr>
 ${periodRows || '<tr><td colspan="8">nothing counted yet</td></tr>'}</table></div>
 
 <h2>shops</h2>
-<div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks sent</th><th>value sent</th></tr>
-${shopRows || '<tr><td colspan="5">nothing counted yet</td></tr>'}</table></div>
+<div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks out</th></tr>
+${shopRows || '<tr><td colspan="4">nothing counted yet</td></tr>'}</table></div>
 
 <h2>top searches</h2>
 <div class="scroll"><table><tr><th>search</th><th>times</th></tr>
 ${searchRows || '<tr><td colspan="2">nothing counted yet</td></tr>'}</table></div>
 
-<h2>what this proves, and what it doesn’t</h2>
-<p class="note">these are clicks that left shroo for a shop, with the price of what was in them. The sale itself happens on the shop’s site, so actual orders show in the affiliate dashboards (Sovrn now, Awin once approved) and in each shop’s own analytics, where shroo visitors are tagged <b>utm_source=shroo</b>. “Value sent” uses the price shown on shroo at the moment of the click.</p>
+<h2>what this doesn’t show</h2>
+<p class="note">purchases. shroo only sees the click to a shop, not whether anything went in a basket or sold. Sales show in the affiliate dashboards and in each shop’s own analytics, tagged <b>utm_source=shroo</b>.</p>
 </main></body></html>`;
 }
 
@@ -201,7 +196,7 @@ export async function statsCsv(db: D1Database, days: number | null, list: 'event
     .bind(since)
     .all<{ day: string; kind: string; shop: string; n: number; items: number; value_minor: number }>();
   return [
-    ['day', 'what', 'shop', 'count', 'pieces', 'value_gbp'],
+    ['day', 'what', 'shop', 'count', 'pieces', 'price_of_clicked_pieces_gbp'],
     ...results.map((r) => [r.day, r.kind, r.shop, String(r.n), String(r.items), (Number(r.value_minor) / 100).toFixed(2)]),
   ];
 }

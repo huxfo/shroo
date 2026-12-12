@@ -19,14 +19,14 @@ export const EVENT_KINDS = {
   search: 'searches',
   view: 'product pages viewed',
   save: 'pieces saved to a wardrobe',
-  buy: 'clicks to buy one piece at a shop',
-  cart: 'clicks to buy a shop’s pieces together (a ready-filled cart)',
+  buy: 'clicks through to a shop for one piece',
+  cart: '“buy all” clicks through to a shop with several pieces',
   wardrobe_buy: 'presses of “buy whole wardrobe”',
   shop_visit: 'clicks to visit a shop’s home page',
   reach_search: 'visits that searched',
   reach_view: 'visits that viewed a product',
   reach_save: 'visits that saved a piece',
-  reach_buy: 'visits that clicked through to buy',
+  reach_buy: 'visits that clicked through to a shop',
 } as const;
 export type EventKind = keyof typeof EVENT_KINDS;
 

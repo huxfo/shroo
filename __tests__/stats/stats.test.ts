@@ -84,7 +84,9 @@ describe('stats page', () => {
       searches: [{ term: '<script>', n: 3 }],
     });
     expect(html).toContain('5.0%');
-    expect(html).toContain('£600.00');
+    // Shroo only sees the click, so the page never claims a checkout or a £ value.
+    expect(html).not.toContain('£');
+    expect(html).not.toMatch(/checkout|bought|worth/i);
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
   });

@@ -55,8 +55,8 @@ export function PrivacyPage() {
 
       <InfoSection title="how we count visits">
         <P>
-          to see whether shroo is working for shoppers and shops, this website counts, anonymously, how many times each day it’s opened, searched, a piece is viewed or saved, and someone heads to a shop to
-          buy, with the shop’s name and the price shown. the words typed into search are counted too, on their own. each of these just adds one to a daily total.
+          to see whether shroo is working for shoppers and shops, this website counts, anonymously, how many times each day it’s opened, searched, a piece is viewed or saved, and someone clicks through to a
+          shop, with the shop’s name and the price shown. the words typed into search are counted too, on their own. each of these just adds one to a daily total.
         </P>
         <P>
           no cookie or id is used, nothing is stored on your device for it, and no IP address, account or other detail about you is kept with the counts, so they can’t be traced back to anyone. to stop
