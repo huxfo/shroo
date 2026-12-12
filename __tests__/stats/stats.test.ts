@@ -3,7 +3,7 @@
  * utm_source=shroo tag on links to shops.
  */
 import { cleanTerm, isRobot, parseEvents, recordEvents } from '../../functions/_lib/stats';
-import { renderStatsPage, sinceDay } from '../../functions/_lib/statsPage';
+import { renderShopPage, renderStatsPage, sinceDay } from '../../functions/_lib/statsPage';
 import { affiliateUrl, withShrooTag } from '@/constants/affiliate';
 
 describe('parseEvents', () => {
@@ -84,11 +84,24 @@ describe('stats page', () => {
       searches: [{ term: '<script>', n: 3 }],
     });
     expect(html).toContain('5.0%');
-    // Shroo only sees the click, so the page never claims a checkout or a £ value.
-    expect(html).not.toContain('£');
+    // Shroo only sees the click, so £ is the price of what was clicked, never a checkout or sale.
+    expect(html).toContain('£600.00');
+    expect(html).toContain('£ of pieces clicked');
     expect(html).not.toMatch(/checkout|bought|worth/i);
+    expect(html).toContain('shop=Jigsaw');
     expect(html).toContain('&lt;script&gt;');
     expect(html).not.toContain('<script>');
+  });
+
+  it('shows one shop by day, with the price of what was clicked', () => {
+    const html = renderShopPage('A&B', 7, 'day', [
+      { period: '2026-12-12', kind: 'buy', n: 2, items: 2, value_minor: 18700 },
+      { period: '2026-12-12', kind: 'view', n: 5, items: 5, value_minor: 0 },
+    ]);
+    expect(html).toContain('A&amp;B');
+    expect(html).toContain('£187.00');
+    expect(html).toContain('shop=A%26B');
+    expect(html).not.toMatch(/checkout|bought|worth/i);
   });
 
   it('counts back whole days', () => {

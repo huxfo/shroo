@@ -53,6 +53,8 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
   return { days, by, totals: totals.results, periods: periods.results, shops: shops.results, searches: searches.results };
 }
 
+/** Pounds from pence, e.g. £187.00. Only ever the price shown on shroo when someone clicked, never a sale. */
+const pounds = (minor: number) => `£${(minor / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const pct = (part: number, whole: number) => (whole ? `${((part / whole) * 100).toFixed(1)}%` : '–');
 const num = (n: number) => n.toLocaleString('en-GB');
 
@@ -62,6 +64,31 @@ function byKind(rows: { kind: string; n: number }[]): Record<string, number> {
   for (const r of rows) out[r.kind] = (out[r.kind] ?? 0) + Number(r.n || 0);
   return out;
 }
+
+const STYLE = `<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;margin:0;background:#faf7f2;color:#1b1b1b}
+  main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:28px;margin:0 0 4px;color:#d7261e;letter-spacing:-.5px}
+  h2{font-size:17px;margin:36px 0 10px}
+  p.sub{margin:0 0 18px;color:#666;font-size:14px}
+  nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+  nav a{padding:6px 12px;border-radius:999px;border:1px solid #ddd;color:#1b1b1b;text-decoration:none;font-size:14px;background:#fff}
+  nav a.on{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .tile{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid #eee}
+  .tile b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .tile span{font-size:13px;color:#666}
+  .funnel div{display:grid;grid-template-columns:170px 1fr 110px;align-items:center;gap:12px;margin:6px 0;font-size:14px}
+  .bar{height:22px;border-radius:6px;background:#d7261e;min-width:2px}
+  .funnel em{font-style:normal;color:#666;font-variant-numeric:tabular-nums;text-align:right}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px;border:1px solid #eee}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #f0ece6;font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+  th{background:#f4efe8;font-weight:600;font-size:13px}
+  .scroll{overflow-x:auto}
+  .note{font-size:13px;color:#555;line-height:1.5}
+  a.dl{color:#d7261e}
+</style>`;
 
 export function renderStatsPage(d: StatsData): string {
   const t = byKind(d.totals);
@@ -96,12 +123,13 @@ export function renderStatsPage(d: StatsData): string {
     .map((name) => {
       const rows = d.shops.filter((s) => s.shop === name);
       const k = byKind(rows);
-      return { name, views: k.view ?? 0, saves: k.save ?? 0, out: (k.buy ?? 0) + (k.cart ?? 0) + (k.shop_visit ?? 0) };
+      const v = rows.filter((r) => r.kind === 'buy' || r.kind === 'cart').reduce((a, r) => a + Number(r.value_minor || 0), 0);
+      return { name, views: k.view ?? 0, saves: k.save ?? 0, out: (k.buy ?? 0) + (k.cart ?? 0) + (k.shop_visit ?? 0), v };
     })
     .sort((a, b) => b.out - a.out || b.views - a.views)
     .map(
       (s) =>
-        `<tr><td>${escapeHtml(s.name)}</td><td>${num(s.views)}</td><td>${num(s.saves)}</td><td>${num(s.out)}</td></tr>`,
+        `<tr><td><a class="dl" href="?days=${d.days ?? 'all'}&by=${d.by}&shop=${encodeURIComponent(s.name)}">${escapeHtml(s.name)}</a></td><td>${num(s.views)}</td><td>${num(s.saves)}</td><td>${num(s.out)}</td><td>${pounds(s.v)}</td></tr>`,
     )
     .join('');
 
@@ -111,30 +139,7 @@ export function renderStatsPage(d: StatsData): string {
   return `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>shroo · stats</title>
-<style>
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif;margin:0;background:#faf7f2;color:#1b1b1b}
-  main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
-  h1{font-size:28px;margin:0 0 4px;color:#d7261e;letter-spacing:-.5px}
-  h2{font-size:17px;margin:36px 0 10px}
-  p.sub{margin:0 0 18px;color:#666;font-size:14px}
-  nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
-  nav a{padding:6px 12px;border-radius:999px;border:1px solid #ddd;color:#1b1b1b;text-decoration:none;font-size:14px;background:#fff}
-  nav a.on{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-  .tile{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid #eee}
-  .tile b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-  .tile span{font-size:13px;color:#666}
-  .funnel div{display:grid;grid-template-columns:170px 1fr 110px;align-items:center;gap:12px;margin:6px 0;font-size:14px}
-  .bar{height:22px;border-radius:6px;background:#d7261e;min-width:2px}
-  .funnel em{font-style:normal;color:#666;font-variant-numeric:tabular-nums;text-align:right}
-  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px;border:1px solid #eee}
-  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #f0ece6;font-variant-numeric:tabular-nums}
-  th:first-child,td:first-child{text-align:left}
-  th{background:#f4efe8;font-weight:600;font-size:13px}
-  .scroll{overflow-x:auto}
-  .note{font-size:13px;color:#555;line-height:1.5}
-  a.dl{color:#d7261e}
-</style></head><body><main>
+${STYLE}</head><body><main>
 <h1>shroo stats</h1>
 <p class="sub">${range} · counted anonymously, no cookies · <a class="dl" href="${csv}">download CSV</a> · <a class="dl" href="?days=${d.days ?? 'all'}&format=csv&list=searches">searches CSV</a></p>
 <nav>
@@ -169,15 +174,15 @@ ${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${lab
 ${periodRows || '<tr><td colspan="8">nothing counted yet</td></tr>'}</table></div>
 
 <h2>shops</h2>
-<div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks out</th></tr>
-${shopRows || '<tr><td colspan="4">nothing counted yet</td></tr>'}</table></div>
+<div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks out</th><th>£ of pieces clicked</th></tr>
+${shopRows || '<tr><td colspan="5">nothing counted yet</td></tr>'}</table></div>
 
 <h2>top searches</h2>
 <div class="scroll"><table><tr><th>search</th><th>times</th></tr>
 ${searchRows || '<tr><td colspan="2">nothing counted yet</td></tr>'}</table></div>
 
 <h2>what this doesn’t show</h2>
-<p class="note">purchases. shroo only sees the click to a shop, not whether anything went in a basket or sold. Sales show in the affiliate dashboards and in each shop’s own analytics, tagged <b>utm_source=shroo</b>.</p>
+<p class="note">purchases. shroo only sees the click to a shop, not whether anything went in a basket or sold. “£ of pieces clicked” is the price shown on shroo when someone clicked, not money spent. Sales show in the affiliate dashboards and in each shop’s own analytics, tagged <b>utm_source=shroo</b>.</p>
 </main></body></html>`;
 }
 
@@ -199,4 +204,54 @@ export async function statsCsv(db: D1Database, days: number | null, list: 'event
     ['day', 'what', 'shop', 'count', 'pieces', 'price_of_clicked_pieces_gbp'],
     ...results.map((r) => [r.day, r.kind, r.shop, String(r.n), String(r.items), (Number(r.value_minor) / 100).toFixed(2)]),
   ];
+}
+
+export type ShopPeriodRow = { period: string; kind: string; n: number; items: number; value_minor: number };
+
+/** One shop's counts, by day or week, newest first. */
+export async function loadShopStats(db: D1Database, shop: string, days: number | null, by: 'day' | 'week', now = new Date()): Promise<ShopPeriodRow[]> {
+  const period = by === 'week' ? `date(day, '-6 days', 'weekday 1')` : 'day';
+  const { results } = await db
+    .prepare(`SELECT ${period} AS period, kind, SUM(n) AS n, SUM(items) AS items, SUM(value_minor) AS value_minor FROM stats_daily WHERE day >= ? AND shop = ? GROUP BY period, kind ORDER BY period DESC`)
+    .bind(sinceDay(days, now), shop)
+    .all<ShopPeriodRow>();
+  return results;
+}
+
+/** The page for one shop: what shroo sent its way, by day or week. */
+export function renderShopPage(shop: string, days: number | null, by: 'day' | 'week', rows: ShopPeriodRow[]): string {
+  const sum = (kinds: string[], f: 'n' | 'items' | 'value_minor', list = rows) =>
+    list.filter((r) => kinds.includes(r.kind)).reduce((a, r) => a + Number(r[f] || 0), 0);
+  const OUT = ['buy', 'cart', 'shop_visit'];
+  const PRICED = ['buy', 'cart'];
+  const range = days ? `last ${days} days` : 'all time';
+  const q = (dd: number | null, b: string) => `?days=${dd ?? 'all'}&by=${b}&shop=${encodeURIComponent(shop)}`;
+  const link = (dd: number | null, b: string, label: string, on: boolean) => `<a class="${on ? 'on' : ''}" href="${q(dd, b)}">${label}</a>`;
+  const periodRows = [...new Set(rows.map((r) => r.period))]
+    .map((p) => {
+      const pr = rows.filter((r) => r.period === p);
+      return `<tr><td>${escapeHtml(p)}</td><td>${num(sum(['view'], 'n', pr))}</td><td>${num(sum(['save'], 'n', pr))}</td><td>${num(sum(OUT, 'n', pr))}</td><td>${num(sum(PRICED, 'items', pr))}</td><td>${pounds(sum(PRICED, 'value_minor', pr))}</td></tr>`;
+    })
+    .join('');
+  return `<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>shroo · ${escapeHtml(shop)}</title>
+${STYLE}</head><body><main>
+<p class="sub"><a class="dl" href="?days=${days ?? 'all'}&by=${by}">← all shops</a></p>
+<h1>${escapeHtml(shop)}</h1>
+<p class="sub">${range}</p>
+<nav>
+  ${RANGES.map((n) => link(n, by, `${n} days`, days === n)).join('')}${link(null, by, 'all time', days === null)}
+  &nbsp;${link(days, 'day', 'by day', by === 'day')}${link(days, 'week', 'by week', by === 'week')}
+</nav>
+<div class="tiles">
+  <div class="tile"><b>${num(sum(['view'], 'n'))}</b><span>product pages viewed</span></div>
+  <div class="tile"><b>${num(sum(OUT, 'n'))}</b><span>clicks through to the shop</span></div>
+  <div class="tile"><b>${pounds(sum(PRICED, 'value_minor'))}</b><span>£ of pieces clicked</span></div>
+</div>
+<h2>by ${by}</h2>
+<div class="scroll"><table><tr><th>${by === 'week' ? 'week from' : 'day'}</th><th>views</th><th>saves</th><th>clicks out</th><th>pieces clicked</th><th>£ of pieces clicked</th></tr>
+${periodRows || '<tr><td colspan="6">nothing counted yet</td></tr>'}</table></div>
+<p class="note">£ of pieces clicked is the price shown on shroo when someone clicked through, not a sale. The shop’s own analytics show what sold, tagged <b>utm_source=shroo</b>.</p>
+</main></body></html>`;
 }
