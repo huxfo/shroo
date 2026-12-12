@@ -33,6 +33,8 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
   it('keeps untagged stock from one-sided shops on their own page', () => {
     expect(departmentsOf(p('Ma Boheme Top', 'Hell Bunny'))).toEqual(['women']);
     expect(departmentsOf(p('Otto Quilted Overshirt', 'Wax London'))).toEqual(['men']);
+    expect(departmentsOf(p('Mae Herringbone Long Coat - Grey', 'Maebe'))).toEqual(['women']);
+    expect(departmentsOf(p('Paloma - Puffer Jacket in Blue Polka Dot', 'Lucy & Yak'))).toEqual(['women']);
   });
 });
 

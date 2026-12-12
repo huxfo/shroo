@@ -49,6 +49,9 @@ const SHOP_LEAN: Record<string, 'women' | 'men'> = {
   Jigsaw: 'women',
   'Hell Bunny': 'women',
   Collectif: 'women',
+  // Shops that publish no department tags at all, whose range is women's.
+  Maebe: 'women',
+  'Lucy & Yak': 'women',
   // Men-led shops, the same the other way round.
   'Oi Polloi': 'men',
   'Private White V.C.': 'men',
