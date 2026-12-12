@@ -7,7 +7,7 @@ import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/t
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
- * Shroo in three numbers, counted up as they scroll into view. Every figure
+ * Shroo in two numbers, counted up as they scroll into view. Every figure
  * is read off the catalogue that's actually loaded — how many shops it
  * covers, how many pieces are in it — never a rounded-up boast. Left out
  * entirely until the catalogue is in.
@@ -18,7 +18,6 @@ export function StatsStrip({ wide, pad, shops, pieces }: { wide: boolean; pad: n
   const stats: { value: number; label: string }[] = [
     { value: shops, label: 'UK shops' },
     { value: pieces, label: 'pieces' },
-    { value: 1, label: 'search for all of them' },
   ];
   return (
     <View style={[s.strip, { paddingHorizontal: pad, flexDirection: wide ? 'row' : 'column' }]}>
