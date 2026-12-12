@@ -51,7 +51,7 @@ def solid_letters(mask: Image.Image, colour) -> Image.Image:
     return out
 
 
-def padded_mark(tab: Image.Image, scale: float = 0.6) -> Image.Image:
+def padded_mark(tab: Image.Image, scale: float = 0.6, bg=BG, fg=LETTER) -> Image.Image:
     """The "S" centred on a solid red square, its height `scale` of the side."""
     mask = letter_mask(tab)
     bbox = mask.point(lambda v: 255 if v > 8 else 0).getbbox()
@@ -60,18 +60,33 @@ def padded_mark(tab: Image.Image, scale: float = 0.6) -> Image.Image:
     h = round(side * scale)
     w = round(letter.width * h / letter.height)
     letter = letter.resize((w, h), Image.LANCZOS)
-    out = Image.new("RGB", (side, side), BG)
-    out.paste(Image.new("RGB", (w, h), LETTER), ((side - w) // 2, (side - h) // 2), letter)
+    out = Image.new("RGB", (side, side), bg)
+    out.paste(Image.new("RGB", (w, h), fg), ((side - w) // 2, (side - h) // 2), letter)
     return out
+
+
+def write_tab_icons(source: Image.Image) -> None:
+    """Tab icons and search/home-screen icons from the "S" master.
+
+    Browser-tab sizes (16, 32, favicon.ico) are inverted, a red S on cream:
+    Safari in dark mode puts a white plate behind tab icons it judges too dark
+    for its dark tab bar, and the red square trips that. The bigger icons
+    (48, 96, 192 for search results; apple-touch, 512) keep cream on red.
+    """
+    home = padded_mark(source)
+    home.save("assets/images/favicon-tab.png")
+    for px, name in ((48, "favicon-48x48.png"), (96, "favicon-96x96.png"), (180, "apple-touch-icon.png"),
+                     (192, "icon-192.png"), (512, "icon-512.png")):
+        home.resize((px, px), Image.LANCZOS).save(f"public/{name}")
+    tab = padded_mark(source, bg=LETTER, fg=BG)
+    tab.save("public/favicon.ico", sizes=[(16, 16), (32, 32)])
+    for px in (16, 32):
+        tab.resize((px, px), Image.LANCZOS).save(f"public/favicon-{px}x{px}.png")
 
 
 def tab_icons_only():
     """Regenerate just the tab/home-screen icons (python3 scripts/generateBrandAssets.py tab)."""
-    tab = padded_mark(Image.open(TAB_MARK).convert("RGB"))
-    tab.save("assets/images/favicon-tab.png")
-    for px, name in ((16, "favicon-16x16.png"), (32, "favicon-32x32.png"), (48, "favicon-48x48.png"),
-                     (180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")):
-        tab.resize((px, px), Image.LANCZOS).save(f"public/{name}")
+    write_tab_icons(Image.open(TAB_MARK).convert("RGB"))
     print("tab icons done")
 
 
@@ -109,18 +124,7 @@ def main():
     # Browser tab / home-screen icons from the "S": solid red all over, with
     # the S centred at about 60% of the height. The master's S nearly fills
     # its square, which at 16-32px reads as a cream block with thin red edges.
-    tab = padded_mark(tab)
-    tab.save("assets/images/favicon-tab.png")
-    tab.save("public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
-    for px, name in (
-        (16, "favicon-16x16.png"),
-        (32, "favicon-32x32.png"),
-        (48, "favicon-48x48.png"),
-        (180, "apple-touch-icon.png"),
-        (192, "icon-192.png"),
-        (512, "icon-512.png"),
-    ):
-        tab.resize((px, px), Image.LANCZOS).save(f"public/{name}")
+    write_tab_icons(tab)
 
     # Link-preview card: the logo's centred 1200:630 band.
     w, h = 1200, 630

@@ -52,7 +52,7 @@ const SITE_URL = 'https://shroo.uk';
 // overwrites after export — see that file for the per-route versions and
 // why this one file can't do per-route metadata on its own.
 const TITLE = 'shroo';
-const ICON_VERSION = '4';
+const ICON_VERSION = '7';
 const DESCRIPTION = SHARE_LINE;
 
 export default function Root({ children }: { children: ReactNode }) {
@@ -79,13 +79,20 @@ export default function Root({ children }: { children: ReactNode }) {
           manifest gives Chrome/Android their home-screen sizes. All of
           these come from `scripts/generateBrandAssets.py`.
 
+          The 16/32 tab sizes and favicon.ico are inverted (red S on
+          cream): Safari in dark mode adds a white plate behind tab icons it
+          finds too dark, and the red square triggers it. The 48/96/192
+          sizes stay cream-on-red for search results (Google wants 48px+).
+
           `?v=` busts browser favicon caches (Safari's especially sticky one)
           — bump ICON_VERSION whenever the icon artwork changes.
         */}
         <link rel="icon" type="image/png" sizes="16x16" href={`/favicon-16x16.png?v=${ICON_VERSION}`} />
         <link rel="icon" type="image/png" sizes="32x32" href={`/favicon-32x32.png?v=${ICON_VERSION}`} />
         <link rel="icon" type="image/png" sizes="48x48" href={`/favicon-48x48.png?v=${ICON_VERSION}`} />
-        <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href={`/favicon.ico?v=${ICON_VERSION}`} />
+        <link rel="icon" type="image/png" sizes="96x96" href={`/favicon-96x96.png?v=${ICON_VERSION}`} />
+        <link rel="icon" type="image/png" sizes="192x192" href={`/icon-192.png?v=${ICON_VERSION}`} />
+        <link rel="icon" type="image/x-icon" sizes="16x16 32x32" href={`/favicon.ico?v=${ICON_VERSION}`} />
         <link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon.png?v=${ICON_VERSION}`} />
         <link rel="manifest" href={`/manifest.webmanifest?v=${ICON_VERSION}`} />
 
