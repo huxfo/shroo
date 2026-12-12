@@ -52,7 +52,7 @@ const SITE_URL = 'https://shroo.uk';
 // overwrites after export — see that file for the per-route versions and
 // why this one file can't do per-route metadata on its own.
 const TITLE = 'shroo';
-const ICON_VERSION = '5';
+const ICON_VERSION = '6';
 const DESCRIPTION = SHARE_LINE;
 
 export default function Root({ children }: { children: ReactNode }) {
@@ -79,9 +79,9 @@ export default function Root({ children }: { children: ReactNode }) {
           manifest gives Chrome/Android their home-screen sizes. All of
           these come from `scripts/generateBrandAssets.py`.
 
-          The 16/32/48 tab sizes and favicon.ico use a brighter red than the
-          logo: Safari in dark mode adds a white plate behind tab icons it
-          finds too dark, and the logo red triggers it.
+          The 16/32/48 tab sizes and favicon.ico are inverted (red S on
+          cream): Safari in dark mode adds a white plate behind tab icons it
+          finds too dark, and the red square triggers it.
 
           `?v=` busts browser favicon caches (Safari's especially sticky one)
           — bump ICON_VERSION whenever the icon artwork changes.

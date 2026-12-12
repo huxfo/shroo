@@ -34,10 +34,6 @@ LOGO = "assets/images/shroo-logo.png"
 TAB_MARK = "assets/images/favicon.png"
 BG = (187, 38, 43)        # #BB262B — sampled from the logo masters
 LETTER = (255, 243, 197)  # #FFF3C5
-# Browser-tab sizes only: a brighter red. Safari in dark mode puts a white
-# plate behind tab icons it judges too dark for its dark tab bar, and #BB262B
-# trips that. Home-screen icons keep the logo red.
-TAB_BG = (232, 58, 64)    # #E83A40
 
 
 def letter_mask(img: Image.Image) -> Image.Image:
@@ -55,7 +51,7 @@ def solid_letters(mask: Image.Image, colour) -> Image.Image:
     return out
 
 
-def padded_mark(tab: Image.Image, scale: float = 0.6, bg=BG) -> Image.Image:
+def padded_mark(tab: Image.Image, scale: float = 0.6, bg=BG, fg=LETTER) -> Image.Image:
     """The "S" centred on a solid red square, its height `scale` of the side."""
     mask = letter_mask(tab)
     bbox = mask.point(lambda v: 255 if v > 8 else 0).getbbox()
@@ -65,17 +61,22 @@ def padded_mark(tab: Image.Image, scale: float = 0.6, bg=BG) -> Image.Image:
     w = round(letter.width * h / letter.height)
     letter = letter.resize((w, h), Image.LANCZOS)
     out = Image.new("RGB", (side, side), bg)
-    out.paste(Image.new("RGB", (w, h), LETTER), ((side - w) // 2, (side - h) // 2), letter)
+    out.paste(Image.new("RGB", (w, h), fg), ((side - w) // 2, (side - h) // 2), letter)
     return out
 
 
 def write_tab_icons(source: Image.Image) -> None:
-    """Tab icons (brighter TAB_BG) and home-screen icons (logo BG) from the "S" master."""
+    """Tab icons and home-screen icons from the "S" master.
+
+    Browser-tab sizes are inverted (red S on cream): Safari in dark mode puts
+    a white plate behind tab icons it judges too dark for its dark tab bar,
+    and the red square trips that. Home-screen icons keep cream on red.
+    """
     home = padded_mark(source)
     home.save("assets/images/favicon-tab.png")
     for px, name in ((180, "apple-touch-icon.png"), (192, "icon-192.png"), (512, "icon-512.png")):
         home.resize((px, px), Image.LANCZOS).save(f"public/{name}")
-    tab = padded_mark(source, bg=TAB_BG)
+    tab = padded_mark(source, bg=LETTER, fg=BG)
     tab.save("public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     for px in (16, 32, 48):
         tab.resize((px, px), Image.LANCZOS).save(f"public/favicon-{px}x{px}.png")
