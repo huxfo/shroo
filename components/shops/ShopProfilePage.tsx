@@ -13,6 +13,7 @@ import { storeFor } from '@/constants/catalog/live/shopify';
 import { openExternal } from '@/constants/links';
 import { usePageTitle } from '@/constants/pageTitle';
 import { profileFor } from '@/constants/shopProfiles';
+import { returnsFor } from '@/constants/shopReturns';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
@@ -30,6 +31,7 @@ export function ShopProfilePage({ id }: { id: string }) {
   const store = storeFor(id);
   const retailer = getRetailer(id);
   const profile = profileFor(id);
+  const returns = returnsFor(id);
   const loadStatus = useCatalogLoadStatus();
   const { savedIds } = useWardrobe();
   const saveToWardrobe = useSaveToWardrobe();
@@ -80,6 +82,14 @@ export function ShopProfilePage({ id }: { id: string }) {
           <Button label="all the shops" onPress={() => router.push('/shops')} variant="outline" role="link" />
         </View>
         <Text style={s.note}>prices and sizes come live from {store.brand}. you buy on their own site.</Text>
+        {returns ? (
+          <Text style={s.note}>
+            returns: {returns.line}.{' '}
+            <Text style={s.link} accessibilityRole="link" onPress={() => openExternal(returns.source, { label: `${store.brand}’s returns policy` })}>
+              their policy
+            </Text>
+          </Text>
+        ) : null}
       </View>
       {live.length ? (
         <View style={{ paddingBottom: wide ? 72 : 44 }}>
@@ -105,4 +115,5 @@ const makeStyles = (c: Palette) =>
     actionsWide: { flexDirection: 'row' },
     cta: { marginTop: 22, alignSelf: 'flex-start' },
     note: { fontFamily: Fonts.sans, fontSize: 14, lineHeight: 21, color: c.textDim, marginTop: 18 },
+    link: { textDecorationLine: 'underline' },
   });
