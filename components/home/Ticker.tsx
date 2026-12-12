@@ -20,7 +20,8 @@ export function Ticker({ items, wide = true }: { items: string[]; wide?: boolean
   const still = reduced || Platform.OS !== 'web';
 
   return (
-    <View style={[s.strip, !wide && s.stripNarrow]} accessibilityRole="text" aria-label={items.join('. ')}>
+    // data-nosnippet: keep Google from quoting the strip under shroo in results.
+    <View {...{ dataSet: { nosnippet: '' } }} style={[s.strip, !wide && s.stripNarrow]} accessibilityRole="text" aria-label={items.join('. ')}>
       {still ? (
         <StillMessage items={items} wide={wide} />
       ) : (

@@ -1,7 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { ReactNode } from 'react';
 
-import { SHARE_LINE } from '@/constants/positioning';
+import { SEARCH_DESCRIPTION, SHARE_LINE } from '@/constants/positioning';
 
 /**
  * Web-only root HTML, wrapping every statically-exported page
@@ -64,7 +64,7 @@ export default function Root({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
         <title>{TITLE}</title>
-        <meta name="description" content={DESCRIPTION} />
+        <meta name="description" content={SEARCH_DESCRIPTION} />
         <link rel="canonical" href={SITE_URL} />
         <meta name="theme-color" content="#C8242B" />
         {/*
