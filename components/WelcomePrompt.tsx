@@ -9,17 +9,15 @@ import { TextField } from '@/components/ui/TextField';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { isValidEmail } from '@/constants/signup';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
-import { markWelcomeSeen, setPendingSignIn, setWelcomeOpen, shouldShowWelcome, welcomeSeen } from '@/constants/welcomePrompt';
+import { lookedRound, markWelcomeSeen, setPendingSignIn, setWelcomeOpen, shouldShowWelcome, WELCOME_AFTER_MS, welcomeSeen } from '@/constants/welcomePrompt';
 import { useAccount } from '@/contexts/AuthContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { SUBSCRIBER_CONSENT } from '@/functions/_lib/forms';
 
-/** A beat after the page appears, so people see where they've landed first. */
-const SHOW_AFTER_MS = 900;
 
 /**
  * The sign-in card in the middle of the screen, shown once when someone first
- * arrives (rules in `constants/welcomePrompt.ts`). Typing an email here goes
+ * arrives, once they've had a look round (rules in `constants/welcomePrompt.ts`). Typing an email here goes
  * to the sign-in page with the code already on its way; "view as guest"
  * closes it for good. Website only; mounted once in the root layout.
  */
@@ -28,20 +26,37 @@ export function WelcomePrompt() {
   const router = useRouter();
   const pathname = usePathname();
   const { configured, status } = useAccount();
-  const [visible, setVisible] = useState(false);
+  // Ready once they've been here a while or clicked around; closed once they choose.
+  const [ready, setReady] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [email, setEmail] = useState('');
   const [joinEmails, setJoinEmails] = useState(false);
   const [error, setError] = useState<string | undefined>();
 
-  // Signed in some other way (another tab) while it was up: it just goes.
-  const shown = visible && status !== 'authenticated';
-  const eligible = shouldShowWelcome({ platform: Platform.OS, configured, status, pathname, seen: welcomeSeen() });
+  // Waits on quiet pages (forms, legal) and goes if they sign in some other way.
+  const shown = ready && !closed && shouldShowWelcome({ platform: Platform.OS, configured, status, pathname, seen: welcomeSeen() });
 
   useEffect(() => {
-    if (!eligible || visible) return;
-    const timer = setTimeout(() => setVisible(true), SHOW_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [eligible, visible]);
+    if (Platform.OS !== 'web' || welcomeSeen()) return;
+    const started = Date.now();
+    let clicks = 0;
+    const check = () => {
+      if (!lookedRound({ msOnSite: Date.now() - started, clicks })) return;
+      setReady(true);
+      stop();
+    };
+    const onClick = () => {
+      clicks += 1;
+      check();
+    };
+    const timer = setTimeout(check, WELCOME_AFTER_MS);
+    window.addEventListener('click', onClick, true);
+    const stop = () => {
+      clearTimeout(timer);
+      window.removeEventListener('click', onClick, true);
+    };
+    return stop;
+  }, []);
 
   useEffect(() => {
     setWelcomeOpen(shown);
@@ -50,7 +65,7 @@ export function WelcomePrompt() {
 
   const guest = () => {
     markWelcomeSeen('guest');
-    setVisible(false);
+    setClosed(true);
   };
 
   // Escape is "view as guest", as on any dialog.
@@ -70,7 +85,7 @@ export function WelcomePrompt() {
     if (!isValidEmail(address)) return setError('enter your email address.');
     setPendingSignIn({ email: address, joinEmails });
     markWelcomeSeen('sign-in');
-    setVisible(false);
+    setClosed(true);
     router.push('/sign-in');
   };
 

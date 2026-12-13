@@ -10,7 +10,7 @@ import { useAffiliateConsent } from '@/constants/consent';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { dueQuestion, goodMoment, markAnswered, markClosed, markShown, readAskState, sendAnswer, visitDelay } from '@/constants/survey';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
-import { useWelcomeOpen } from '@/constants/welcomePrompt';
+import { useWelcomeOpen, welcomeShownThisVisit } from '@/constants/welcomePrompt';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { MAX_ANSWER, type SurveyQuestion } from '@/functions/_lib/survey';
@@ -62,7 +62,8 @@ export function AskPrompt() {
         pagesSeen: pages.current.size,
         msOnSite: now - started,
         delayMs,
-        otherBannerShowing: here.current.consentBannerShowing,
+        // Never in the same visit as the sign-in card.
+        otherBannerShowing: here.current.consentBannerShowing || welcomeShownThisVisit(),
       });
       if (!ok) return;
       const state = readAskState();
