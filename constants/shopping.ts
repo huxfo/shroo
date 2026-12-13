@@ -58,7 +58,28 @@ const SHOP_LEAN: Record<string, 'women' | 'men'> = {
   Represent: 'men',
   'Wax London': 'men',
   'This Thing Of Ours': 'men',
+  // Mixed shops whose untagged stock is one side's: Clints, Soot and Ty and
+  // Stuart Trevor's untagged pieces are menswear; Pop Boutique tags or names
+  // its women's pieces, so its untagged shirts and tees are men's; Run & Fly's
+  // untagged flares, dungarees and tops are women's (its shirts are men's, see
+  // SHOP_MENS_CUT).
+  Clints: 'men',
+  'Soot and Ty': 'men',
+  'Stuart Trevor': 'men',
+  'Pop Boutique': 'men',
+  'Run & Fly': 'women',
 };
+
+/**
+ * Shops that only sell to one side, whatever their tags say. Sister Jane is a
+ * women's label; its "Menswear Blouses" are a style, not a department.
+ */
+const SHOP_ONLY: Record<string, 'women' | 'men'> = {
+  'Sister Jane': 'women',
+};
+
+/** Accessories anyone wears: fine on both pages when nothing else decides. */
+const FOR_ANYONE = /\b(beanies?|hats?|caps?|snapbacks?|socks?|scarf|scarves|gloves|mittens|toque|skullcap)\b/i;
 
 /**
  * Untagged pieces a mixed shop only makes in a men's cut. Run & Fly tags
@@ -74,11 +95,15 @@ const SHOP_MENS_CUT: Record<string, RegExp> = {
  * "men's" or "unisex" outright comes first; then what the shop itself said
  * (`Product.gender`, including single-department shops, and `'unisex'` for a
  * piece tagged for both); then a clear word in the name ("dress", "corset");
- * then the shop's lean. Anything still undecided — unisex basics, band tees,
- * outerwear — goes on both, so every listing is reachable from the women's or
- * men's page.
+ * then the shop's lean. A shop that sells to one side only (`SHOP_ONLY`)
+ * beats its own tags. Anything still undecided goes on both pages only if
+ * it's an accessory anyone wears (beanies, socks); any other undecided piece
+ * goes on neither, so each page only shows what's for that side. It can
+ * still be found in search and under "everything".
  */
 export function departmentsOf(p: Pick<Product, 'gender' | 'title' | 'brand'>): ('women' | 'men')[] {
+  const only = SHOP_ONLY[p.brand];
+  if (only) return [only];
   // A name that says outright whose it is beats any shop-wide label
   // (True Classic is tagged a men's shop, but sells a "Womens" range too).
   // One that names both ("Ladies & Mens Tee") is for both.
@@ -93,7 +118,8 @@ export function departmentsOf(p: Pick<Product, 'gender' | 'title' | 'brand'>): (
   if (WOMENS.test(p.title)) return ['women'];
   if (SHOP_MENS_CUT[p.brand]?.test(p.title)) return ['men'];
   const lean = SHOP_LEAN[p.brand];
-  return lean ? [lean] : ['women', 'men'];
+  if (lean) return [lean];
+  return FOR_ANYONE.test(p.title) ? ['women', 'men'] : [];
 }
 
 /**
