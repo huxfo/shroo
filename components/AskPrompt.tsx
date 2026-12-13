@@ -10,6 +10,7 @@ import { useAffiliateConsent } from '@/constants/consent';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { dueQuestion, goodMoment, markAnswered, markClosed, markShown, readAskState, sendAnswer, visitDelay } from '@/constants/survey';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { useWelcomeOpen } from '@/constants/welcomePrompt';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { MAX_ANSWER, type SurveyQuestion } from '@/functions/_lib/survey';
@@ -30,7 +31,8 @@ export function AskPrompt() {
   const small = !useIsWideWeb();
   const pathname = usePathname();
   const consent = useAffiliateConsent();
-  const consentBannerShowing = consent === undefined && affiliateLinksEnabled();
+  const welcomeOpen = useWelcomeOpen();
+  const consentBannerShowing = (consent === undefined && affiliateLinksEnabled()) || welcomeOpen;
 
   const pages = useRef(new Set<string>());
   const here = useRef({ pathname, consentBannerShowing });

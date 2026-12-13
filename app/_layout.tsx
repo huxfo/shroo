@@ -13,6 +13,7 @@ import { Notice } from '@/components/Notice';
 import { StorageNotice } from '@/components/StorageNotice';
 import { AskPrompt } from '@/components/AskPrompt';
 import { ConsentBanner } from '@/components/ConsentBanner';
+import { WelcomePrompt } from '@/components/WelcomePrompt';
 import { WardrobePickerProvider } from '@/components/WardrobePicker';
 import { SiteHeader } from '@/components/web/SiteHeader';
 import { trackVisit } from '@/constants/analytics';
@@ -225,6 +226,7 @@ function ThemedNavigator() {
       {introDone && <StorageNotice />}
       {introDone && <ConsentBanner />}
       {introDone && <AskPrompt />}
+      {introDone && <WelcomePrompt />}
       <Notice />
       {!introDone && <BootSplash onDone={() => setIntroDone(true)} />}
     </>
