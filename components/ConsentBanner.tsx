@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { InfoLink } from '@/components/web/InfoShell';
 import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { setAffiliateConsent, useAffiliateConsent } from '@/constants/consent';
+import { useWelcomeOpen } from '@/constants/welcomePrompt';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -16,7 +17,9 @@ export function ConsentBanner() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   const consent = useAffiliateConsent();
-  if (Platform.OS !== 'web' || consent !== undefined || !affiliateLinksEnabled()) return null;
+  // Waits while the sign-in prompt is up, so only one thing asks at a time.
+  const welcomeOpen = useWelcomeOpen();
+  if (Platform.OS !== 'web' || consent !== undefined || !affiliateLinksEnabled() || welcomeOpen) return null;
 
   return (
     <View style={[s.wrap, { paddingBottom: 12 + insets.bottom }]} role="dialog" aria-label="cookies">
