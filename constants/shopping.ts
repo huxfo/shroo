@@ -61,6 +61,15 @@ const SHOP_LEAN: Record<string, 'women' | 'men'> = {
 };
 
 /**
+ * Untagged pieces a mixed shop only makes in a men's cut. Run & Fly tags
+ * nothing; its dresses and pinafores are women's, its button-up shirts are
+ * men's, and the rest (tees, jumpers, dungarees) suit anyone.
+ */
+const SHOP_MENS_CUT: Record<string, RegExp> = {
+  'Run & Fly': /\bshirts?\b/i,
+};
+
+/**
  * Which shop page(s) a product belongs on. A name that says "women's",
  * "men's" or "unisex" outright comes first; then what the shop itself said
  * (`Product.gender`, including single-department shops, and `'unisex'` for a
@@ -82,6 +91,7 @@ export function departmentsOf(p: Pick<Product, 'gender' | 'title' | 'brand'>): (
   if (p.gender === 'unisex') return ['women', 'men'];
   if (p.gender === 'women' || p.gender === 'men') return [p.gender];
   if (WOMENS.test(p.title)) return ['women'];
+  if (SHOP_MENS_CUT[p.brand]?.test(p.title)) return ['men'];
   const lean = SHOP_LEAN[p.brand];
   return lean ? [lean] : ['women', 'men'];
 }

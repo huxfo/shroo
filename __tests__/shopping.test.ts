@@ -36,6 +36,13 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
     expect(departmentsOf(p('Mae Herringbone Long Coat - Grey', 'Maebe'))).toEqual(['women']);
     expect(departmentsOf(p('Paloma - Puffer Jacket in Blue Polka Dot', 'Lucy & Yak'))).toEqual(['women']);
   });
+
+  it('keeps Run & Fly shirts on the men\'s page and its dresses on the women\'s', () => {
+    expect(departmentsOf(p('Cactus Short Sleeve Shirt', 'Run & Fly'))).toEqual(['men']);
+    expect(departmentsOf(p('Otters Stretch Belted Tea Dress with Pockets', 'Run & Fly'))).toEqual(['women']);
+    expect(departmentsOf(p('Otters Stretch Twill Dungarees', 'Run & Fly'))).toEqual(['women', 'men']);
+    expect(departmentsOf(p('Gold Corduroy Unisex Western Jacket', 'Run & Fly'))).toEqual(['women', 'men']);
+  });
 });
 
 describe('menu sub-sections', () => {
