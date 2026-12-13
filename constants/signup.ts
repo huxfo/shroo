@@ -69,3 +69,8 @@ export async function submitSignup(input: SubscriberInput): Promise<SignupResult
 export function submitShopApplication(input: Record<string, unknown>, trap = ''): Promise<SignupResult> {
   return post('/api/apply', { ...input, ...(trap ? { [HONEYPOT_FIELD]: trap } : {}) });
 }
+
+/** Someone signs up to be in a shroo advert (/models). The server does the full check. */
+export function submitModelSignup(input: Record<string, unknown>, trap = ''): Promise<SignupResult> {
+  return post('/api/model', { ...input, ...(trap ? { [HONEYPOT_FIELD]: trap } : {}) });
+}

@@ -1,4 +1,4 @@
-import { isBot, normaliseInstagram, normaliseWebsite, parseShopApplication, parseSubscriber } from '@/functions/_lib/forms';
+import { isBot, normaliseInstagram, normaliseWebsite, parseModelSignup, parseShopApplication, parseSubscriber } from '@/functions/_lib/forms';
 
 /** The server's checks on both sign-up forms (`functions/_lib/forms.ts`). */
 
@@ -84,5 +84,16 @@ describe('normalisers', () => {
     expect(isBot({ leave_this_empty: 'x' })).toBe(true);
     expect(isBot({ leave_this_empty: '' })).toBe(false);
     expect(isBot({})).toBe(false);
+  });
+});
+
+describe('parseModelSignup', () => {
+  const ok = { firstName: ' Jo ', email: 'JO@uni.ac.uk', instagram: '@jo', over18: true, consent: true };
+  it('keeps first name, email, Instagram and an optional town, and nothing else', () => {
+    expect(parseModelSignup({ ...ok, photo: 'data:image/png;base64,xx' })).toEqual({ ok: true, value: { firstName: 'Jo', email: 'jo@uni.ac.uk', instagram: '@jo', city: '' } });
+  });
+  it('needs both ticks to be a real yes', () => {
+    expect(parseModelSignup({ ...ok, over18: 'true' })).toMatchObject({ ok: false, field: 'over18' });
+    expect(parseModelSignup({ ...ok, consent: undefined })).toMatchObject({ ok: false, field: 'consent' });
   });
 });

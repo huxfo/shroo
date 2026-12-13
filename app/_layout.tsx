@@ -239,6 +239,7 @@ const INFO_PAGES: Record<string, string> = {
   '/contact': 'Contact',
   '/list-your-shop': 'List your shop',
   '/join': 'Get the emails',
+  '/models': 'Be in a shroo ad',
   '/privacy': 'Privacy',
   '/terms': 'Terms of use',
   '/cookies': 'Cookies',

@@ -2,7 +2,7 @@ import type { Handler } from '../../_lib/cf';
 import { ensureSchema } from '../../_lib/store';
 
 /**
- * GET /api/admin/export?list=subscribers|shops|answers — downloads a list as a CSV
+ * GET /api/admin/export?list=subscribers|shops|answers|models — downloads a list as a CSV
  * you can open in Excel or Numbers.
  *
  * Protected by the browser's own password box (HTTP Basic auth): any
@@ -17,6 +17,10 @@ const LISTS = {
   shops: {
     table: 'shop_applications',
     columns: ['id', 'created_at', 'status', 'shop_name', 'website', 'contact_name', 'email', 'city', 'sells', 'instagram', 'on_shopify', 'price_range', 'sizes', 'physical_shop', 'notes', 'consent_version', 'listing_consent_text'],
+  },
+  models: {
+    table: 'model_signups',
+    columns: ['id', 'created_at', 'first_name', 'email', 'instagram', 'city', 'consent_version', 'age_confirm_text', 'consent_text'],
   },
   answers: {
     table: 'survey_answers',
@@ -56,7 +60,7 @@ export const onRequestGet: Handler = async ({ request, env }) => {
   }
   if (!env.SIGNUPS_DB) return new Response('no database bound', { status: 503 });
   const asked = new URL(request.url).searchParams.get('list');
-  const list: keyof typeof LISTS = asked === 'shops' || asked === 'answers' ? asked : 'subscribers';
+  const list: keyof typeof LISTS = asked === 'shops' || asked === 'answers' || asked === 'models' ? asked : 'subscribers';
   await ensureSchema(env.SIGNUPS_DB);
   const { table, columns } = LISTS[list];
   const { results } = await env.SIGNUPS_DB.prepare(`SELECT ${columns.join(', ')} FROM ${table} ORDER BY id`).all<Record<string, unknown>>();

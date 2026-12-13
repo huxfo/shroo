@@ -129,6 +129,7 @@ function buildRoutes(retailerCount) {
       description: 'Run an independent UK clothing shop? Apply to be listed on Shroo, alongside other small shops in one place.',
       index: true,
     },
+    '/models': { title: 'Be in a shroo ad — Shroo', description: 'Sign up to be in a shroo advert. No agency, no photos needed.', index: true },
     '/join': { title: 'Get the emails — Shroo', description: 'New independent UK shops as they join Shroo, Manchester first.', index: true },
     '/about': {
       title: 'About — Shroo',
