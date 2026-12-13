@@ -18,6 +18,25 @@ import { isQuietPage } from '@/constants/survey';
  * and only once their sign-in code has worked (`app/sign-in.tsx`).
  */
 const KEY = 'shroo:welcome';
+
+/**
+ * Not the moment they land (Sam, 13 Dec 2026): it waits until they've had a
+ * look round, either this long on the site or this many clicks, whichever
+ * comes first.
+ */
+export const WELCOME_AFTER_MS = 30_000;
+export const WELCOME_AFTER_CLICKS = 4;
+
+/** Whether they've looked round long enough for the card. Pure, for tests. */
+export function lookedRound(o: { msOnSite: number; clicks: number }): boolean {
+  return o.msOnSite >= WELCOME_AFTER_MS || o.clicks >= WELCOME_AFTER_CLICKS;
+}
+
+// Once it has shown, the question card stays away for the rest of the visit.
+let shownThisVisit = false;
+export function welcomeShownThisVisit(): boolean {
+  return shownThisVisit;
+}
 let memorySeen = false;
 
 export function welcomeSeen(): boolean {
@@ -50,6 +69,7 @@ let open = false;
 const listeners = new Set<() => void>();
 
 export function setWelcomeOpen(next: boolean): void {
+  if (next) shownThisVisit = true;
   if (open === next) return;
   open = next;
   listeners.forEach((l) => l());

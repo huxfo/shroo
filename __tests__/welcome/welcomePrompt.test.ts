@@ -1,5 +1,5 @@
 /** When the sign-in prompt on arrival may show (`constants/welcomePrompt.ts`). */
-import { markWelcomeSeen, peekPendingSignIn, setPendingSignIn, shouldShowWelcome, takePendingSignIn, welcomeSeen } from '@/constants/welcomePrompt';
+import { lookedRound, markWelcomeSeen, peekPendingSignIn, setPendingSignIn, shouldShowWelcome, takePendingSignIn, welcomeSeen } from '@/constants/welcomePrompt';
 
 const base = { platform: 'web', configured: true, status: 'anonymous' as const, pathname: '/', seen: false };
 
@@ -44,5 +44,13 @@ describe('handing the email to the sign-in page', () => {
     expect(peekPendingSignIn()).toEqual({ email: 'a@b.co', joinEmails: false });
     expect(takePendingSignIn()).toEqual({ email: 'a@b.co', joinEmails: false });
     expect(takePendingSignIn()).toBeNull();
+  });
+});
+
+describe('waiting for a look round', () => {
+  it('waits for 30 seconds or 4 clicks, whichever comes first', () => {
+    expect(lookedRound({ msOnSite: 5_000, clicks: 1 })).toBe(false);
+    expect(lookedRound({ msOnSite: 30_000, clicks: 0 })).toBe(true);
+    expect(lookedRound({ msOnSite: 5_000, clicks: 4 })).toBe(true);
   });
 });
