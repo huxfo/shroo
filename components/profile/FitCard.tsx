@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { ArrowIcon, CheckIcon, RulerIcon } from '@/components/icons/ShrooIcons';
+import { ArrowIcon, RulerIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
@@ -13,15 +13,14 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  *
  *   - nothing set yet: the one solid red card on the page — "describe your
  *     fit", and what doing so gets you;
- *   - set: your sizes laid out as plain facts (height, build, tops, bottoms),
- *     how you dress, and whether measurements are saved.
+ *   - set: your sizes laid out as plain facts (clothes, jeans, shoes).
  *
  * Either way the whole card opens the fit page.
  */
 export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
   const router = useRouter();
   const s = useThemedStyles(makeStyles);
-  const { hasFit, hasMeasurements, height, build, sizeTop, sizeBottom, selected } = useStylePreferences();
+  const { hasFit, sizes } = useStylePreferences();
 
   if (!hasFit) {
     return (
@@ -30,8 +29,8 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
         onPress={() => router.push('/style')}
         accessible
         accessibilityRole="button"
-        accessibilityLabel="describe your fit"
-        accessibilityHint="opens your fit profile, style, body and measurements">
+        accessibilityLabel="add your sizes"
+        accessibilityHint="opens your sizes">
         {({ hovered }) => (
           <>
             <View style={s.labelRow}>
@@ -40,10 +39,9 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
                 start here
               </Text>
             </View>
-            <Text style={s.redTitle}>describe your fit</Text>
+            <Text style={s.redTitle}>add your sizes</Text>
             <Text style={s.redSub}>
-              your usual sizes or your measurements. once a shop confirms your size isn’t in stock, that item drops out of your feed, give it either
-              one and it starts working straight away.
+              tap the sizes you usually wear. every piece then shows whether yours is in stock.
             </Text>
             <View style={s.redGo}>
               <Text style={s.redGoText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -60,20 +58,12 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
   }
 
   const facts = [
-    height && { label: 'height', value: height },
-    build && { label: 'build', value: build },
-    sizeTop && { label: 'tops', value: sizeTop },
-    sizeBottom && { label: 'bottoms', value: sizeBottom },
+    (sizes.letter || sizes.uk) && { label: 'clothes', value: [sizes.letter, sizes.uk && `uk ${sizes.uk}`].filter(Boolean).join(' · ') },
+    sizes.jeansWaist && { label: 'jeans', value: sizes.jeansLeg ? `${sizes.jeansWaist}/${sizes.jeansLeg}` : `w${sizes.jeansWaist}` },
+    sizes.shoe && { label: 'shoes', value: `uk ${sizes.shoe}` },
   ].filter(Boolean) as { label: string; value: string }[];
 
-  const bits = [
-    height,
-    build,
-    sizeTop && `top ${sizeTop}`,
-    sizeBottom && `btm ${sizeBottom}`,
-    selected.length ? selected.slice(0, 2).join(', ').toLowerCase() : null,
-    hasMeasurements ? 'measurements ✓' : null,
-  ].filter(Boolean);
+  const bits = facts.map((f) => `${f.label} ${f.value}`);
 
   return (
     <Pressable
@@ -81,14 +71,14 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
       onPress={() => router.push('/style')}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={`your fit: ${bits.join(', ')}`}
-      accessibilityHint="edit your fit profile">
+      accessibilityLabel={`your sizes: ${bits.join(', ')}`}
+      accessibilityHint="change your sizes">
       {({ hovered }) => (
         <>
           <View style={s.labelRow}>
             <RulerIcon size={17} color={Brand.red} weight={2} />
             <Text style={s.label} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              your fit
+              your sizes
             </Text>
             <View style={s.edit}>
               <Text style={s.editText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -115,22 +105,7 @@ export function FitCard({ style }: { style?: StyleProp<ViewStyle> }) {
             </View>
           )}
 
-          {(selected.length > 0 || hasMeasurements) && (
-            <View style={s.tags}>
-              {hasMeasurements && (
-                <View style={[s.tag, s.tagOn]}>
-                  <CheckIcon size={13} color={Brand.offWhite} weight={2.6} />
-                  <Text style={[s.tagText, s.tagTextOn]}>measurements saved</Text>
-                </View>
-              )}
-              {selected.slice(0, 4).map((t) => (
-                <View key={t} style={s.tag}>
-                  <Text style={s.tagText}>{t.toLowerCase()}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-          <Text style={s.note}>the shop hides pieces once a shop confirms your size is gone.</Text>
+          <Text style={s.note}>pieces sold out in your size are hidden.</Text>
         </>
       )}
     </Pressable>

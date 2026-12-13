@@ -247,7 +247,7 @@ const INFO_PAGES: Record<string, string> = {
 /** The app's own pages, as named in the browser tab. */
 const APP_PAGES: Record<string, string> = {
   '/search': 'Search',
-  '/style': 'Your fit and style',
+  '/style': 'Your sizes',
   '/wardrobe': 'Wardrobe',
   '/profile': 'You',
   '/checkout': 'Shopping list',

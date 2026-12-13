@@ -378,7 +378,7 @@ function MenuBody({
       <QuickLink Icon={WardrobeIcon} label="your wardrobe" note={saved > 0 ? String(saved) : undefined} onPress={then(onWardrobe)} />
       <QuickLink Icon={BagIcon} label="shopping list" onPress={go('/checkout')} />
       <QuickLink Icon={ProfileIcon} label="your profile" onPress={then(onProfile)} />
-      <QuickLink Icon={RulerIcon} label="your sizes and style" onPress={go('/style')} />
+      <QuickLink Icon={RulerIcon} label="your sizes" onPress={go('/style')} />
     </>
   );
 
@@ -496,7 +496,7 @@ function MenuBody({
           {({ hovered }) => (
             <>
               <DefineYourStyleLettering height={30} color={Brand.offWhite} />
-              <Text style={s.promoText}>add your sizes once and we’ll pick yours on every piece, in every shop.</Text>
+              <Text style={s.promoText}>add your sizes once. every piece shows if yours is in stock.</Text>
               <View style={s.promoCta}>
                 <Text style={s.promoCtaText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                   set it up

@@ -21,7 +21,7 @@ jest.mock('@/contexts/SearchContext', () => ({
 }));
 jest.mock('@/contexts/SearchHistoryContext', () => ({ useSearchHistory: () => ({ entries: [], record: jest.fn() }) }));
 jest.mock('@/contexts/StylePreferencesContext', () => ({
-  useStylePreferences: () => ({ sizeTop: undefined, sizeBottom: undefined, measurements: {} }),
+  useStylePreferences: () => ({ sizes: {} }),
 }));
 jest.mock('@/contexts/WardrobeContext', () => ({ useWardrobe: () => ({ savedIds: new Set<string>() }) }));
 jest.mock('@/components/WardrobePicker', () => ({ useSaveToWardrobe: () => jest.fn() }));

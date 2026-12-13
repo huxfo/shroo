@@ -321,7 +321,7 @@ export function SearchBody({
                   <TuneIcon size={17} color={Brand.red} />
                 </View>
                 <Text style={s.fitText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  add your sizes, we’ll pick yours on every piece
+                  add your sizes, see if yours is in stock
                 </Text>
                 <ChevronIcon direction="right" size={16} color={c.textDim} />
               </Pressable>

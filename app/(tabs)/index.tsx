@@ -24,7 +24,7 @@ import { LandingPage } from '@/components/web/LandingPage';
 import type { RailCategory } from '@/components/home/CategoryRail';
 import { browseProducts, getCatalogProduct, listRetailers, newArrivalProducts, retryCatalog, searchProducts } from '@/constants/catalog';
 import { reportError } from '@/constants/errorReporting';
-import { fitFilterActive, fitsProfile } from '@/constants/fitFilter';
+import { fitFilterActive, fitsProfile, yourSizeFor } from '@/constants/fitFilter';
 import { recommendedFeed } from '@/constants/recommend';
 import { Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { isWebGateActive } from '@/constants/webGate';
@@ -154,8 +154,7 @@ function RealDiscoverScreen() {
   const { savedIds } = useWardrobe();
   const saveToWardrobe = useSaveToWardrobe();
   const { verify, resolve } = useLiveProducts();
-  const { sizeTop, sizeBottom, measurements } = useStylePreferences();
-  const fit = useMemo(() => ({ sizeTop, sizeBottom, measurements }), [sizeTop, sizeBottom, measurements]);
+  const { sizes: fit } = useStylePreferences();
   const { entries: searchHistory, record } = useSearchHistory();
 
   // Searches have their own address (`/?q=denim+jacket`), so a result can be
@@ -417,7 +416,7 @@ function RealDiscoverScreen() {
       if (submitted) {
         return (
           <View style={s.cell}>
-            <SearchTile item={live} width={colW} saved={savedIds.has(item.id)} onToggleSave={() => saveItem(item)} onPress={() => openItem(item)} />
+            <SearchTile item={live} fit={yourSizeFor(live, fit)?.level} width={colW} saved={savedIds.has(item.id)} onToggleSave={() => saveItem(item)} onPress={() => openItem(item)} />
           </View>
         );
       }
@@ -425,6 +424,7 @@ function RealDiscoverScreen() {
         <View style={s.cell}>
           <ProductTile
             item={live}
+            fit={yourSizeFor(live, fit)?.level}
             width={colW}
             imageHeight={tileImageHeight(item, colW)}
             saved={savedIds.has(item.id)}
@@ -434,7 +434,7 @@ function RealDiscoverScreen() {
         </View>
       );
     },
-    [colW, savedIds, openItem, saveItem, resolve, s.cell, submitted],
+    [colW, savedIds, openItem, saveItem, resolve, s.cell, submitted, fit],
   );
 
   return (
