@@ -9,6 +9,7 @@ import type { Context, D1Database, D1PreparedStatement, Env } from '@/functions/
 import { authorised, csvCell, onRequestGet as exportGet } from '@/functions/api/admin/export';
 import { onRequestPost as answer } from '@/functions/api/answer';
 import { onRequestPost as apply } from '@/functions/api/apply';
+import { onRequestPost as model } from '@/functions/api/model';
 import { onRequestPost as subscribe } from '@/functions/api/subscribe';
 import { onRequestGet as unsubscribeGet, onRequestPost as unsubscribePost } from '@/functions/api/unsubscribe';
 
@@ -142,6 +143,39 @@ describe('/api/apply', () => {
   });
 });
 
+describe('/api/model', () => {
+  const person = { firstName: 'Jo', email: 'Jo@Uni.ac.uk', instagram: 'instagram.com/jo.styles', city: 'Manchester', over18: true, consent: true };
+
+  it('saves the sign-up with both ticks’ wording, and emails it with their email as reply-to', async () => {
+    const res = await model(post('/api/model', person));
+    expect(res.status).toBe(200);
+    await Promise.all(pending);
+    const row = await env.SIGNUPS_DB!.prepare('SELECT * FROM model_signups').first<Record<string, string>>();
+    expect(row).toMatchObject({ first_name: 'Jo', email: 'jo@uni.ac.uk', instagram: '@jo.styles', city: 'Manchester' });
+    expect(row!.age_confirm_text).toMatch(/18 or over/);
+    expect(row!.consent_text).toMatch(/deleted at any time/);
+    expect(sent[0]).toMatchObject({ subject: 'Model sign-up: Jo (@jo.styles)', replyTo: 'jo@uni.ac.uk' });
+  });
+
+  it('updates rather than duplicates when the same email signs up again', async () => {
+    await model(post('/api/model', person));
+    await model(post('/api/model', { ...person, instagram: '@jo2' }));
+    const rows = await env.SIGNUPS_DB!.prepare('SELECT instagram FROM model_signups').all<{ instagram: string }>();
+    expect(rows.results).toEqual([{ instagram: '@jo2' }]);
+  });
+
+  it('refuses anyone who hasn’t confirmed they’re 18 or over', async () => {
+    const res = await model(post('/api/model', { ...person, over18: false }));
+    expect(await res.json()).toMatchObject({ ok: false, field: 'over18' });
+    expect(await (await model(post('/api/model', { ...person, over18: 'yes' }))).json()).toMatchObject({ ok: false, field: 'over18' });
+  });
+
+  it('needs an Instagram and consent', async () => {
+    expect(await (await model(post('/api/model', { ...person, instagram: '' }))).json()).toMatchObject({ field: 'instagram' });
+    expect(await (await model(post('/api/model', { ...person, consent: false }))).json()).toMatchObject({ field: 'consent' });
+  });
+});
+
 describe('/api/unsubscribe', () => {
   it('GET only asks; POST deletes the address', async () => {
     await subscribe(post('/api/subscribe', { email: 'a@b.com', consent: true }));
@@ -184,6 +218,13 @@ describe('/api/admin/export', () => {
     expect(csv).toMatch(/"https:\/\/shroo\.uk\/api\/unsubscribe\?t=[0-9a-f]{48}"/);
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
     expect(csv).not.toContain('unsubscribe_token');
+  });
+
+  it('downloads model sign-ups', async () => {
+    await model(post('/api/model', { firstName: 'Jo', email: 'jo@uni.ac.uk', instagram: '@jo', over18: true, consent: true }));
+    const csv = await (await exportGet(ctx('/api/admin/export?list=models', { headers: basic('a-long-enough-admin-token') }))).text();
+    expect(csv).toContain(`"'@jo"`);
+    expect(csv).toContain('age_confirm_text');
   });
 
   it('csvCell defuses formulas and quotes', () => {

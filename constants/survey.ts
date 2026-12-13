@@ -33,7 +33,7 @@ export const GAP_DAYS = [3, 7] as const;
 export const CLOSED_WAIT_DAYS = 7;
 
 /** Pages where it never appears: forms, checkout and the legal pages. */
-const QUIET_PAGES = ['/checkout', '/join', '/list-your-shop', '/privacy', '/terms', '/cookies', '/contact', '/sign-in', '/sign-up', '/reset-password', '/account'];
+const QUIET_PAGES = ['/checkout', '/join', '/list-your-shop', '/models', '/privacy', '/terms', '/cookies', '/contact', '/sign-in', '/sign-up', '/reset-password', '/account'];
 
 export type AskState = {
   /** Nothing shows before this time (ms), whichever question. */

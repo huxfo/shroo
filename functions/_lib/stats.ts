@@ -16,6 +16,7 @@ import type { D1Database } from './cf';
 /** Every kind of event the site may report, with what it means on the stats page. */
 export const EVENT_KINDS = {
   visit: 'visits (each time the site is opened)',
+  arrival: 'visits from a tagged link (utm_source), e.g. a sticker’s QR code; the tag is kept in the shop column',
   search: 'searches',
   view: 'product pages viewed',
   save: 'pieces saved to a wardrobe',
@@ -53,6 +54,11 @@ export function cleanTerm(raw: unknown): string {
   return t;
 }
 
+/** A tagged link's "source/campaign", as `arrivedFrom` in constants/analytics.ts makes it, or ''. */
+export function cleanFrom(raw: unknown): string {
+  return typeof raw === 'string' && /^[a-z0-9_-]{1,30}(\/[a-z0-9_-]{1,30})?$/.test(raw) ? raw : '';
+}
+
 /** Reads `{ events: [...] }` from the page. Anything unknown is dropped, never stored. */
 export function parseEvents(body: Record<string, unknown>): StatEvent[] {
   const list = Array.isArray(body.events) ? body.events.slice(0, MAX_EVENTS) : [];
@@ -62,7 +68,9 @@ export function parseEvents(body: Record<string, unknown>): StatEvent[] {
     const r = e as Record<string, unknown>;
     if (typeof r.kind !== 'string' || !(r.kind in EVENT_KINDS)) continue;
     const kind = r.kind as EventKind;
-    const shop = typeof r.shop === 'string' ? (SHOP_NAMES.get(r.shop.trim().toLowerCase()) ?? '') : '';
+    // An arrival keeps where it came from in the shop column; it never names a shop.
+    const shop = kind === 'arrival' ? cleanFrom(r.from) : typeof r.shop === 'string' ? (SHOP_NAMES.get(r.shop.trim().toLowerCase()) ?? '') : '';
+    if (kind === 'arrival' && !shop) continue;
     const v = typeof r.valueMinor === 'number' && Number.isFinite(r.valueMinor) ? Math.round(r.valueMinor) : 0;
     const items = typeof r.items === 'number' && Number.isFinite(r.items) ? Math.min(100, Math.max(1, Math.round(r.items))) : 1;
     out.push({ kind, shop, valueMinor: v > 0 && v <= MAX_VALUE_MINOR ? v : 0, items, term: kind === 'search' ? cleanTerm(r.term) : '' });

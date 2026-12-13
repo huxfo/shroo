@@ -1,7 +1,7 @@
 import type { D1Database } from './cf';
 import { STATS_SCHEMA } from './stats';
 import type { SurveyAnswer } from './survey';
-import { CONSENT_VERSION, SHOP_CONTACT_CONSENT, SHOP_LISTING_CONSENT, SUBSCRIBER_CONSENT, type ShopApplication, type Subscriber } from './forms';
+import { CONSENT_VERSION, MODEL_AGE_CONFIRM, MODEL_CONSENT, SHOP_CONTACT_CONSENT, SHOP_LISTING_CONSENT, SUBSCRIBER_CONSENT, type ModelSignup, type ShopApplication, type Subscriber } from './forms';
 
 /**
  * Sign-ups live in one D1 database. The tables are created on first use, so
@@ -39,6 +39,18 @@ export const SCHEMA = [
     contact_consent_text TEXT NOT NULL,
     consent_version TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'new',
+    created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+  )`,
+  // People who'd like to be in a shroo advert (/models). No photos, ever.
+  `CREATE TABLE IF NOT EXISTS model_signups (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    instagram TEXT NOT NULL,
+    city TEXT,
+    age_confirm_text TEXT NOT NULL,
+    consent_text TEXT NOT NULL,
+    consent_version TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
   )`,
   `CREATE TABLE IF NOT EXISTS survey_answers (
@@ -150,6 +162,22 @@ export async function addShopApplication(db: D1Database, a: ShopApplication): Pr
     )
     .run();
   return res.meta.last_row_id;
+}
+
+/**
+ * Saves someone who'd like to model for shroo. Signing up again with the same
+ * email updates their details rather than adding a second row.
+ */
+export async function addModelSignup(db: D1Database, m: ModelSignup): Promise<void> {
+  await db
+    .prepare(
+      `INSERT INTO model_signups (first_name, email, instagram, city, age_confirm_text, consent_text, consent_version)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(email) DO UPDATE SET first_name = excluded.first_name, instagram = excluded.instagram, city = excluded.city,
+         age_confirm_text = excluded.age_confirm_text, consent_text = excluded.consent_text, consent_version = excluded.consent_version`,
+    )
+    .bind(m.firstName, m.email, m.instagram, m.city || null, MODEL_AGE_CONFIRM, MODEL_CONSENT, CONSENT_VERSION)
+    .run();
 }
 
 /** Removes a subscriber by their unsubscribe token. Returns whether anyone was removed. */

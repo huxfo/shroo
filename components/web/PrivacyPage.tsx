@@ -12,7 +12,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  * legal advice, and says so. There's no public phone app, so the page only
  * describes the website.
  */
-const LAST_UPDATED = '9 December 2026';
+const LAST_UPDATED = '13 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
 // The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
@@ -102,6 +102,15 @@ export function PrivacyPage() {
           withdrawn at any time, and we’ll take your shop off.
         </P>
         <P>if we don’t list your shop, we delete the application within 12 months. if we do, we keep your details for as long as you’re listed.</P>
+      </InfoSection>
+
+      <InfoSection title="if you sign up to be in a shroo ad">
+        <P>
+          on <InfoLink href="/models">the be-in-a-shroo-ad form</InfoLink> we ask for your first name, email, Instagram handle and, if you like, your town, and you confirm you’re 18 or over. we never ask for
+          photos. we use your details only to look at your public Instagram and get in touch about shroo adverts. our lawful basis is your consent: you tick the box yourself and can take it back at any time by
+          writing to us, and we then delete your details straight away.
+        </P>
+        <P>otherwise we delete them 12 months after you sign up. being on the list never commits you to anything: any filming is agreed with you separately first.</P>
       </InfoSection>
 
       <InfoSection title="if you answer one of our quick questions">

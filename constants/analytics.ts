@@ -12,8 +12,8 @@
  */
 import { Platform } from 'react-native';
 
-export type TrackKind = 'visit' | 'search' | 'view' | 'save' | 'buy' | 'cart' | 'wardrobe_buy' | 'shop_visit';
-export type TrackDetails = { shop?: string; valueMinor?: number; items?: number; term?: string };
+export type TrackKind = 'visit' | 'arrival' | 'search' | 'view' | 'save' | 'buy' | 'cart' | 'wardrobe_buy' | 'shop_visit';
+export type TrackDetails = { shop?: string; valueMinor?: number; items?: number; term?: string; from?: string };
 type Sent = TrackDetails & { kind: string };
 
 /** First time in a visit each of these happens, the funnel row goes up too. */
@@ -79,11 +79,27 @@ export function track(kind: TrackKind, details: TrackDetails = {}): void {
   else if (!timer) timer = setTimeout(flush, 4000);
 }
 
-/** Counts the visit itself, once per page load. */
+/**
+ * Where a tagged link says this visit came from, as "source/campaign" — e.g.
+ * a sticker's QR code, shroo.uk/?utm_source=sticker&utm_campaign=laptop, is
+ * "sticker/laptop". Only letters, numbers, - and _ survive; '' if untagged.
+ */
+export function arrivedFrom(search: string): string {
+  const q = new URLSearchParams(search);
+  const clean = (v: string | null) => (v ?? '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+  const source = clean(q.get('utm_source'));
+  if (!source) return '';
+  const campaign = clean(q.get('utm_campaign'));
+  return campaign ? `${source}/${campaign}` : source;
+}
+
+/** Counts the visit itself, once per page load, and where it came from if the link was tagged. */
 export function trackVisit(): void {
   if (visitCounted) return;
   visitCounted = true;
   track('visit');
+  const from = typeof window === 'undefined' ? '' : arrivedFrom(window.location?.search ?? '');
+  if (from) track('arrival', { from });
 }
 
 /** For tests only. */

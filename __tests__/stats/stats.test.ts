@@ -30,6 +30,9 @@ describe('parseEvents', () => {
 
   it('keeps search words only for searches', () => {
     expect(parseEvents({ events: [{ kind: 'view', term: 'secret' }] })[0].term).toBe('');
+    // A tagged arrival keeps its tag in the shop column, and only a clean one.
+    expect(parseEvents({ events: [{ kind: 'arrival', from: 'sticker/models' }] })[0].shop).toBe('sticker/models');
+    expect(parseEvents({ events: [{ kind: 'arrival', from: 'Jigsaw' }, { kind: 'arrival', from: '<x>' }] })).toEqual([]);
     expect(parseEvents({ events: [{ kind: 'search', term: '  Tall   JEANS!! ' }] })[0].term).toBe('tall jeans');
   });
 });
@@ -82,7 +85,10 @@ describe('stats page', () => {
       periods: [{ period: '2026-12-09', kind: 'visit', n: 200 }],
       shops: [{ shop: 'Jigsaw', kind: 'buy', n: 12, value_minor: 60000 }],
       searches: [{ term: '<script>', n: 3 }],
+      arrivals: [{ source: 'sticker/laptop', n: 20 }],
     });
+    expect(html).toContain('sticker/laptop');
+    expect(html).toContain('10.0%');
     expect(html).toContain('5.0%');
     // Shroo only sees the click, so £ is the price of what was clicked, never a checkout or sale.
     expect(html).toContain('£600.00');

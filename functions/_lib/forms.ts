@@ -1,5 +1,5 @@
 /**
- * What the two sign-up forms collect, and the checks the server applies. Pure
+ * What the sign-up forms collect, and the checks the server applies. Pure
  * TypeScript with no runtime dependencies, so the website's forms
  * (`components/web/ShopApplyPage.tsx`, `components/web/EmailSignupCard.tsx`)
  * import the same option lists and consent wording the server stores — the
@@ -122,6 +122,36 @@ export function parseShopApplication(body: Record<string, unknown>): Ok<ShopAppl
       notes: text(body.notes, 1000),
     },
   };
+}
+
+// ---------------------------------------------------------------------------
+//  Models for shroo's adverts (/models). Fields chosen by Sam on 13 Dec 2026:
+//  "simple, no photos". Their Instagram shows their style, so no pictures of
+//  people are ever uploaded or stored here.
+// ---------------------------------------------------------------------------
+
+export const MODEL_AGE_CONFIRM = 'I’m 18 or over.';
+
+export const MODEL_CONSENT =
+  'shroo can keep these details and contact me about being in shroo adverts. signing up doesn’t commit me to anything, and I can ask for my details to be deleted at any time.';
+
+export interface ModelSignup {
+  firstName: string;
+  email: string;
+  instagram: string;
+  city: string;
+}
+
+export function parseModelSignup(body: Record<string, unknown>): Ok<ModelSignup> | FieldErrors {
+  const firstName = text(body.firstName, 60);
+  if (!firstName) return { ok: false, error: 'add your first name.', field: 'firstName' };
+  const email = text(body.email, 254).toLowerCase();
+  if (!isValidEmail(email)) return { ok: false, error: 'that doesn’t look like a valid email, check it and try again.', field: 'email' };
+  const instagram = normaliseInstagram(text(body.instagram, 100));
+  if (!instagram) return { ok: false, error: 'add your Instagram, like @yourname, so we can see your style.', field: 'instagram' };
+  if (body.over18 !== true) return { ok: false, error: 'you need to be 18 or over to sign up.', field: 'over18' };
+  if (body.consent !== true) return { ok: false, error: 'tick the box so we can keep your details and get in touch.', field: 'consent' };
+  return { ok: true, value: { firstName, email, instagram, city: text(body.city, 60) } };
 }
 
 /** Bots fill every field they see, including this one, which people never see. */

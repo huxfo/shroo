@@ -1,7 +1,7 @@
 /** The page side of the anonymous counters: only on shroo.uk, nothing stored, funnel rows once per visit. */
 import { Linking, Platform } from 'react-native';
 
-import { _resetAnalytics, track, trackVisit } from '@/constants/analytics';
+import { _resetAnalytics, arrivedFrom, track, trackVisit } from '@/constants/analytics';
 import { openExternal } from '@/constants/links';
 
 const sent = () => (global.fetch as jest.Mock).mock.calls.flatMap((c) => JSON.parse(c[1].body).events);
@@ -45,6 +45,22 @@ describe('analytics', () => {
     jest.runAllTimers();
     jest.useRealTimers();
     expect(sent()).toEqual([{ kind: 'visit' }]);
+  });
+
+  it('counts where a tagged visit came from, such as a sticker’s QR code', () => {
+    jest.useFakeTimers();
+    at('shroo.uk', '?utm_source=sticker&utm_medium=qr&utm_campaign=laptop');
+    trackVisit();
+    jest.runAllTimers();
+    jest.useRealTimers();
+    expect(sent()).toEqual([{ kind: 'visit' }, { kind: 'arrival', from: 'sticker/laptop' }]);
+  });
+
+  it('arrivedFrom keeps only plain letters and numbers', () => {
+    expect(arrivedFrom('')).toBe('');
+    expect(arrivedFrom('?utm_campaign=x')).toBe('');
+    expect(arrivedFrom('?utm_source=Sticker')).toBe('sticker');
+    expect(arrivedFrom('?utm_source=<b>&utm_campaign=a/b')).toBe('b/ab');
   });
 
   it('sends nothing away from shroo.uk, unless ?count=1 asks', () => {

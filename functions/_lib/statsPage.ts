@@ -10,6 +10,7 @@ export type KindTotal = { kind: string; n: number; items: number; value_minor: n
 export type PeriodRow = { period: string; kind: string; n: number };
 export type ShopRow = { shop: string; kind: string; n: number; value_minor: number };
 export type SearchRow = { term: string; n: number };
+export type ArrivalRow = { source: string; n: number };
 
 export type StatsData = {
   days: number | null;
@@ -18,6 +19,8 @@ export type StatsData = {
   periods: PeriodRow[];
   shops: ShopRow[];
   searches: SearchRow[];
+  /** Visits from tagged links ("sticker/laptop"), most first. */
+  arrivals: ArrivalRow[];
 };
 
 export const RANGES = [7, 30, 90] as const;
@@ -32,7 +35,7 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
   const since = sinceDay(days, now);
   // A week is named by its Monday.
   const period = by === 'week' ? `date(day, '-6 days', 'weekday 1')` : 'day';
-  const [totals, periods, shops, searches] = await Promise.all([
+  const [totals, periods, shops, searches, arrivals] = await Promise.all([
     db
       .prepare('SELECT kind, SUM(n) AS n, SUM(items) AS items, SUM(value_minor) AS value_minor FROM stats_daily WHERE day >= ? GROUP BY kind')
       .bind(since)
@@ -42,15 +45,19 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
       .bind(since)
       .all<PeriodRow>(),
     db
-      .prepare(`SELECT shop, kind, SUM(n) AS n, SUM(value_minor) AS value_minor FROM stats_daily WHERE day >= ? AND shop != '' GROUP BY shop, kind`)
+      .prepare(`SELECT shop, kind, SUM(n) AS n, SUM(value_minor) AS value_minor FROM stats_daily WHERE day >= ? AND shop != '' AND kind != 'arrival' GROUP BY shop, kind`)
       .bind(since)
       .all<ShopRow>(),
     db
       .prepare('SELECT term, SUM(n) AS n FROM stats_searches WHERE day >= ? GROUP BY term ORDER BY n DESC, term LIMIT 40')
       .bind(since)
       .all<SearchRow>(),
+    db
+      .prepare(`SELECT shop AS source, SUM(n) AS n FROM stats_daily WHERE day >= ? AND kind = 'arrival' GROUP BY shop ORDER BY n DESC, shop LIMIT 40`)
+      .bind(since)
+      .all<ArrivalRow>(),
   ]);
-  return { days, by, totals: totals.results, periods: periods.results, shops: shops.results, searches: searches.results };
+  return { days, by, totals: totals.results, periods: periods.results, shops: shops.results, searches: searches.results, arrivals: arrivals.results };
 }
 
 /** Pounds from pence, e.g. £187.00. Only ever the price shown on shroo when someone clicked, never a sale. */
@@ -133,6 +140,7 @@ export function renderStatsPage(d: StatsData): string {
     )
     .join('');
 
+  const arrivalRows = (d.arrivals ?? []).map((a) => `<tr><td>${escapeHtml(a.source)}</td><td>${num(Number(a.n))}</td><td>${pct(Number(a.n), visits)}</td></tr>`).join('');
   const searchRows = d.searches.map((s) => `<tr><td>${escapeHtml(s.term)}</td><td>${num(Number(s.n))}</td></tr>`).join('');
   const csv = `?days=${d.days ?? 'all'}&by=${d.by}&format=csv`;
 
@@ -176,6 +184,11 @@ ${periodRows || '<tr><td colspan="8">nothing counted yet</td></tr>'}</table></di
 <h2>shops</h2>
 <div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks out</th><th>£ of pieces clicked</th></tr>
 ${shopRows || '<tr><td colspan="5">nothing counted yet</td></tr>'}</table></div>
+
+<h2>where visits came from</h2>
+<p class="note">visits that opened a tagged link, by its utm_source/utm_campaign. the sticker QR codes are sticker/laptop, sticker/simple and sticker/models. untagged visits aren’t listed.</p>
+<div class="scroll"><table><tr><th>link</th><th>visits</th><th>of all visits</th></tr>
+${arrivalRows || '<tr><td colspan="3">no tagged visits yet</td></tr>'}</table></div>
 
 <h2>top searches</h2>
 <div class="scroll"><table><tr><th>search</th><th>times</th></tr>
