@@ -1,11 +1,11 @@
 import type { Handler } from '../../_lib/cf';
-import { loadStats, renderStatsPage, statsCsv } from '../../_lib/statsPage';
+import { loadShopStats, loadStats, renderShopPage, renderStatsPage, statsCsv } from '../../_lib/statsPage';
 import { ensureSchema } from '../../_lib/store';
 import { authorised, csvCell } from './export';
 
 /**
  * GET /api/admin/stats — how well shroo turns visits into clicks to buy.
- *   ?days=7|30|90|all  (default 30)   ?by=day|week   ?format=csv[&list=searches]
+ *   ?days=7|30|90|all  (default 30)   ?by=day|week   ?shop=<name>   ?format=csv[&list=searches]
  * Same password box as /api/admin/export: any username, ADMIN_TOKEN as the password.
  */
 export const onRequestGet: Handler = async ({ request, env }) => {
@@ -33,7 +33,10 @@ export const onRequestGet: Handler = async ({ request, env }) => {
     });
   }
 
-  const html = renderStatsPage(await loadStats(env.SIGNUPS_DB, days, by));
+  const shop = (q.get('shop') ?? '').trim().slice(0, 120);
+  const html = shop
+    ? renderShopPage(shop, days, by, await loadShopStats(env.SIGNUPS_DB, shop, days, by))
+    : renderStatsPage(await loadStats(env.SIGNUPS_DB, days, by));
   return new Response(html, {
     headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" },
   });
