@@ -27,7 +27,7 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
   });
 
   it('keeps undecided clothes off both pages, but lets accessories anyone wears show on both', () => {
-    expect(departmentsOf(p('Blue Two Tuck Wide Denim Pants', 'McQueen Independent'))).toEqual([]);
+    expect(departmentsOf(p('Made Up Wide Denim Pants', 'McQueen Independent'))).toEqual([]);
     expect(departmentsOf(p('Lambswool Beanie Hat - Burgundy', 'Community Clothing'))).toEqual(['women', 'men']);
     expect(departmentsOf(p('Waffle Sock - Clay', 'Folk'))).toEqual(['women', 'men']);
   });
@@ -37,6 +37,13 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
     expect(departmentsOf(p('Vintage Eddie Bauer Cord Shirt - XL', 'Pop Boutique'))).toEqual(['men']);
     expect(departmentsOf(p('Vintage 50s Rose Pleated Skirt - M', 'Pop Boutique'))).toEqual(['women']);
     expect(departmentsOf(p('Lemon Zest Embellished Shirt', 'Sister Jane', 'men'))).toEqual(['women']);
+  });
+
+  it('puts pieces checked by hand where they were put', () => {
+    expect(departmentsOf(p('Blue Two Tuck Wide Denim Pants', 'McQueen Independent'))).toEqual(['men']);
+    expect(departmentsOf(p('Black Underlayer Lace Top', 'McQueen Independent'))).toEqual(['women']);
+    expect(departmentsOf(p('Homework | Fire Candle', 'Folk', 'unisex'))).toEqual([]);
+    expect(departmentsOf(p('Bev Butter Yellow Barrel Trousers', 'Lazy Oaf', 'unisex'))).toEqual(['women', 'men']);
   });
 
   it('trusts the shop\'s own tag over a garment word in the name', () => {

@@ -4,6 +4,7 @@
  * narrow to what's on sale, in stock or under £50, and by garment type.
  */
 import { categoryFor, type Category, type Product } from './catalog';
+import { DEPARTMENT_PICKS } from './departmentPicks';
 import { convertToGBPMinor } from './exchangeRates';
 
 export type ShopSort = 'relevance' | 'price-asc' | 'price-desc';
@@ -91,7 +92,8 @@ const SHOP_MENS_CUT: Record<string, RegExp> = {
 };
 
 /**
- * Which shop page(s) a product belongs on. A name that says "women's",
+ * Which shop page(s) a product belongs on. A piece checked by hand
+ * (`DEPARTMENT_PICKS`) goes where it was put. Otherwise a name that says "women's",
  * "men's" or "unisex" outright comes first; then what the shop itself said
  * (`Product.gender`, including single-department shops, and `'unisex'` for a
  * piece tagged for both); then a clear word in the name ("dress", "corset");
@@ -102,6 +104,9 @@ const SHOP_MENS_CUT: Record<string, RegExp> = {
  * still be found in search and under "everything".
  */
 export function departmentsOf(p: Pick<Product, 'gender' | 'title' | 'brand'>): ('women' | 'men')[] {
+  // A piece someone has checked by hand (constants/departmentPicks.ts) wins.
+  const pick = DEPARTMENT_PICKS[p.brand]?.[p.title];
+  if (pick) return pick === 'both' ? ['women', 'men'] : pick === 'none' ? [] : [pick];
   const only = SHOP_ONLY[p.brand];
   if (only) return [only];
   // A name that says outright whose it is beats any shop-wide label
