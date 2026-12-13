@@ -26,6 +26,26 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
     expect(departmentsOf(p('Unisex Logo Tee', 'Hell Bunny'))).toEqual(['women', 'men']);
   });
 
+  it('keeps undecided clothes off both pages, but lets accessories anyone wears show on both', () => {
+    expect(departmentsOf(p('Made Up Wide Denim Pants', 'McQueen Independent'))).toEqual([]);
+    expect(departmentsOf(p('Lambswool Beanie Hat - Burgundy', 'Community Clothing'))).toEqual(['women', 'men']);
+    expect(departmentsOf(p('Waffle Sock - Clay', 'Folk'))).toEqual(['women', 'men']);
+  });
+
+  it('sorts mixed shops\' untagged stock and one-sided shops whatever their tags say', () => {
+    expect(departmentsOf(p("Vintage 'Love Will Tear Us Apart' Striped Shirt - Burgundy - XL", 'Stuart Trevor'))).toEqual(['men']);
+    expect(departmentsOf(p('Vintage Eddie Bauer Cord Shirt - XL', 'Pop Boutique'))).toEqual(['men']);
+    expect(departmentsOf(p('Vintage 50s Rose Pleated Skirt - M', 'Pop Boutique'))).toEqual(['women']);
+    expect(departmentsOf(p('Lemon Zest Embellished Shirt', 'Sister Jane', 'men'))).toEqual(['women']);
+  });
+
+  it('puts pieces checked by hand where they were put', () => {
+    expect(departmentsOf(p('Blue Two Tuck Wide Denim Pants', 'McQueen Independent'))).toEqual(['men']);
+    expect(departmentsOf(p('Black Underlayer Lace Top', 'McQueen Independent'))).toEqual(['women']);
+    expect(departmentsOf(p('Homework | Fire Candle', 'Folk', 'unisex'))).toEqual([]);
+    expect(departmentsOf(p('Bev Butter Yellow Barrel Trousers', 'Lazy Oaf', 'unisex'))).toEqual(['women', 'men']);
+  });
+
   it('trusts the shop\'s own tag over a garment word in the name', () => {
     expect(departmentsOf(p('US Marine Corporal Dress Tunic', 'Stuart Trevor', 'men'))).toEqual(['men']);
   });
@@ -35,6 +55,13 @@ describe('departmentsOf — which shop page a piece belongs on', () => {
     expect(departmentsOf(p('Otto Quilted Overshirt', 'Wax London'))).toEqual(['men']);
     expect(departmentsOf(p('Mae Herringbone Long Coat - Grey', 'Maebe'))).toEqual(['women']);
     expect(departmentsOf(p('Paloma - Puffer Jacket in Blue Polka Dot', 'Lucy & Yak'))).toEqual(['women']);
+  });
+
+  it('keeps Run & Fly shirts on the men\'s page and its dresses on the women\'s', () => {
+    expect(departmentsOf(p('Cactus Short Sleeve Shirt', 'Run & Fly'))).toEqual(['men']);
+    expect(departmentsOf(p('Otters Stretch Belted Tea Dress with Pockets', 'Run & Fly'))).toEqual(['women']);
+    expect(departmentsOf(p('Otters Stretch Twill Dungarees', 'Run & Fly'))).toEqual(['women']);
+    expect(departmentsOf(p('Gold Corduroy Unisex Western Jacket', 'Run & Fly'))).toEqual(['women', 'men']);
   });
 });
 
