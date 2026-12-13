@@ -15,7 +15,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { browseProducts, retryCatalog, type Product } from '@/constants/catalog';
-import { fitFilterActive, fitsProfile } from '@/constants/fitFilter';
+import { fitFilterActive, fitsProfile, yourSizeFor } from '@/constants/fitFilter';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { departmentsOf, FILTERS, isKind, kindByKey, kindsFor, NO_FILTERS, sortAndFilter, SORTS, type ShopFilters, type ShopSort } from '@/constants/shopping';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
@@ -75,8 +75,7 @@ export function DepartmentShop({ department }: { department: Department }) {
   const { savedIds } = useWardrobe();
   const saveToWardrobe = useSaveToWardrobe();
   const { verify, resolve } = useLiveProducts();
-  const { sizeTop, sizeBottom, measurements } = useStylePreferences();
-  const fit = useMemo(() => ({ sizeTop, sizeBottom, measurements }), [sizeTop, sizeBottom, measurements]);
+  const { sizes: fit } = useStylePreferences();
   const fitted = fitFilterActive(fit);
 
   // The menu opens these pages on a sub-section (`?kind=dresses`); follow it
@@ -158,6 +157,7 @@ export function DepartmentShop({ department }: { department: Department }) {
         <View key={deal} style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.slow, stagger(index % (cols * 3), 45, 500))}>
           <SearchTile
             item={resolve(item)}
+            fit={fitted ? yourSizeFor(resolve(item), fit)?.level : null}
             width={colW}
             saved={savedIds.has(item.id)}
             onToggleSave={() => saveToWardrobe(resolve(item))}
@@ -166,7 +166,7 @@ export function DepartmentShop({ department }: { department: Department }) {
         </View>
       </View>
     ),
-    [colW, cols, deal, resolve, savedIds, saveToWardrobe, router, cellStyle],
+    [colW, cols, deal, resolve, savedIds, saveToWardrobe, router, cellStyle, fit, fitted],
   );
 
   // The way back up: a pill that shows itself once the chips are out of
@@ -261,20 +261,19 @@ export function DepartmentShop({ department }: { department: Department }) {
             {title}
           </Display>
         </View>
-        <View style={[s.tally, wide && s.tallyWide]} accessible accessibilityLabel={`${group(results.length)} ${results.length === 1 ? 'piece' : 'pieces'}${fitted ? ' that fit you' : ''}`}>
+        <View style={[s.tally, wide && s.tallyWide]} accessible accessibilityLabel={`${group(results.length)} ${results.length === 1 ? 'piece' : 'pieces'}`}>
           <CountUp value={results.length} ms={700} style={[s.tallyValue, { fontSize: wide ? 54 : 30, lineHeight: wide ? 52 : 30, paddingTop: wide ? 6 : 3 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
           <Text style={s.tallyLabel} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             {results.length === 1 ? 'piece' : 'pieces'}
-            {fitted ? ' that fit you' : ''}
           </Text>
         </View>
       </View>
 
       {fitted && (
-        <Pressable onPress={() => router.push('/style')} accessibilityRole="link" accessibilityLabel="only showing your sizes. change your sizes" style={({ hovered }) => [s.fit, transition('border-color', Dur.fast), hovered && s.fitHover]}>
+        <Pressable onPress={() => router.push('/style')} accessibilityRole="link" accessibilityLabel="hiding pieces sold out in your size. change your sizes" style={({ hovered }) => [s.fit, transition('border-color', Dur.fast), hovered && s.fitHover]}>
           <RulerIcon size={17} color={Brand.red} />
           <Text style={s.fitText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            only showing your sizes
+            hiding pieces sold out in your size
           </Text>
           <Text style={s.fitLink} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             change

@@ -1,10 +1,12 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SizeGauge } from '@/components/fit/SizeGauge';
 import { WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { HoverZoom } from '@/components/motion/HoverZoom';
 import { ProductImage } from '@/components/ProductImage';
 import type { Product } from '@/constants/catalog';
+import { YOUR_SIZE_LABEL, type YourSizeLevel } from '@/constants/fit/yourSize';
 import { Dur, Ease, Moves, play, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -40,18 +42,22 @@ function SearchTileBase({
   saved,
   onPress,
   onToggleSave,
+  fit,
 }: {
   item: Product;
   width: number;
   saved: boolean;
   onPress: () => void;
   onToggleSave: () => void;
+  /** The "your size" gauge, once the shop has answered with its sizes. */
+  fit?: YourSizeLevel | null;
 }) {
   const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
   const soldOut = item.availability.known && !item.availability.inStock;
   const off = markdown(item);
-  const label = `${item.brand}, ${item.title}, ${item.price ? (item.wasPrice ? `on sale, ${item.price}, was ${item.wasPrice}` : item.price) : 'price not checked yet'}${soldOut ? ', sold out' : ''}`;
+  const narrow = width < 240;
+  const label = `${item.brand}, ${item.title}, ${item.price ? (item.wasPrice ? `on sale, ${item.price}, was ${item.wasPrice}` : item.price) : 'price not checked yet'}${soldOut ? ', sold out' : ''}${fit ? `, ${YOUR_SIZE_LABEL[fit]}` : ''}`;
 
   return (
     <View style={{ width }}>
@@ -86,7 +92,18 @@ function SearchTileBase({
               ) : (
                 <Text style={s.checking}>checking price…</Text>
               )}
+              {fit && !narrow && (
+                <View style={s.gauge}>
+                  <SizeGauge level={fit} />
+                </View>
+              )}
             </View>
+            {/* On a phone's two-up grid there isn't room beside the price: the gauge gets its own line. */}
+            {fit && narrow && (
+              <View style={s.gaugeBelow}>
+                <SizeGauge level={fit} compact />
+              </View>
+            )}
           </>
         )}
       </Pressable>
@@ -112,6 +129,7 @@ export const SearchTile = memo(
     a.item.id === b.item.id &&
     a.width === b.width &&
     a.saved === b.saved &&
+    a.fit === b.fit &&
     a.item.price === b.item.price &&
     a.item.wasPrice === b.item.wasPrice &&
     a.item.verifiedAt === b.item.verifiedAt &&
@@ -135,6 +153,8 @@ const makeStyles = (c: Palette) =>
     title: { fontFamily: Fonts.sansSemi, fontSize: 14, lineHeight: 18, color: c.text, marginTop: 3, minHeight: 36 },
     titleHover: { color: Brand.red },
     priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6, flexWrap: 'wrap' },
+    gauge: { marginLeft: 'auto', alignSelf: 'center' },
+    gaugeBelow: { marginTop: 5, alignSelf: 'flex-start' },
     price: { fontFamily: Fonts.sansBold, fontSize: 15, color: c.text },
     priceSale: { color: Brand.red },
     was: { fontFamily: Fonts.sans, fontSize: 12.5, color: c.textFaint, textDecorationLine: 'line-through' },

@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { ErrorScreen } from '@/components/ErrorScreen';
-import { BackIcon, BagIcon, CheckIcon, ExternalIcon, PinIcon, RulerIcon, ShareIcon, SparkIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { BackIcon, BagIcon, CheckIcon, ExternalIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Skeleton } from '@/components/motion/Skeleton';
 import { Gallery, SwipeGallery, thumbsWidth } from '@/components/product/Gallery';
 import { PieceRail } from '@/components/product/PieceRail';
@@ -24,7 +24,9 @@ import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { Dur, Ease, enter, Moves, play, transition, web } from '@/constants/motion';
 import { describeProduct, shortSize, sortSizes } from '@/constants/productDetails';
 import { similarProducts } from '@/constants/similar';
-import { sizeGuidance } from '@/constants/sizing';
+import { HONEST_NOTE, YOUR_SIZE_LABEL } from '@/constants/fit/yourSize';
+import { yourSizeFor } from '@/constants/fitFilter';
+import { SizeDial } from '@/components/fit/SizeGauge';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -118,24 +120,14 @@ export default function ListingScreen() {
     }
   }, [listing, id, catalogReady]);
 
-  const { measurements, sizeTop, sizeBottom, hasMeasurements, hasUsualSize } = useStylePreferences();
+  const { sizes: fitSizes, hasUsualSize } = useStylePreferences();
 
   // The retailer's published size run — what the garment comes in. Separate from
   // what's buyable, which `availability` answers.
   const sizes = useMemo(() => (listing ? sizeOptions(listing.availability) : []), [listing]);
-  const sizeRun = useMemo(() => sizes.map((o) => o.size), [sizes]);
 
-  const guidance = useMemo(
-    () =>
-      listing && sizeRun.length
-        ? sizeGuidance(
-            { title: listing.title, isShoe: listing.icon === 'footsteps-outline', sizeRun },
-            { measurements, usualTop: sizeTop, usualBottom: sizeBottom },
-            { brand: listing.brand },
-          )
-        : null,
-    [listing, sizeRun, measurements, sizeTop, sizeBottom],
-  );
+  // "Your size": the shop's live size list and stock against the sizes you gave.
+  const guidance = useMemo(() => (listing ? yourSizeFor(listing, fitSizes) : null), [listing, fitSizes]);
 
   // Size the stage to the photo's real proportions so nothing is cropped or squashed.
   const heroImageUrl = listing?.images?.[0] ?? listing?.image ?? null;
@@ -156,8 +148,8 @@ export default function ListingScreen() {
 
   const buyable = sizes.filter((o) => o.state === 'in-stock').map((o) => o.size);
   // Only ever suggest a size the shop says can actually be bought.
-  const suggestedSize = guidance
-    ? buyable.find((x) => x.toUpperCase() === guidance.size.toUpperCase()) ?? null
+  const suggestedSize = guidance?.size && guidance.level !== 'no'
+    ? buyable.find((x) => x.toUpperCase() === guidance.size!.toUpperCase()) ?? null
     : null;
   const [pickedSize, setPickedSize] = useState<string | null>(null);
   const [photo, setPhoto] = useState(0);
@@ -417,7 +409,7 @@ export default function ListingScreen() {
               {({ hovered }) => (
                 <>
                   <RulerIcon size={16} color={Brand.red} weight={2} />
-                  <Text style={[s.sizeLinkText, hovered && s.underline]}>{hasMeasurements || hasUsualSize ? 'edit your fit' : 'find your size'}</Text>
+                  <Text style={[s.sizeLinkText, hovered && s.underline]}>{hasUsualSize ? 'your sizes' : 'add your sizes'}</Text>
                 </>
               )}
             </Pressable>
@@ -428,17 +420,16 @@ export default function ListingScreen() {
             style={({ hovered }) => [s.recCard, transition('border-color', Dur.base), hovered && s.recCardHover]}
             onPress={() => router.push('/style')}
             accessibilityRole="button"
-            accessibilityHint="edit your fit profile"
-            accessibilityLabel={`We'd try ${guidance.size}${suggestedSize ? '' : ', not in stock'}. ${guidance.reason}.`}>
+            accessibilityHint="change your sizes"
+            accessibilityLabel={`${YOUR_SIZE_LABEL[guidance.level]}. ${guidance.why} ${HONEST_NOTE}`}>
             <View style={s.recIcon}>
-              <SparkIcon size={17} color={Brand.offWhite} weight={2} />
+              <SizeDial level={guidance.level} size={26} track="rgba(187,38,43,0.25)" />
             </View>
             <View style={s.recWords}>
-              <Text style={s.recSize}>
-                we’d try {guidance.size}
-                {suggestedSize ? '' : ' (not in stock)'}
+              <Text style={s.recSize}>{YOUR_SIZE_LABEL[guidance.level]}</Text>
+              <Text style={s.recReason}>
+                {guidance.why} {HONEST_NOTE}
               </Text>
-              <Text style={s.recReason}>{guidance.reason}</Text>
             </View>
           </Pressable>
         )}
@@ -451,7 +442,7 @@ export default function ListingScreen() {
                 const active = x === pickedSize;
                 const open = state === 'in-stock';
                 const isRec = !!suggestedSize && x.toUpperCase() === suggestedSize.toUpperCase();
-                const note = state === 'sold-out' ? 'sold out' : state === 'unknown' ? 'not confirmed' : isRec ? 'our pick for you' : '';
+                const note = state === 'sold-out' ? 'sold out' : state === 'unknown' ? 'not confirmed' : isRec ? 'your size' : '';
                 return (
                   <Pressable
                     key={x}
@@ -484,7 +475,7 @@ export default function ListingScreen() {
               {pickedSize
                 ? `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site, shroo takes you straight to the piece.`
                 : suggestedSize
-                  ? 'the red dot is our pick for you. crossed-out sizes are sold out.'
+                  ? 'the red dot is your size. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
                     ? 'crossed-out sizes are sold out.'
                     : ''}
@@ -807,7 +798,7 @@ const makeStyles = (c: Palette) =>
     sizeLinkText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: Brand.red },
     recCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: c.accentSoft, borderWidth: 1.5, borderColor: 'transparent' },
     recCardHover: { borderColor: Brand.red },
-    recIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
+    recIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
     recWords: { flex: 1 },
     recSize: { fontFamily: Fonts.sansBold, fontSize: 14.5, color: c.text },
     recReason: { fontFamily: Fonts.sans, fontSize: 12.5, color: c.textDim, lineHeight: 17, marginTop: 2 },

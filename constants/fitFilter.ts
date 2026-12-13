@@ -1,60 +1,34 @@
 /**
- * Turns a fit profile from a passive suggestion (`sizeGuidance`, shown on a
- * listing) into something that actually changes what the feed shows — what
- * the user asked for, and what `FitCard`'s copy has claimed all along without
- * it being true.
+ * What the shop pages do with your sizes: a piece drops out only when the
+ * shop has answered with its live size list and stock, and neither your size
+ * nor the one either side of it can be bought (`constants/fit/yourSize.ts`).
  *
- * The honesty rule carried over unchanged from `constants/catalog/availability.ts`:
- * a product is only ever filtered OUT on a genuine, confirmed signal — the
- * shop has stated its size run and current stock, and the size that would fit
- * isn't in it. Every other case (no fit profile set, the shop hasn't answered
- * yet, an accessory with no size dimension, a free-text "usual size" that
- * doesn't even appear in what this shop publishes — a label-system mismatch,
- * not evidence of a bad fit) passes through unfiltered. Hiding something on a
- * guess would just be a quieter version of the fabricated-availability bug
- * this app was built to stop doing.
+ * Every other case passes through: no sizes given, the shop hasn't answered
+ * yet, an accessory, labels that can't be read. Hiding something on a guess
+ * would just be a quieter version of the made-up-availability bug this app
+ * was built to stop.
  */
 
-import { isBuyable, type Availability, type Icon } from './catalog';
-import { sizeGuidance, type Measurements } from './sizing';
+import type { Product } from './catalog';
+import { hasEverydaySizes, yourSize, type EverydaySizes, type YourSize } from './fit/yourSize';
+import { departmentsOf } from './shopping';
 
-export type FitProfileInput = {
-  measurements?: Measurements;
-  sizeTop?: string;
-  sizeBottom?: string;
-};
+export type { EverydaySizes } from './fit/yourSize';
 
-/** True when the profile carries nothing that could ever drive a filter. */
-export function fitFilterActive(fit: FitProfileInput): boolean {
-  return !!(fit.measurements?.chestCm || fit.measurements?.waistCm || fit.measurements?.footCm || fit.sizeTop || fit.sizeBottom);
+/** True when there's at least one size to check pieces against. */
+export function fitFilterActive(sizes: EverydaySizes): boolean {
+  return hasEverydaySizes(sizes);
 }
 
-export function fitsProfile(
-  item: { title: string; brand: string; icon: Icon; availability: Availability },
-  fit: FitProfileInput,
-): boolean {
-  if (!fitFilterActive(fit)) return true;
-  if (!item.availability.known) return true;
+type Item = Pick<Product, 'title' | 'brand' | 'icon' | 'availability'> & Partial<Pick<Product, 'gender'>>;
 
-  // The icon is already the category this product resolved to elsewhere in
-  // the app (`constants/catalog/categories.ts`) — 'footsteps-outline' is
-  // shoes and nothing else, so it's a reliable `isShoe` signal without a
-  // second classification pass.
-  const isShoe = item.icon === 'footsteps-outline';
+/** "Your size" for a product, read on the men's scale when it's only sold as menswear. */
+export function yourSizeFor(item: Item, sizes: EverydaySizes): YourSize | null {
+  if (!hasEverydaySizes(sizes)) return null;
+  const depts = departmentsOf({ title: item.title, brand: item.brand, gender: item.gender });
+  return yourSize(item, sizes, { menswear: depts.length === 1 && depts[0] === 'men' });
+}
 
-  const guidance = sizeGuidance(
-    { title: item.title, isShoe, sizeRun: item.availability.sizesAll },
-    { measurements: fit.measurements, usualTop: fit.sizeTop, usualBottom: fit.sizeBottom },
-    { brand: item.brand },
-  );
-  // null means either an accessory (no size dimension to judge) or no usable
-  // input for this garment's dimension — not "doesn't fit".
-  if (!guidance) return true;
-
-  if (guidance.basis === 'usual-size') {
-    const published = item.availability.sizesAll.some((s) => s.toUpperCase() === guidance.size.toUpperCase());
-    if (!published) return true;
-  }
-
-  return isBuyable(guidance.size, item.availability);
+export function fitsProfile(item: Item, sizes: EverydaySizes): boolean {
+  return yourSizeFor(item, sizes)?.level !== 'no';
 }

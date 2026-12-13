@@ -113,9 +113,8 @@ function buildRoutes(retailerCount) {
       index: true,
     },
     '/style': {
-      title: 'Your fit and style — Shroo',
-      description:
-        "Describe how you dress and your body type so Shroo can tailor what it shows you — stored on your device only, never shared.",
+      title: 'Your sizes — Shroo',
+      description: 'Tap the sizes you usually wear and see on every piece whether the shop has yours in stock. Stored on your device only.',
       index: true,
     },
     '/privacy': {

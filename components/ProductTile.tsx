@@ -2,9 +2,11 @@ import { memo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
+import { SizeGauge } from '@/components/fit/SizeGauge';
 import { WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
 import type { FeedItem } from '@/constants/catalog';
+import { YOUR_SIZE_LABEL, type YourSizeLevel } from '@/constants/fit/yourSize';
 import { Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -64,9 +66,11 @@ type Props = {
   saved?: boolean;
   onToggleSave?: () => void;
   removable?: boolean;
+  /** The "your size" gauge, once the shop has answered with its sizes. */
+  fit?: YourSizeLevel | null;
 };
 
-function ProductTileBase({ item, width, imageHeight, onPress, saved, onToggleSave, removable }: Props) {
+function ProductTileBase({ item, width, imageHeight, onPress, saved, onToggleSave, removable, fit }: Props) {
   const s = useThemedStyles(makeStyles);
   // Re-render once this tile's photo reports its real shape. Read from the
   // shared map rather than kept in state, so a recycled tile showing a new
@@ -107,6 +111,7 @@ function ProductTileBase({ item, width, imageHeight, onPress, saved, onToggleSav
   const cardLabel =
     `${item.brand}, ${item.title}, ${priceLabel}` +
     (soldOut ? ', sold out' : '') +
+    (fit ? `, ${YOUR_SIZE_LABEL[fit]}` : '') +
     (saved || removable ? ', saved' : '');
 
   // The save button is a sibling laid over the card, not a child of it — on
@@ -150,6 +155,12 @@ function ProductTileBase({ item, width, imageHeight, onPress, saved, onToggleSav
             )}
           </View>
 
+          {fit && (
+            <View style={s.gauge} importantForAccessibility="no-hide-descendants">
+              <SizeGauge level={fit} compact />
+            </View>
+          )}
+
           {soldOut && (
             <View style={s.soldOut} importantForAccessibility="no-hide-descendants">
               <Text style={s.soldOutText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>sold out</Text>
@@ -191,6 +202,7 @@ export const ProductTile = memo(
     a.imageHeight === b.imageHeight &&
     a.saved === b.saved &&
     a.removable === b.removable &&
+    a.fit === b.fit &&
     // Re-render when a retailer check lands: the price chip and sold-out badge
     // both depend on it.
     a.item.price === b.item.price &&
@@ -233,6 +245,16 @@ const makeStyles = (c: Palette) =>
     priceNowSale: { color: c.primary },
     priceWas: { fontFamily: Fonts.sansMedium, fontSize: 10, color: c.textFaint, textDecorationLine: 'line-through' },
     priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: 10.5, color: c.textFaint },
+
+    gauge: {
+      position: 'absolute',
+      left: 8,
+      top: 8,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 999,
+      backgroundColor: 'rgba(255,255,255,0.95)',
+    },
 
     soldOut: {
       position: 'absolute',

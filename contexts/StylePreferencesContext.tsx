@@ -15,6 +15,8 @@ import {
 } from '@/constants/storage';
 import { STYLE_TAGS, StyleTag } from '@/constants/styles';
 import { mergeArrayUnion, mergeBlobLWW, type Synced } from '@/constants/sync';
+import { hasEverydaySizes, type EverydaySizes } from '@/constants/fit/yourSize';
+import { normalizeLetter } from '@/constants/fit/sizeLabels';
 
 export type { Measurements } from '@/constants/sizing';
 
@@ -23,8 +25,19 @@ export const BUILDS = ['slim', 'athletic', 'average', 'curvy', 'plus'] as const;
 export type Height = (typeof HEIGHTS)[number];
 export type Build = (typeof BUILDS)[number];
 
+/**
+ * The fit page asks only for everyday sizes now: a letter size (`sizeTop`),
+ * a UK number size, a jeans waist and leg, and a UK shoe size. Style tags,
+ * height, build, notes and measurements are older answers: still read from
+ * storage so nothing someone saved is thrown away, but no longer asked for or
+ * used.
+ */
 type FitCore = {
   selected: StyleTag[];
+  sizeUk?: string;
+  jeansWaist?: string;
+  jeansLeg?: string;
+  shoe?: string;
   height?: Height;
   build?: Build;
   sizeTop?: string;
@@ -80,6 +93,10 @@ const store: StoreConfig<Stored> = {
       build: (BUILDS as readonly string[]).includes(raw.build as string) ? (raw.build as Build) : undefined,
       sizeTop: str(raw.sizeTop),
       sizeBottom: str(raw.sizeBottom),
+      sizeUk: str(raw.sizeUk),
+      jeansWaist: str(raw.jeansWaist),
+      jeansLeg: str(raw.jeansLeg),
+      shoe: str(raw.shoe),
       notes: isStr(raw.notes) ? raw.notes : undefined,
       measurements: Object.keys(measurements).length ? measurements : undefined,
       // Sync metadata — defaulted for data saved before it existed, same as
@@ -94,6 +111,8 @@ const store: StoreConfig<Stored> = {
 
 type FitValue = Stored & {
   loaded: boolean;
+  /** The everyday sizes, as the gauge and the shop pages read them. */
+  sizes: EverydaySizes;
   /** True once the user has told us enough to actually filter. */
   hasFit: boolean;
   toggle: (tag: StyleTag) => void;
@@ -206,11 +225,13 @@ export function StylePreferencesProvider({ children }: { children: ReactNode }) 
   const value = useMemo<FitValue>(() => {
     const m = state.measurements ?? {};
     const hasMeasurements = Object.values(m).some((v) => typeof v === 'number' && v > 0);
-    const hasUsualSize = !!(state.sizeTop?.trim() || state.sizeBottom?.trim());
+    const sizes = everydaySizes(state);
+    const hasUsualSize = hasEverydaySizes(sizes);
     return {
       ...state,
       loaded,
-      hasFit: !!(state.height || state.build || hasUsualSize || hasMeasurements),
+      sizes,
+      hasFit: hasUsualSize,
       hasMeasurements,
       hasUsualSize,
       toggle,
@@ -222,6 +243,27 @@ export function StylePreferencesProvider({ children }: { children: ReactNode }) 
   }, [state, loaded, toggle, update, setMeasurement, clearMeasurements, applyRemoteMerge]);
 
   return <StylePreferencesContext.Provider value={value}>{children}</StylePreferencesContext.Provider>;
+}
+
+const isNum = (v: string | undefined, lo: number, hi: number) => {
+  const n = Number(v?.trim());
+  return Number.isFinite(n) && n >= lo && n <= hi ? String(n) : undefined;
+};
+
+/**
+ * The everyday sizes, reading older answers where a newer one isn't given:
+ * a number typed as the "tops" size is a UK size, and a 23–44 typed as the
+ * "bottoms" size is a jeans waist.
+ */
+function everydaySizes(s: FitCore): EverydaySizes {
+  const letter = normalizeLetter(s.sizeTop ?? '');
+  return {
+    letter,
+    uk: s.sizeUk?.trim() || isNum(s.sizeTop, 2, 30) || isNum(s.sizeBottom, 2, 22),
+    jeansWaist: s.jeansWaist?.trim() || isNum(s.sizeBottom, 23, 44),
+    jeansLeg: s.jeansLeg?.trim() || undefined,
+    shoe: s.shoe?.trim() || undefined,
+  };
 }
 
 /** Apply a patch and bump the sync metadata in one step. */

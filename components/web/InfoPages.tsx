@@ -264,8 +264,8 @@ export function FaqPage() {
           </Accordion>
           <Accordion question title="how do I tell shroo my size?">
             <Text style={s.answer}>
-              on <InfoLink href="/style">the fit page</InfoLink>: pick the size you usually wear, or give your measurements. once a shop confirms a piece isn’t in stock in your size, it drops out of your feed. your
-              fit is kept on this device with your wardrobe.
+              on <InfoLink href="/style">your sizes</InfoLink>: tap the sizes you usually wear. each piece then shows a small gauge saying whether the shop has your size in stock, and pieces sold out in your size drop out of the shop pages. it reads the shop’s own size list, it can’t promise a fit. your
+              sizes are kept on this device with your wardrobe.
             </Text>
           </Accordion>
         </View>
