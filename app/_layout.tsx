@@ -32,6 +32,9 @@ import { WardrobeProvider } from '@/contexts/WardrobeContext';
 import { isWebGateActive, isWebGateAllowedPath } from '@/constants/webGate';
 import { SELF_TITLED_PREFIXES } from '@/constants/pageTitle';
 
+/** Version tag for the `tab-icon-*` files (browser-tab icon, see below). */
+const TAB_ICON_VERSION = '1';
+
 /** Set from `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` — see `.env.example`. Read once at module scope. */
 const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
 
@@ -176,6 +179,21 @@ function ThemedNavigator() {
     // Lower case throughout, the way the site writes its own name (Sam, Dec 2026).
     document.title = (name ? `${name} · shroo` : pathname.startsWith('/wardrobe/') ? 'wardrobe · shroo' : 'shroo').toLowerCase();
   }, [pathname]);
+
+  // Browser tab icon: red S on cream. The page's HTML links the cream-S-on-red
+  // icons that Google, link previews and home screens use; Safari in dark mode
+  // puts a white plate behind that red square in the tab, so once the app runs
+  // in a browser every rel="icon" is pointed at the cream tab version instead.
+  // Safari's tab uses the largest rel="icon", hence all of them. Bump
+  // TAB_ICON_VERSION when the tab-icon-* artwork changes.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((link) => {
+      const big = parseInt(link.getAttribute('sizes') ?? '', 10) > 48;
+      link.href = `/tab-icon-${big ? 192 : link.getAttribute('sizes')?.startsWith('16') ? 32 : 64}.png?v=${TAB_ICON_VERSION}`;
+      link.type = 'image/png';
+    });
+  }, []);
 
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked
   // ahead of the boot splash/Stack entirely: a gated route should never
