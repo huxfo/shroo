@@ -18,6 +18,7 @@ export const RETURNS_CHECKED = '13 Dec 2026';
 
 export const SHOP_RETURNS: Record<string, ShopReturns> = {
   'oi-polloi': { line: '14 days for a refund, you pay return postage', source: 'https://www.oipolloi.com/policies/refund-policy' },
+  percival: { line: '21 days from dispatch', source: 'https://www.percivalclo.com/policies/refund-policy' },
   jigsaw: { line: '28 days (14 on sale items)', source: 'https://www.jigsaw-online.com/policies/refund-policy' },
   killstar: { line: '14 days to register a return, you pay return postage', source: 'https://www.killstar.com/pages/delivery-returns' },
   disturbia: { line: '30 days from dispatch, you pay return postage', source: 'https://www.disturbia.co.uk/policies/refund-policy' },
@@ -30,6 +31,7 @@ export const SHOP_RETURNS: Record<string, ShopReturns> = {
   'lazy-oaf': { line: '28 days (14 on sale items), you pay return postage', source: 'https://www.lazyoaf.com/policies/refund-policy' },
   'damson-madder': { line: '28 days (14 on sale items), £3.50 UK return label', source: 'https://damsonmadder.com/policies/refund-policy' },
   'nobodys-child': { line: '30 days (14 on sale items), £4 returns fee', source: 'https://www.nobodyschild.com/pages/returns' },
+  'never-fully-dressed': { line: '28 days, £3.99 return fee', source: 'https://www.neverfullydressed.com/pages/returns' },
   thought: { line: '30 days, you pay return postage', source: 'https://thoughtsocks.com/pages/returns' },
   rokit: { line: '30 days, you pay return postage', source: 'https://www.rokit.co.uk/policies/refund-policy' },
   'wax-london': { line: '30 days, free in the UK', source: 'https://www.waxlondon.com/policies/refund-policy' },
@@ -61,6 +63,7 @@ export const SHOP_RETURNS: Record<string, ShopReturns> = {
   'room-14': { line: '14 days, you pay return postage', source: 'https://room14menswear.co.uk/policies/refund-policy' },
   'this-thing-of-ours': { line: '14 days, you pay return postage', source: 'https://thisthingofours.co.uk/policies/refund-policy' },
   clints: { line: '14 days, exchange or credit only', source: 'https://clints.co/policies/refund-policy' },
+  'permanent-orbit': { line: '14 days from buying, to arrive back with them', source: 'https://permanentorbit.com/pages/shipping-returns' },
   sylk: { line: '14 days, £3.95 returns fee', source: 'https://sylk-store.com/policies/refund-policy' },
   'community-clothing': { line: '14 days, you pay return postage', source: 'https://communityclothing.co.uk/policies/refund-policy' },
   '2tall': { line: 'free tracked returns in the UK', source: 'https://www.2tall.com/policies/refund-policy' },
