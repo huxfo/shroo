@@ -67,7 +67,13 @@ export function parseShopCarts(value: unknown, knownDomains: ReadonlySet<string>
   return out;
 }
 
-async function post(url: string, body: unknown, headers: Record<string, string>, fetcher: typeof fetch): Promise<Response | null> {
+async function post(
+  url: string,
+  body: unknown,
+  headers: Record<string, string>,
+  fetcher: typeof fetch,
+  redirect: RequestRedirect = 'manual',
+): Promise<Response | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -76,7 +82,7 @@ async function post(url: string, body: unknown, headers: Record<string, string>,
       headers: { 'content-type': 'application/json', accept: 'application/json', ...headers },
       body: JSON.stringify(body),
       signal: controller.signal,
-      redirect: 'manual',
+      redirect,
     });
   } catch {
     return null;
@@ -94,11 +100,23 @@ async function readJson(res: Response | null): Promise<any> {
   }
 }
 
-export async function accessToken(clientId: string, clientSecret: string, fetcher: typeof fetch): Promise<string | null> {
-  const data = await readJson(
-    await post(TOKEN_URL, { client_id: clientId, client_secret: clientSecret, grant_type: 'client_credentials' }, {}, fetcher),
+/** A token, or why there isn't one (an HTTP status, never the response body). */
+export async function accessToken(
+  clientId: string,
+  clientSecret: string,
+  fetcher: typeof fetch,
+): Promise<{ token: string } | { failed: string }> {
+  const res = await post(
+    TOKEN_URL,
+    { client_id: clientId.trim(), client_secret: clientSecret.trim(), grant_type: 'client_credentials' },
+    {},
+    fetcher,
+    'follow',
   );
-  return typeof data?.access_token === 'string' && data.access_token ? data.access_token : null;
+  if (!res) return { failed: 'network' };
+  if (!res.ok) return { failed: String(res.status) };
+  const data = await readJson(res);
+  return typeof data?.access_token === 'string' && data.access_token ? { token: data.access_token } : { failed: 'no_token' };
 }
 
 function rpc(name: string, args: Record<string, unknown>) {
@@ -155,8 +173,9 @@ export async function createSession(shops: ShopCart[], deps: Deps): Promise<Sess
   if (!deps.clientId || !deps.clientSecret) return { mode: 'unavailable', reason: 'not_configured' };
   if (shops.length < 2) return { mode: 'unavailable', reason: 'one_shop' };
 
-  const token = await accessToken(deps.clientId, deps.clientSecret, fetcher);
-  if (!token) return { mode: 'unavailable', reason: 'token_failed' };
+  const got = await accessToken(deps.clientId, deps.clientSecret, fetcher);
+  if ('failed' in got) return { mode: 'unavailable', reason: `token_failed_${got.failed}` };
+  const token = got.token;
   const auth: Record<string, string> = { authorization: `Bearer ${token}` };
   if (deps.buyerIp) auth['Shopify-Buyer-IP'] = deps.buyerIp;
 

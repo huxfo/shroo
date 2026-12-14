@@ -81,6 +81,12 @@ describe('one checkout for several shops', () => {
     });
   });
 
+  it("says why Shopify refused the key, without the response body", async () => {
+    const fetcher = (async () => new Response('nope', { status: 401 })) as unknown as typeof fetch;
+    const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 'bad', profileUrl: 'https://x/p', fetcher });
+    expect(result).toEqual({ mode: 'unavailable', reason: 'token_failed_401' });
+  });
+
   it('reads cart links back into lines', () => {
     expect(linesFromCartLink('https://Room14.co.uk/cart/123:2,456:1?utm_source=shroo')).toEqual({
       domain: 'room14.co.uk',
