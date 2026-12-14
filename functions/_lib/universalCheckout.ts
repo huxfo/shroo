@@ -22,6 +22,8 @@ export const GLOBAL_MCP_URL = 'https://catalog.shopify.com/api/ucp/mcp';
 export const MAX_SHOPS = 15;
 const MAX_LINES = 50;
 const TIMEOUT_MS = 15_000;
+/** Some Shopify edges refuse requests with no user agent, which is how Workers send them. */
+const USER_AGENT = 'shroo/1.0 (+https://shroo.uk)';
 
 export type ShopCart = { domain: string; lines: { variantId: number; quantity: number }[] };
 
@@ -79,7 +81,7 @@ async function post(
   try {
     return await fetcher(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json', ...headers },
+      headers: { 'content-type': 'application/json', accept: 'application/json', 'user-agent': USER_AGENT, ...headers },
       body: JSON.stringify(body),
       signal: controller.signal,
       redirect,
@@ -100,7 +102,11 @@ async function readJson(res: Response | null): Promise<any> {
   }
 }
 
-/** A token, or why there isn't one (an HTTP status, never the response body). */
+/**
+ * A token, or why there isn't one: the HTTP status plus Shopify's short error
+ * code when it sends one (letters and underscores only, never anything else
+ * from the body).
+ */
 export async function accessToken(
   clientId: string,
   clientSecret: string,
@@ -114,7 +120,17 @@ export async function accessToken(
     'follow',
   );
   if (!res) return { failed: 'network' };
-  if (!res.ok) return { failed: String(res.status) };
+  if (!res.ok) {
+    let code = '';
+    try {
+      const body: any = await res.json();
+      const raw = typeof body?.error === 'string' ? body.error : typeof body?.errors === 'string' ? body.errors : '';
+      if (/^[a-z_]{1,40}$/i.test(raw)) code = `_${raw.toLowerCase()}`;
+    } catch {
+      // not JSON
+    }
+    return { failed: `${res.status}${code}` };
+  }
   const data = await readJson(res);
   return typeof data?.access_token === 'string' && data.access_token ? { token: data.access_token } : { failed: 'no_token' };
 }
@@ -127,7 +143,7 @@ function rpc(name: string, args: Record<string, unknown>) {
 export async function shopEndpoint(domain: string, fetcher: typeof fetch): Promise<string> {
   const fallback = `https://${domain}/api/ucp/mcp`;
   try {
-    const res = await fetcher(`https://${domain}/.well-known/ucp`, { headers: { accept: 'application/json' } });
+    const res = await fetcher(`https://${domain}/.well-known/ucp`, { headers: { accept: 'application/json', 'user-agent': USER_AGENT } });
     if (!res.ok) return fallback;
     const profile: any = await res.json();
     const services = profile?.ucp?.services?.['dev.ucp.shopping'];
@@ -173,20 +189,25 @@ export async function createSession(shops: ShopCart[], deps: Deps): Promise<Sess
   if (!deps.clientId || !deps.clientSecret) return { mode: 'unavailable', reason: 'not_configured' };
   if (shops.length < 2) return { mode: 'unavailable', reason: 'one_shop' };
 
+  // Shopify's MCP servers also answer without a token (Shopify staff: the token
+  // mainly raises rate limits), so a refused token doesn't stop the attempt;
+  // it's only reported if the session then fails too.
   const got = await accessToken(deps.clientId, deps.clientSecret, fetcher);
-  if ('failed' in got) return { mode: 'unavailable', reason: `token_failed_${got.failed}` };
-  const token = got.token;
-  const auth: Record<string, string> = { authorization: `Bearer ${token}` };
-  if (deps.buyerIp) auth['Shopify-Buyer-IP'] = deps.buyerIp;
+  const auth: Record<string, string> = {};
+  if ('token' in got) {
+    auth.authorization = `Bearer ${got.token}`;
+    if (deps.buyerIp) auth['Shopify-Storefront-Buyer-IP'] = deps.buyerIp;
+  }
+  const tokenNote = 'failed' in got ? `token_failed_${got.failed}:` : '';
 
   const cartIds = await Promise.all(shops.map((s) => createCart(s, auth, deps.profileUrl, fetcher)));
-  if (cartIds.some((id) => !id)) return { mode: 'unavailable', reason: 'cart_failed' };
+  if (cartIds.some((id) => !id)) return { mode: 'unavailable', reason: `${tokenNote}cart_failed` };
 
   const data = await readJson(
     await post(GLOBAL_MCP_URL, rpc('create_checkout', { meta: { 'ucp-agent': { profile: deps.profileUrl } }, cart_ids: cartIds }), auth, fetcher),
   );
   const result = data?.result;
-  if (!result || result.isError) return { mode: 'unavailable', reason: 'session_failed' };
+  if (!result || result.isError) return { mode: 'unavailable', reason: `${tokenNote}session_failed` };
   const content = result.structuredContent ?? {};
   const continueUrl = content.continue_url;
   if (typeof continueUrl === 'string' && continueUrl.startsWith('https://')) return { mode: 'universal', continueUrl };

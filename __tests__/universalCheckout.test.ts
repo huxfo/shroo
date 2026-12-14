@@ -58,7 +58,8 @@ describe('one checkout for several shops', () => {
     expect(session.body.params.name).toBe('create_checkout');
     expect(session.body.params.arguments.cart_ids).toEqual(['cart-a.example', 'cart-b.example']);
     expect(session.headers.authorization).toBe('Bearer tok');
-    expect(session.headers['Shopify-Buyer-IP']).toBe('1.2.3.4');
+    expect(session.headers['Shopify-Storefront-Buyer-IP']).toBe('1.2.3.4');
+    expect(session.headers['user-agent']).toMatch(/^shroo/);
     const cartB = calls.find((c) => c.url === 'https://b.example/api/ucp/mcp')!;
     expect(cartB.body.params.arguments.cart.line_items).toEqual([
       { quantity: 2, item: { id: 'gid://shopify/ProductVariant/22' } },
@@ -82,9 +83,26 @@ describe('one checkout for several shops', () => {
   });
 
   it("says why Shopify refused the key, without the response body", async () => {
-    const fetcher = (async () => new Response('nope', { status: 401 })) as unknown as typeof fetch;
+    const fetcher = (async (url: string) =>
+      url === TOKEN_URL
+        ? json({ error: 'invalid_client', error_description: 'secret stuff' }, 403)
+        : new Response('nope', { status: 500 })) as unknown as typeof fetch;
     const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 'bad', profileUrl: 'https://x/p', fetcher });
-    expect(result).toEqual({ mode: 'unavailable', reason: 'token_failed_401' });
+    expect(result).toEqual({ mode: 'unavailable', reason: 'token_failed_403_invalid_client:cart_failed' });
+  });
+
+  it('still tries without a token when Shopify refuses the key', async () => {
+    const { fetcher: ok } = fakeShopify({ continue_url: 'https://shop.app/checkout/xyz' });
+    const calls: string[] = [];
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      calls.push(url);
+      if (url === TOKEN_URL) return json({ error: 'forbidden' }, 403);
+      const res = await ok(url, init);
+      expect((init?.headers as Record<string, string>)?.authorization).toBeUndefined();
+      return res;
+    }) as unknown as typeof fetch;
+    const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 'x', profileUrl: 'https://x/p', fetcher });
+    expect(result).toEqual({ mode: 'universal', continueUrl: 'https://shop.app/checkout/xyz' });
   });
 
   it('reads cart links back into lines', () => {
