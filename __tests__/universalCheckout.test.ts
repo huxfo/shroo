@@ -20,7 +20,8 @@ function fakeShopify(checkout: unknown) {
     if (url.endsWith('/.well-known/ucp')) return json({}, 404);
     if (url === GLOBAL_MCP_URL) return json({ result: { structuredContent: checkout } });
     const host = new URL(url).hostname;
-    return json({ result: { structuredContent: { cart: { id: `cart-${host}` } } } });
+    // The shape live shops send (checked on Room 14 and Steranko, Dec 2026).
+    return json({ result: { isError: false, structuredContent: { id: `cart-${host}`, line_items: [], currency: 'GBP' } } });
   }) as unknown as typeof fetch;
   return { fetcher, calls };
 }
