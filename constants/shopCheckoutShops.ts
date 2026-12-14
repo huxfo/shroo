@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { withShrooTag } from '@/constants/affiliate';
+import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /**
  * Buying through Shroo: for the shops listed here, "buy" opens the shop's own
@@ -11,18 +12,21 @@ import { withShrooTag } from '@/constants/affiliate';
  * Shroo never sees the money or the parcel. The checkout always shows the
  * shop's name, because the shop is the seller.
  *
- * One test shop first. To add a shop, add its `retailerId` from
- * `constants/catalog/live/stores.ts`. A shop that has switched outside
- * checkouts off, or a browser that can't open one, falls back to the shop's
- * site (see `constants/shopCheckout.web.ts`).
+ * On for every listed shop (they're all Shopify). To switch a shop off, add
+ * its `retailerId` from `constants/catalog/live/stores.ts` to
+ * `NOT_IN_SHROO_CHECKOUT`. A shop that has switched outside checkouts off,
+ * or a browser that can't open one, falls back to the shop's site (see
+ * `constants/shopCheckout.web.ts`).
  *
  * Website only: the phone app keeps opening the shop's site for now.
  */
-export const IN_SHROO_CHECKOUT_SHOPS: readonly string[] = ['room-14'];
+export const NOT_IN_SHROO_CHECKOUT: readonly string[] = [];
+
+const SHOP_IDS = new Set(ALL_SHOPIFY_STORES.map((s) => s.retailerId));
 
 /** Whether "buy" for this shop opens its checkout over Shroo. */
 export function checksOutInShroo(storeId: string | undefined, platform: string = Platform.OS): boolean {
-  return platform === 'web' && !!storeId && IN_SHROO_CHECKOUT_SHOPS.includes(storeId);
+  return platform === 'web' && !!storeId && SHOP_IDS.has(storeId) && !NOT_IN_SHROO_CHECKOUT.includes(storeId);
 }
 
 /**

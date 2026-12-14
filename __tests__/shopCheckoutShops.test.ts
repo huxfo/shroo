@@ -1,9 +1,10 @@
-import { checksOutInShroo, IN_SHROO_CHECKOUT_SHOPS, shrooCheckoutUrl } from '@/constants/shopCheckoutShops';
+import { checksOutInShroo, shrooCheckoutUrl } from '@/constants/shopCheckoutShops';
 
 describe('buying through shroo', () => {
-  it('only opens checkout over shroo on the website, for listed shops', () => {
-    const shop = IN_SHROO_CHECKOUT_SHOPS[0];
-    expect(checksOutInShroo(shop, 'web')).toBe(true);
+  it('opens checkout over shroo on the website, for every listed shop', () => {
+    expect(checksOutInShroo('room-14', 'web')).toBe(true);
+    expect(checksOutInShroo('steranko', 'web')).toBe(true);
+    const shop = 'room-14';
     expect(checksOutInShroo(shop, 'ios')).toBe(false);
     expect(checksOutInShroo('not-a-listed-shop', 'web')).toBe(false);
     expect(checksOutInShroo(undefined, 'web')).toBe(false);
