@@ -129,6 +129,10 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
   el.setAttribute('telemetry', 'false');
   // Shopify's own grey screen behind the window is replaced by Shroo's.
   el.style.display = 'none';
+  // A small window over Shroo, about the size of a phone screen, centred.
+  // (Phones can't open a small window: there it opens as its own tab.)
+  el.style.setProperty('--shopify-checkout-dialog-width', '460');
+  el.style.setProperty('--shopify-checkout-dialog-height', '760');
   const overlay = shrooOverlay(opts.brand, el);
   current = el;
 
