@@ -66,22 +66,24 @@ def padded_mark(tab: Image.Image, scale: float = 0.6, bg=BG, fg=LETTER) -> Image
 
 
 def write_tab_icons(source: Image.Image) -> None:
-    """Tab icons and search/home-screen icons from the "S" master.
+    """Site icons (cream S on red) and the browser-tab icons (red S on cream).
 
-    Browser-tab sizes (16, 32, favicon.ico) are inverted, a red S on cream:
-    Safari in dark mode puts a white plate behind tab icons it judges too dark
-    for its dark tab bar, and the red square trips that. The bigger icons
-    (48, 96, 192 for search results; apple-touch, 512) keep cream on red.
+    Everything in the page's HTML is cream S on red: Google results, link
+    previews, home screens. The red-S-on-cream `tab-icon-*` files are swapped
+    in by app/_layout.tsx once the page runs in a browser, so only the tab
+    shows them. Safari in dark mode puts a white plate behind a tab icon it
+    judges too dark, and the red square trips that.
     """
     home = padded_mark(source)
     home.save("assets/images/favicon-tab.png")
-    for px, name in ((48, "favicon-48x48.png"), (96, "favicon-96x96.png"), (180, "apple-touch-icon.png"),
-                     (192, "icon-192.png"), (512, "icon-512.png")):
+    home.save("public/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
+    for px, name in ((16, "favicon-16x16.png"), (32, "favicon-32x32.png"), (48, "favicon-48x48.png"),
+                     (96, "favicon-96x96.png"), (180, "apple-touch-icon.png"), (192, "icon-192.png"),
+                     (512, "icon-512.png")):
         home.resize((px, px), Image.LANCZOS).save(f"public/{name}")
     tab = padded_mark(source, bg=LETTER, fg=BG)
-    tab.save("public/favicon.ico", sizes=[(16, 16), (32, 32)])
-    for px in (16, 32):
-        tab.resize((px, px), Image.LANCZOS).save(f"public/favicon-{px}x{px}.png")
+    for px in (32, 64, 192):
+        tab.resize((px, px), Image.LANCZOS).save(f"public/tab-icon-{px}.png")
 
 
 def tab_icons_only():
