@@ -4,6 +4,7 @@ import { track } from '@/constants/analytics';
 import { reportError } from '@/constants/errorReporting';
 import { openExternal } from '@/constants/links';
 import { tell } from '@/constants/notice';
+import { Brand, Fonts } from '@/constants/theme';
 import { shrooCheckoutUrl, type ShopCheckoutOptions } from '@/constants/shopCheckoutShops';
 
 /**
@@ -38,6 +39,76 @@ function register(): boolean {
 
 let current: ShopifyCheckout | null = null;
 
+/**
+ * Shroo's own screen behind the checkout window, in place of Shopify's
+ * default one (hidden below). Says which shop is being paid, brings the
+ * window back if it gets lost behind Shroo, and offers to try again if the
+ * browser blocked it.
+ */
+function shrooOverlay(brand: string, el: ShopifyCheckout) {
+  const root = document.createElement('div');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', `paying ${brand}`);
+  Object.assign(root.style, {
+    position: 'fixed', inset: '0', zIndex: '2147483000', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    padding: '24px', background: 'rgba(20, 18, 16, 0.55)', backdropFilter: 'blur(3px)', webkitBackdropFilter: 'blur(3px)',
+  } as Partial<CSSStyleDeclaration>);
+
+  const card = document.createElement('div');
+  Object.assign(card.style, {
+    background: Brand.offWhite, color: Brand.ink, borderRadius: '22px', padding: '30px 28px 22px', maxWidth: '380px', width: '100%',
+    textAlign: 'center', boxShadow: '0 24px 60px rgba(0,0,0,0.25)', fontFamily: Fonts.sans,
+  } as Partial<CSSStyleDeclaration>);
+
+  const title = document.createElement('div');
+  Object.assign(title.style, { fontFamily: Fonts.display, fontSize: '24px', lineHeight: '28px', color: Brand.red, marginBottom: '8px' });
+  const line = document.createElement('div');
+  Object.assign(line.style, { fontSize: '15px', lineHeight: '21px', opacity: '0.8', marginBottom: '22px' });
+
+  const primary = document.createElement('button');
+  Object.assign(primary.style, {
+    display: 'block', width: '100%', border: '0', borderRadius: '999px', padding: '15px 20px', background: Brand.red, color: Brand.offWhite,
+    fontFamily: Fonts.display, fontSize: '15px', letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
+  } as Partial<CSSStyleDeclaration>);
+  const cancel = document.createElement('button');
+  cancel.textContent = 'cancel';
+  Object.assign(cancel.style, {
+    display: 'block', margin: '12px auto 0', border: '0', background: 'none', color: Brand.ink, opacity: '0.6',
+    fontFamily: Fonts.sans, fontSize: '14px', textDecoration: 'underline', cursor: 'pointer', padding: '6px 10px',
+  } as Partial<CSSStyleDeclaration>);
+  cancel.onclick = () => el.close();
+
+  let blocked = false;
+  const showOpen = () => {
+    blocked = false;
+    title.textContent = `paying ${brand}`;
+    line.textContent = 'finish in the checkout window, you pay them directly.';
+    primary.textContent = 'show checkout';
+  };
+  const showBlocked = () => {
+    blocked = true;
+    title.textContent = 'one more tap';
+    line.textContent = 'your browser stopped the checkout window opening.';
+    primary.textContent = 'open checkout';
+  };
+  // Must be the tap itself that reopens it, or the browser blocks it again.
+  primary.onclick = () => {
+    if (blocked) {
+      showOpen();
+      el.open();
+    } else el.focus();
+  };
+  root.onkeydown = (e) => {
+    if (e.key === 'Escape') el.close();
+  };
+
+  showOpen();
+  card.append(title, line, primary, cancel);
+  root.append(card);
+  return { root, showBlocked, show: () => { document.body.append(root); primary.focus(); }, remove: () => root.remove() };
+}
+
 export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): void {
   const details = { shop: opts.brand, items: opts.items, valueMinor: opts.valueMinor };
   const fallback = () => {
@@ -56,6 +127,9 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
   el.setAttribute('log-level', 'error');
   // No usage data sent to Shopify from Shroo's pages.
   el.setAttribute('telemetry', 'false');
+  // Shopify's own grey screen behind the window is replaced by Shroo's.
+  el.style.display = 'none';
+  const overlay = shrooOverlay(opts.brand, el);
   current = el;
 
   let started = false;
@@ -64,6 +138,7 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
   const { signal } = listeners;
 
   el.addEventListener('start', () => (started = true), { signal });
+  el.addEventListener('blocked', () => overlay.showBlocked(), { signal });
   el.addEventListener(
     'complete',
     () => {
@@ -80,6 +155,7 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
       reportError(new Error(`shop checkout: ${code ?? 'unknown'}`), { scope: 'shop-checkout', detail: { shop: opts.brand, code } });
       // Before it got going: this shop or browser can't do it here, so go to the shop's site.
       if (!started && !completed) {
+        overlay.remove();
         el.close();
         fallback();
       } else if (!completed) {
@@ -92,6 +168,7 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
     'close',
     () => {
       listeners.abort();
+      overlay.remove();
       el.remove();
       if (current === el) current = null;
       opts.onClose?.(completed);
@@ -102,4 +179,5 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
   document.body.append(el);
   track(opts.kind, details);
   el.open();
+  overlay.show();
 }
