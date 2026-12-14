@@ -1,0 +1,100 @@
+import { createSession, parseShopCarts, TOKEN_URL, GLOBAL_MCP_URL } from '@/functions/_lib/universalCheckout';
+import { linesFromCartLink, prepareUniversalCheckout } from '@/constants/universalCheckoutShared';
+
+const KNOWN = new Set(['a.example', 'b.example']);
+const SHOPS = [
+  { domain: 'a.example', lines: [{ variantId: 11, quantity: 1 }] },
+  { domain: 'b.example', lines: [{ variantId: 22, quantity: 2 }] },
+];
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+}
+
+function fakeShopify(checkout: unknown) {
+  const calls: { url: string; body: any; headers: Record<string, string> }[] = [];
+  const fetcher = (async (url: string, init?: RequestInit) => {
+    const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+    calls.push({ url, body, headers: (init?.headers ?? {}) as Record<string, string> });
+    if (url === TOKEN_URL) return json({ access_token: 'tok' });
+    if (url.endsWith('/.well-known/ucp')) return json({}, 404);
+    if (url === GLOBAL_MCP_URL) return json({ result: { structuredContent: checkout } });
+    const host = new URL(url).hostname;
+    return json({ result: { structuredContent: { cart: { id: `cart-${host}` } } } });
+  }) as unknown as typeof fetch;
+  return { fetcher, calls };
+}
+
+describe('one checkout for several shops', () => {
+  it('accepts only listed shops and sensible quantities', () => {
+    expect(parseShopCarts(SHOPS, KNOWN)).toEqual(SHOPS);
+    expect(parseShopCarts([{ domain: 'evil.example', lines: [{ variantId: 1 }] }], KNOWN)).toBeNull();
+    expect(parseShopCarts([{ domain: 'a.example', lines: [{ variantId: 1, quantity: 99 }] }], KNOWN)).toBeNull();
+    expect(parseShopCarts([SHOPS[0], SHOPS[0]], KNOWN)).toBeNull();
+    expect(parseShopCarts([], KNOWN)).toBeNull();
+    expect(parseShopCarts('nope', KNOWN)).toBeNull();
+  });
+
+  it('stays off until the Shopify key is set', async () => {
+    const { fetcher, calls } = fakeShopify({});
+    expect(await createSession(SHOPS, { profileUrl: 'https://shroo.uk/p.json', fetcher })).toEqual({
+      mode: 'unavailable',
+      reason: 'not_configured',
+    });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('makes one cart per shop, then one checkout for them all', async () => {
+    const { fetcher, calls } = fakeShopify({ continue_url: 'https://shop.app/checkout/abc' });
+    const result = await createSession(SHOPS, {
+      clientId: 'id',
+      clientSecret: 'secret',
+      profileUrl: 'https://shroo.uk/ucp/agent-profile.json',
+      buyerIp: '1.2.3.4',
+      fetcher,
+    });
+    expect(result).toEqual({ mode: 'universal', continueUrl: 'https://shop.app/checkout/abc' });
+    const session = calls.find((c) => c.url === GLOBAL_MCP_URL)!;
+    expect(session.body.params.name).toBe('create_checkout');
+    expect(session.body.params.arguments.cart_ids).toEqual(['cart-a.example', 'cart-b.example']);
+    expect(session.headers.authorization).toBe('Bearer tok');
+    expect(session.headers['Shopify-Buyer-IP']).toBe('1.2.3.4');
+    const cartB = calls.find((c) => c.url === 'https://b.example/api/ucp/mcp')!;
+    expect(cartB.body.params.arguments.cart.line_items).toEqual([
+      { quantity: 2, item: { id: 'gid://shopify/ProductVariant/22' } },
+    ]);
+  });
+
+  it("hands back each shop's own checkout when Shopify can't join them", async () => {
+    const { fetcher } = fakeShopify({
+      carts: [{ continue_url: 'https://a.example/c/1' }, { continue_url: 'https://b.example/c/2' }],
+      messages: [{ code: 'currency_mismatch' }],
+    });
+    const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 's', profileUrl: 'https://x/p', fetcher });
+    expect(result).toEqual({
+      mode: 'per-shop',
+      reason: 'currency_mismatch',
+      continueUrls: [
+        { domain: 'a.example', url: 'https://a.example/c/1' },
+        { domain: 'b.example', url: 'https://b.example/c/2' },
+      ],
+    });
+  });
+
+  it('reads cart links back into lines', () => {
+    expect(linesFromCartLink('https://Room14.co.uk/cart/123:2,456:1?utm_source=shroo')).toEqual({
+      domain: 'room14.co.uk',
+      lines: [
+        { variantId: 123, quantity: 2 },
+        { variantId: 456, quantity: 1 },
+      ],
+    });
+    expect(linesFromCartLink('https://shop.example/products/x')).toBeUndefined();
+    expect(linesFromCartLink('not a url')).toBeUndefined();
+  });
+
+  it('only asks the server on the website with two or more shops', async () => {
+    expect(await prepareUniversalCheckout(SHOPS, 'ios')).toBeNull();
+    expect(await prepareUniversalCheckout([SHOPS[0]], 'web')).toBeNull();
+  });
+});

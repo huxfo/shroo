@@ -41,6 +41,10 @@ export interface Env {
   ADMIN_TOKEN?: string;
   /** Same publishable key the site is built with; tells /api/account which Clerk instance's sign-ins to trust. */
   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
+  /** Shopify Dev Dashboard → Catalogs API key, for Universal Checkout (one checkout across shops). */
+  SHOPIFY_CATALOG_CLIENT_ID?: string;
+  /** Its secret. Set as an encrypted variable; never in the code. */
+  SHOPIFY_CATALOG_CLIENT_SECRET?: string;
 }
 
 export interface Context {

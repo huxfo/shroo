@@ -1,0 +1,39 @@
+{
+  "ucp": {
+    "version": "draft",
+    "services": {
+      "dev.ucp.shopping": [
+        {
+          "version": "draft",
+          "spec": "https://ucp.dev/draft/specification/overview",
+          "transport": "mcp",
+          "schema": "https://ucp.dev/draft/services/shopping/mcp.openrpc.json"
+        }
+      ]
+    },
+    "capabilities": {
+      "dev.ucp.shopping.checkout": [{ "version": "draft" }],
+      "dev.ucp.shopping.cart": [
+        {
+          "version": "draft",
+          "spec": "https://ucp.dev/draft/specification/cart",
+          "schema": "https://ucp.dev/schemas/shopping/cart.json"
+        }
+      ],
+      "dev.ucp.shopping.order": [
+        {
+          "version": "draft",
+          "spec": "https://ucp.dev/draft/specification/order",
+          "schema": "https://ucp.dev/schemas/shopping/order.json"
+        }
+      ],
+      "dev.shopify.shopping.universal_checkout": [
+        {
+          "version": "draft",
+          "schema": "https://shopify.dev/ucp/schemas/draft/shopify_shopping_universal_checkout.json"
+        }
+      ]
+    },
+    "payment_handlers": {}
+  }
+}

@@ -18,6 +18,7 @@ import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { openShopCheckout } from '@/constants/shopCheckout';
 import { checksOutInShroo } from '@/constants/shopCheckoutShops';
+import { linesFromCartLink, openUniversalCheckout, prepareUniversalCheckout } from '@/constants/universalCheckout';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { isCheckoutDisabled } from '@/constants/webGate';
@@ -169,17 +170,61 @@ export default function ShoppingListScreen() {
       track: { kind: 'cart', shop: cart.brand, items: cart.count, valueMinor: cart.valueMinor },
     });
   };
-  const openNext = () => {
-    if (!nextCart) return;
-    // The first press is one "buy whole wardrobe"; each shop's cart is counted as it opens.
-    if (!opened.length) track('wardrobe_buy', { items: inCarts });
-    buyCart(nextCart);
-    setOpened((o) => [...o, nextCart.brand]);
-  };
+
   // How far the re-check has got: a shop has either answered or failed to.
   const answered = list.filter((it) => verified[it.id] || failures[it.id]).length;
   const unreached = list.filter((it) => !verified[it.id] && failures[it.id]).length;
   const checking = answered < list.length;
+
+  // One checkout for every shop (Shopify Universal Checkout), made ready as
+  // soon as the list has been re-checked so the tap can open it straight
+  // away. Null until it's ready, and whenever it isn't switched on: then the
+  // button walks through the shops one checkout at a time, as before.
+  const [session, setSession] = useState<{ key: string; url: string | null }>({ key: '', url: null });
+  const [sessionKey, setSessionKey] = useState(0);
+  const cartsKey = `${carts.map((c) => c.url).join('|')}#${sessionKey}`;
+  // Only a session made for exactly these carts counts.
+  const universal = session.key === cartsKey ? session.url : null;
+  useEffect(() => {
+    if (checking || carts.length < 2 || opened.length) return;
+    const shops = carts.map((c) => linesFromCartLink(c.url)).filter((x): x is NonNullable<typeof x> => !!x);
+    if (shops.length !== carts.length) return;
+    let alive = true;
+    prepareUniversalCheckout(shops).then((url) => alive && setSession({ key: cartsKey, url }));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartsKey, checking]);
+
+  const openNext = () => {
+    if (!nextCart) return;
+    // The first press is one "buy whole wardrobe"; each shop's cart is counted as it opens.
+    if (!opened.length) track('wardrobe_buy', { items: inCarts });
+    if (universal && !opened.length) {
+      const url = universal;
+      // A session is used once; a fresh one is made if the shopper comes back.
+      setSession({ key: '', url: null });
+      openUniversalCheckout(url, {
+        shopCount: carts.length,
+        items: inCarts,
+        valueMinor: carts.reduce((sum, c) => sum + c.valueMinor, 0),
+        onClose: (done) => {
+          if (done >= carts.length) {
+            setOpened(carts.map((c) => c.brand));
+            setPaid(carts.map((c) => c.brand));
+          } else setSessionKey((k) => k + 1);
+        },
+        onUnavailable: () => {
+          buyCart(nextCart);
+          setOpened((o) => [...o, nextCart.brand]);
+        },
+      });
+      return;
+    }
+    buyCart(nextCart);
+    setOpened((o) => [...o, nextCart.brand]);
+  };
   // Never "all re-checked" when a shop didn't answer — say how many did.
   const checkLine = checking
     ? `re-checking · ${answered} of ${list.length}`
@@ -265,7 +310,9 @@ export default function ShoppingListScreen() {
       <Text style={s.wholeNote}>
         {checking
           ? 'checking each shop first…'
-          : `${
+          : universal && !opened.length
+            ? `one checkout for all ${carts.length} shops, paid once with shop pay. each shop sends its own order, shroo never takes the money.`
+            : `${
               carts.some((c) => checksOutInShroo(c.storeId))
                 ? 'each shop’s checkout opens in turn with your pieces and sizes already in'
                 : 'each shop’s cart opens on its own site with your pieces and sizes already in'
