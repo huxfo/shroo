@@ -17,10 +17,13 @@ import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LOGO_BAR_H } from '@/components/web/LogoBar';
 import { track } from '@/constants/analytics';
-import { getRetailer, preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
+import { cartLinkFor, getRetailer, preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
 import { fitCues } from '@/constants/fit/descriptionCues';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
+import { tell } from '@/constants/notice';
+import { openShopCheckout } from '@/constants/shopCheckout';
+import { checksOutInShroo } from '@/constants/shopCheckoutShops';
 import { Dur, Ease, enter, Moves, play, transition, web } from '@/constants/motion';
 import { describeProduct, shortSize, sortSizes } from '@/constants/productDetails';
 import { similarProducts } from '@/constants/similar';
@@ -260,13 +263,40 @@ export default function ListingScreen() {
     : isValidHttpUrl(buyFallback)
       ? `buy now, opens a search on ${listing.brand}`
       : 'buy link unavailable';
-  const buy = () =>
+  // For a shop that checks out on Shroo (`constants/shopCheckoutShops.ts`),
+  // the piece in the picked size goes straight into the shop's own checkout,
+  // opened over this page; the shopper pays the shop there. With no size
+  // picked yet (or a size the shop can't match) it opens the shop's page.
+  const inShroo = checksOutInShroo(listing.storeId);
+  const checkoutLink =
+    inShroo && listing.storeId ? cartLinkFor(listing.storeId, [{ product: pickedSize ? { ...listing, size: pickedSize } : listing, quantity: 1 }]) : undefined;
+  const checkoutUrl = checkoutLink && checkoutLink.excluded.length === 0 ? checkoutLink.url : undefined;
+  const buy = () => {
+    if (inShroo && !pickedSize && buyable.length > 0) {
+      tell('pick your size', `choose a size above, then ${listing.brand}’s checkout opens here with it in.`);
+      return;
+    }
+    if (checkoutUrl) {
+      openShopCheckout(checkoutUrl, {
+        brand: listing.brand,
+        kind: 'buy',
+        items: 1,
+        valueMinor: listing.priceMinor,
+        fallbackUrl: isValidHttpUrl(listing.productUrl) ? listing.productUrl : checkoutUrl,
+      });
+      return;
+    }
     openExternal(listing.productUrl, {
       fallbackUrl: buyFallback,
       label: listing.title,
       track: { kind: 'buy', shop: listing.brand, valueMinor: listing.priceMinor },
     });
-  const buyHint = canBuy ? `opens ${listing.brand}'s site in your browser` : undefined;
+  };
+  const buyHint = checkoutUrl
+    ? `opens ${listing.brand}'s checkout over shroo. sold by ${listing.brand}, you pay them directly.`
+    : canBuy
+      ? `opens ${listing.brand}'s site in your browser`
+      : undefined;
   const soldOut = listing.availability.known && !listing.availability.inStock;
 
   // Pass the page on: the phone's own share sheet where there is one,
@@ -317,13 +347,13 @@ export default function ListingScreen() {
 
   const buyButton = (compact: boolean) => (
     <Button
-      label={!canBuy ? 'buy link unavailable' : compact ? 'buy now' : `buy now at ${listing.brand}`}
+      label={!canBuy ? 'buy link unavailable' : compact || inShroo ? 'buy now' : `buy now at ${listing.brand}`}
       onPress={buy}
       size={compact ? 'md' : 'lg'}
       full
       disabled={!canBuy}
-      trailing={(color) => <ExternalIcon size={compact ? 16 : 18} color={color} weight={2} />}
-      accessibilityLabel={buyLabel}
+      trailing={inShroo ? undefined : (color) => <ExternalIcon size={compact ? 16 : 18} color={color} weight={2} />}
+      accessibilityLabel={inShroo ? `buy now, sold by ${listing.brand}` : buyLabel}
       accessibilityHint={buyHint}
       style={compact ? s.grow : undefined}
     />
@@ -473,7 +503,9 @@ export default function ListingScreen() {
             </View>
             <Text style={s.sizeNote}>
               {pickedSize
-                ? `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site, shroo takes you straight to the piece.`
+                ? checkoutUrl
+                  ? `${shortSize(pickedSize)} goes straight into ${listing.brand}’s checkout when you buy.`
+                  : `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site, shroo takes you straight to the piece.`
                 : suggestedSize
                   ? 'the red dot is your size. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
@@ -513,8 +545,10 @@ export default function ListingScreen() {
       {/* 4. How buying works, in three plain lines. */}
       <View style={[s.promises, rise(5)]}>
         <View style={s.promise}>
-          <ExternalIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>you pay on {listing.brand}’s own site, not on shroo</Text>
+          {inShroo ? <VerifiedIcon size={18} color={Brand.red} /> : <ExternalIcon size={18} color={Brand.red} />}
+          <Text style={s.promiseText}>
+            {inShroo ? `sold by ${listing.brand}, you pay them directly here on shroo` : `you pay on ${listing.brand}’s own site, not on shroo`}
+          </Text>
         </View>
         <View style={s.promise}>
           <BagIcon size={18} color={Brand.red} />
@@ -576,8 +610,9 @@ export default function ListingScreen() {
         )}
         <Accordion title="buying through shroo">
           <Text style={s.paragraph}>
-            shroo searches the shops and shows you what they have. when you press buy, we open this exact piece on {listing.brand}’s own site, where
-            you choose your size and pay. delivery, returns and your order all stay with {listing.brand}.
+            {inShroo
+              ? `shroo searches the shops and shows you what they have. when you press buy, ${listing.brand}’s own checkout opens here with your size in. you pay ${listing.brand} directly, shroo never sees the payment. delivery, returns and your order all stay with ${listing.brand}.`
+              : `shroo searches the shops and shows you what they have. when you press buy, we open this exact piece on ${listing.brand}’s own site, where you choose your size and pay. delivery, returns and your order all stay with ${listing.brand}.`}
           </Text>
         </Accordion>
         <View style={s.foldsEnd} />

@@ -12,7 +12,7 @@
  */
 import { Platform } from 'react-native';
 
-export type TrackKind = 'visit' | 'search' | 'view' | 'save' | 'buy' | 'cart' | 'wardrobe_buy' | 'shop_visit';
+export type TrackKind = 'visit' | 'search' | 'view' | 'save' | 'buy' | 'cart' | 'wardrobe_buy' | 'shop_visit' | 'order';
 export type TrackDetails = { shop?: string; valueMinor?: number; items?: number; term?: string };
 type Sent = TrackDetails & { kind: string };
 
@@ -75,7 +75,7 @@ export function track(kind: TrackKind, details: TrackDetails = {}): void {
   }
   // Clicks out are sent straight away (the page may be about to go);
   // everything else waits a moment so a few events go in one request.
-  if (kind === 'buy' || kind === 'cart' || kind === 'wardrobe_buy' || kind === 'shop_visit' || queue.length >= 10) flush();
+  if (kind === 'buy' || kind === 'cart' || kind === 'wardrobe_buy' || kind === 'shop_visit' || kind === 'order' || queue.length >= 10) flush();
   else if (!timer) timer = setTimeout(flush, 4000);
 }
 

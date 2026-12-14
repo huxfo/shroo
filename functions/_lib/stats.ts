@@ -23,6 +23,7 @@ export const EVENT_KINDS = {
   cart: '“buy all” clicks through to a shop with several pieces',
   wardrobe_buy: 'presses of “buy whole wardrobe”',
   shop_visit: 'clicks to visit a shop’s home page',
+  order: 'orders finished in a shop’s checkout opened on shroo',
   reach_search: 'visits that searched',
   reach_view: 'visits that viewed a product',
   reach_save: 'visits that saved a piece',
