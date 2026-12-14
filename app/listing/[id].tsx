@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { ErrorScreen } from '@/components/ErrorScreen';
-import { BackIcon, BagIcon, CheckIcon, ExternalIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { BackIcon, BagIcon, CheckIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Skeleton } from '@/components/motion/Skeleton';
 import { Gallery, SwipeGallery, thumbsWidth } from '@/components/product/Gallery';
 import { PieceRail } from '@/components/product/PieceRail';
@@ -17,13 +17,9 @@ import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LOGO_BAR_H } from '@/components/web/LogoBar';
 import { track } from '@/constants/analytics';
-import { cartLinkFor, getRetailer, preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
+import { preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
 import { fitCues } from '@/constants/fit/descriptionCues';
-import { isValidHttpUrl, openExternal } from '@/constants/links';
-import { tell } from '@/constants/notice';
-import { openShopCheckout } from '@/constants/shopCheckout';
-import { checksOutInShroo } from '@/constants/shopCheckoutShops';
 import { Dur, Ease, enter, Moves, play, transition, web } from '@/constants/motion';
 import { describeProduct, shortSize, sortSizes } from '@/constants/productDetails';
 import { similarProducts } from '@/constants/similar';
@@ -252,51 +248,6 @@ export default function ListingScreen() {
   // The rail under the page lines up with the capped page above it.
   const railPad = pad + Math.max(0, (width - PAGE_MAX) / 2);
 
-  // Shroo takes no payment — the CTA just opens the retailer's own page. If the
-  // saved link is missing/broken, fall back to a search on the retailer's site.
-  const buyFallback = getRetailer(listing.brand)?.search(listing.title);
-  const canBuy = isValidHttpUrl(listing.productUrl) || isValidHttpUrl(buyFallback);
-  // The screen-reader label says exactly where the button goes — the piece
-  // itself, or a search on the shop's site.
-  const buyLabel = isValidHttpUrl(listing.productUrl)
-    ? `buy now at ${listing.brand}`
-    : isValidHttpUrl(buyFallback)
-      ? `buy now, opens a search on ${listing.brand}`
-      : 'buy link unavailable';
-  // For a shop that checks out on Shroo (`constants/shopCheckoutShops.ts`),
-  // the piece in the picked size goes straight into the shop's own checkout,
-  // opened over this page; the shopper pays the shop there. With no size
-  // picked yet (or a size the shop can't match) it opens the shop's page.
-  const inShroo = checksOutInShroo(listing.storeId);
-  const checkoutLink =
-    inShroo && listing.storeId ? cartLinkFor(listing.storeId, [{ product: pickedSize ? { ...listing, size: pickedSize } : listing, quantity: 1 }]) : undefined;
-  const checkoutUrl = checkoutLink && checkoutLink.excluded.length === 0 ? checkoutLink.url : undefined;
-  const buy = () => {
-    if (inShroo && !pickedSize && buyable.length > 0) {
-      tell('pick your size', `choose a size above, then ${listing.brand}’s checkout opens here with it in.`);
-      return;
-    }
-    if (checkoutUrl) {
-      openShopCheckout(checkoutUrl, {
-        brand: listing.brand,
-        kind: 'buy',
-        items: 1,
-        valueMinor: listing.priceMinor,
-        fallbackUrl: isValidHttpUrl(listing.productUrl) ? listing.productUrl : checkoutUrl,
-      });
-      return;
-    }
-    openExternal(listing.productUrl, {
-      fallbackUrl: buyFallback,
-      label: listing.title,
-      track: { kind: 'buy', shop: listing.brand, valueMinor: listing.priceMinor },
-    });
-  };
-  const buyHint = checkoutUrl
-    ? `opens ${listing.brand}'s checkout over shroo. sold by ${listing.brand}, you pay them directly.`
-    : canBuy
-      ? `opens ${listing.brand}'s site in your browser`
-      : undefined;
   const soldOut = listing.availability.known && !listing.availability.inStock;
 
   // Pass the page on: the phone's own share sheet where there is one,
@@ -344,20 +295,6 @@ export default function ListingScreen() {
       ? { label: 'Sizes', value: sortedSizes.map((o) => (o.state === 'sold-out' ? `${shortSize(o.size)} (sold out)` : shortSize(o.size))).join(', ') }
       : null,
   ].filter((f): f is { label: string; value: string } => !!f);
-
-  const buyButton = (compact: boolean) => (
-    <Button
-      label={!canBuy ? 'buy link unavailable' : compact || inShroo ? 'buy now' : `buy now at ${listing.brand}`}
-      onPress={buy}
-      size={compact ? 'md' : 'lg'}
-      full
-      disabled={!canBuy}
-      trailing={inShroo ? undefined : (color) => <ExternalIcon size={compact ? 16 : 18} color={color} weight={2} />}
-      accessibilityLabel={inShroo ? `buy now, sold by ${listing.brand}` : buyLabel}
-      accessibilityHint={buyHint}
-      style={compact ? s.grow : undefined}
-    />
-  );
 
   const info = (
     <>
@@ -503,9 +440,7 @@ export default function ListingScreen() {
             </View>
             <Text style={s.sizeNote}>
               {pickedSize
-                ? checkoutUrl
-                  ? `${shortSize(pickedSize)} goes straight into ${listing.brand}’s checkout when you buy.`
-                  : `you’ll choose ${shortSize(pickedSize)} again on ${listing.brand}’s site, shroo takes you straight to the piece.`
+                ? `${shortSize(pickedSize)} is saved with it, and goes straight into ${listing.brand}’s checkout when you buy.`
                 : suggestedSize
                   ? 'the red dot is your size. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
@@ -525,11 +460,10 @@ export default function ListingScreen() {
           onLayout={(e) => {
             buyEdge.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height + 90;
           }}>
-          {buyButton(false)}
           <Button
-            label={saved ? 'in your wardrobe' : 'save to wardrobe'}
+            label={saved ? 'in your wardrobe' : 'add to wardrobe'}
             onPress={toggleSave}
-            variant="outline"
+            variant={saved ? 'outline' : undefined}
             size="lg"
             full
             icon={(color) => (
@@ -545,10 +479,8 @@ export default function ListingScreen() {
       {/* 4. How buying works, in three plain lines. */}
       <View style={[s.promises, rise(5)]}>
         <View style={s.promise}>
-          {inShroo ? <VerifiedIcon size={18} color={Brand.red} /> : <ExternalIcon size={18} color={Brand.red} />}
-          <Text style={s.promiseText}>
-            {inShroo ? `sold by ${listing.brand}, you pay them directly here on shroo` : `you pay on ${listing.brand}’s own site, not on shroo`}
-          </Text>
+          <VerifiedIcon size={18} color={Brand.red} />
+          <Text style={s.promiseText}>sold by {listing.brand}, you pay them directly</Text>
         </View>
         <View style={s.promise}>
           <BagIcon size={18} color={Brand.red} />
@@ -610,9 +542,8 @@ export default function ListingScreen() {
         )}
         <Accordion title="buying through shroo">
           <Text style={s.paragraph}>
-            {inShroo
-              ? `shroo searches the shops and shows you what they have. when you press buy, ${listing.brand}’s own checkout opens here with your size in. you pay ${listing.brand} directly, shroo never sees the payment. delivery, returns and your order all stay with ${listing.brand}.`
-              : `shroo searches the shops and shows you what they have. when you press buy, we open this exact piece on ${listing.brand}’s own site, where you choose your size and pay. delivery, returns and your order all stay with ${listing.brand}.`}
+            add pieces from any shop to your wardrobe, then buy them all from there. each shop’s own checkout opens with your sizes in, and you pay
+            each shop directly, shroo never sees the payment. delivery, returns and your order all stay with {listing.brand}.
           </Text>
         </Accordion>
         <View style={s.foldsEnd} />
@@ -679,14 +610,12 @@ export default function ListingScreen() {
             </Text>
           </View>
           {listing.price ? <Text style={[s.barPrice, !!listing.wasPrice && s.priceSale]}>{listing.price}</Text> : null}
-          <SaveRound saved={saved} onPress={toggleSave} />
           <Button
-            label={canBuy ? `buy now at ${listing.brand}` : 'buy link unavailable'}
-            onPress={buy}
-            disabled={!canBuy}
-            trailing={(color) => <ExternalIcon size={16} color={color} weight={2} />}
-            accessibilityLabel={buyLabel}
-            accessibilityHint={buyHint}
+            label={saved ? 'in your wardrobe' : 'add to wardrobe'}
+            onPress={toggleSave}
+            variant={saved ? 'outline' : undefined}
+            icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
+            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
             style={s.centered}
           />
         </BuyBar>
@@ -704,8 +633,16 @@ export default function ListingScreen() {
               )}
             </View>
           ) : null}
-          <SaveRound saved={saved} onPress={toggleSave} />
-          {buyButton(true)}
+          <View style={{ flex: 1 }}>
+            <Button
+              label={saved ? 'in your wardrobe' : 'add to wardrobe'}
+              onPress={toggleSave}
+              variant={saved ? 'outline' : undefined}
+              full
+              icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
+              accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
+            />
+          </View>
         </SafeAreaView>
       )}
     </View>
@@ -728,23 +665,6 @@ function Crumb({ label, onPress }: { label: string; onPress: () => void }) {
         /
       </Text>
     </>
-  );
-}
-
-/** Save to wardrobe as a round button — the hanger fills in (and pops) once saved. */
-function SaveRound({ saved, onPress }: { saved: boolean; onPress: () => void }) {
-  const s = useThemedStyles(makeStyles);
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected: saved }}
-      accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-      style={({ hovered, pressed }) => [s.saveRound, transition('background-color, transform', Dur.base, Ease.out), (hovered || saved) && s.saveRoundOn, pressed && s.pressed]}>
-      <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
-        <WardrobeIcon size={22} color={Brand.red} filled={saved} />
-      </View>
-    </Pressable>
   );
 }
 
@@ -910,8 +830,6 @@ const makeStyles = (c: Palette) =>
     barBrand: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textDim, textTransform: 'uppercase' },
     barTitle: { fontFamily: Fonts.sansBold, fontSize: 15.5, color: c.text, marginTop: 2 },
     barPrice: { fontFamily: Fonts.display, fontSize: 18, color: c.text, marginRight: 4 },
-    saveRound: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
-    saveRoundOn: { backgroundColor: c.accentSoft },
 
     // narrow: buy and save, pinned to the bottom edge
     footer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.lineStrong },

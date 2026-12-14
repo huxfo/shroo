@@ -57,12 +57,12 @@ const STEPS = [
     body: 'every price and size is read from its shop again as this list opens.',
   },
   {
-    title: 'you open each piece',
-    body: 'it opens on the shop’s own site, where the live price is.',
+    title: 'you buy it all',
+    body: 'each shop’s checkout opens in turn, with your pieces and sizes in.',
   },
   {
-    title: 'you buy it there',
-    body: 'shroo doesn’t take payment, you pay the shop directly.',
+    title: 'you pay each shop',
+    body: 'shroo never takes payment, the money goes straight to the shop.',
   },
 ];
 
