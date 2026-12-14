@@ -48,9 +48,9 @@ describe('handing the email to the sign-in page', () => {
 });
 
 describe('waiting for a look round', () => {
-  it('waits for 30 seconds or 4 clicks, whichever comes first', () => {
-    expect(lookedRound({ msOnSite: 5_000, clicks: 1 })).toBe(false);
-    expect(lookedRound({ msOnSite: 30_000, clicks: 0 })).toBe(true);
-    expect(lookedRound({ msOnSite: 5_000, clicks: 4 })).toBe(true);
+  it('waits for 45 seconds or 6 clicks, whichever comes first', () => {
+    expect(lookedRound({ msOnSite: 30_000, clicks: 5 })).toBe(false);
+    expect(lookedRound({ msOnSite: 45_000, clicks: 0 })).toBe(true);
+    expect(lookedRound({ msOnSite: 5_000, clicks: 6 })).toBe(true);
   });
 });

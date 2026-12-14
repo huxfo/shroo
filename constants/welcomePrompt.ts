@@ -20,12 +20,12 @@ import { isQuietPage } from '@/constants/survey';
 const KEY = 'shroo:welcome';
 
 /**
- * Not the moment they land (Sam, 13 Dec 2026): it waits until they've had a
+ * Not the moment they land (Sam, 13 Dec 2026; lengthened 14 Dec): it waits until they've had a
  * look round, either this long on the site or this many clicks, whichever
  * comes first.
  */
-export const WELCOME_AFTER_MS = 30_000;
-export const WELCOME_AFTER_CLICKS = 4;
+export const WELCOME_AFTER_MS = 45_000;
+export const WELCOME_AFTER_CLICKS = 6;
 
 /** Whether they've looked round long enough for the card. Pure, for tests. */
 export function lookedRound(o: { msOnSite: number; clicks: number }): boolean {
