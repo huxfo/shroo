@@ -167,6 +167,7 @@ ${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${lab
   <div class="tile"><b>${num(t.cart ?? 0)}</b><span>“buy all” clicks · ${num(itemsIn('cart'))} pieces</span></div>
   <div class="tile"><b>${num(t.wardrobe_buy ?? 0)}</b><span>“buy whole wardrobe” presses</span></div>
   <div class="tile"><b>${num(t.shop_visit ?? 0)}</b><span>clicks to a shop’s home page</span></div>
+  <div class="tile"><b>${num(t.order ?? 0)}</b><span>orders placed on shroo</span></div>
 </div>
 
 <h2>by ${d.by}</h2>

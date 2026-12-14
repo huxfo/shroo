@@ -20,6 +20,7 @@ export type ErrorScope =
   | 'image'
   | 'video'
   | 'catalog'
+  | 'shop-checkout'
   | 'external-link'
   | 'auth'
   | 'sync'

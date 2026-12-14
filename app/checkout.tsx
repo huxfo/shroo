@@ -16,6 +16,8 @@ import { track } from '@/constants/analytics';
 import { cartLinkFor, reportProductData } from '@/constants/catalog';
 import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
+import { openShopCheckout } from '@/constants/shopCheckout';
+import { checksOutInShroo } from '@/constants/shopCheckoutShops';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { isCheckoutDisabled } from '@/constants/webGate';
@@ -26,9 +28,11 @@ import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 
 /**
- * The "shopping list". Shroo has no payment or order integration, so this does
- * NOT check anything out — it groups saved items by shop and hands you off to
- * each retailer's own product page to buy there.
+ * The "shopping list". Shroo never takes payment: it groups saved items by
+ * shop and hands each shop's cart to that shop. For shops that check out on
+ * Shroo (`constants/shopCheckoutShops.ts`) the shop's own Shopify checkout
+ * opens over this page; for the rest, the cart opens on the shop's own site.
+ * Either way the shopper pays the shop directly.
  *
  * This is the screen where being out of date costs the most, so every item on it
  * is re-read from its shop as the screen opens. The prices in the left column
@@ -53,12 +57,12 @@ const STEPS = [
     body: 'every price and size is read from its shop again as this list opens.',
   },
   {
-    title: 'you open each piece',
-    body: 'it opens on the shop’s own site, where the live price is.',
+    title: 'you buy it all',
+    body: 'each shop’s checkout opens in turn, with your pieces and sizes in.',
   },
   {
-    title: 'you buy it there',
-    body: 'shroo doesn’t take payment, you pay the shop directly.',
+    title: 'you pay each shop',
+    body: 'shroo never takes payment, the money goes straight to the shop.',
   },
 ];
 
@@ -134,21 +138,42 @@ export default function ShoppingListScreen() {
             const excluded = new Set((g.cartLink?.excluded ?? []).map((p) => p.id));
             const rows = g.rows.filter((r) => !excluded.has(r.item.id));
             const valueMinor = rows.reduce((sum, r) => sum + (r.item.priceMinor ?? 0), 0);
-            return g.cartLink && rows.length ? [{ brand: g.brand, url: g.cartLink.url, count: rows.length, valueMinor }] : [];
+            return g.cartLink && rows.length
+              ? [{ brand: g.brand, storeId: g.rows[0]?.item.storeId, url: g.cartLink.url, count: rows.length, valueMinor }]
+              : [];
           }),
     [groups, checkoutDisabled],
   );
   const inCarts = carts.reduce((n, c) => n + c.count, 0);
   const [opened, setOpened] = useState<string[]>([]);
+  // Shops whose checkout over Shroo finished with an order (see `constants/shopCheckoutShops.ts`).
+  const [paid, setPaid] = useState<string[]>([]);
   const nextCart = carts.find((c) => !opened.includes(c.brand));
+  // One shop's cart: for a shop that checks out on Shroo, its own checkout
+  // opens over this page and the shopper pays the shop there; for every other
+  // shop, its cart opens on its own site. Either way the shop takes the money.
+  const buyCart = (cart: { brand: string; storeId?: string; url: string; count: number; valueMinor: number }) => {
+    if (checksOutInShroo(cart.storeId)) {
+      openShopCheckout(cart.url, {
+        brand: cart.brand,
+        kind: 'cart',
+        items: cart.count,
+        valueMinor: cart.valueMinor,
+        fallbackUrl: cart.url,
+        onComplete: () => setPaid((p) => (p.includes(cart.brand) ? p : [...p, cart.brand])),
+      });
+      return;
+    }
+    openExternal(cart.url, {
+      label: `${cart.brand} cart`,
+      track: { kind: 'cart', shop: cart.brand, items: cart.count, valueMinor: cart.valueMinor },
+    });
+  };
   const openNext = () => {
     if (!nextCart) return;
     // The first press is one "buy whole wardrobe"; each shop's cart is counted as it opens.
     if (!opened.length) track('wardrobe_buy', { items: inCarts });
-    openExternal(nextCart.url, {
-      label: `${nextCart.brand} cart`,
-      track: { kind: 'cart', shop: nextCart.brand, items: nextCart.count, valueMinor: nextCart.valueMinor },
-    });
+    buyCart(nextCart);
     setOpened((o) => [...o, nextCart.brand]);
   };
   // How far the re-check has got: a shop has either answered or failed to.
@@ -231,7 +256,7 @@ export default function ShoppingListScreen() {
                 {c.brand}
               </Text>
               <Text style={s.wholeCount}>
-                {c.count} {c.count === 1 ? 'piece' : 'pieces'}
+                {paid.includes(c.brand) ? 'paid' : `${c.count} ${c.count === 1 ? 'piece' : 'pieces'}`}
               </Text>
             </View>
           );
@@ -240,7 +265,11 @@ export default function ShoppingListScreen() {
       <Text style={s.wholeNote}>
         {checking
           ? 'checking each shop first…'
-          : `each shop’s cart opens on its own site with your pieces and sizes already in, you pay each shop directly.${
+          : `${
+              carts.some((c) => checksOutInShroo(c.storeId))
+                ? 'each shop’s checkout opens in turn with your pieces and sizes already in'
+                : 'each shop’s cart opens on its own site with your pieces and sizes already in'
+            }, you pay each shop directly.${
               list.length > inCarts
                 ? ` ${list.length - inCarts} ${list.length - inCarts === 1 ? 'piece needs' : 'pieces need'} buying on its own, see below.`
                 : ''
@@ -394,6 +423,7 @@ export default function ShoppingListScreen() {
                   const excludedIds = new Set((g.cartLink?.excluded ?? []).map((p) => p.id));
                   const includedRows = g.rows.filter((r) => !excludedIds.has(r.item.id));
                   const includedTotal = wardrobeTotal(includedRows.map((r) => r.item));
+                  const inShroo = checksOutInShroo(g.rows[0]?.item.storeId);
                   const n = `${includedRows.length} ${includedRows.length === 1 ? 'item' : 'items'}`;
                   return (
                     <Reveal key={g.brand} delay={stagger(gi, 70)} style={s.group}>
@@ -515,33 +545,41 @@ export default function ShoppingListScreen() {
                       {g.cartLink && includedRows.length > 0 && (
                         <View style={s.buyAll}>
                           <Button
-                            label={`buy all ${includedRows.length} · ${formatTotal(includedTotal)}`}
+                            label={
+                              paid.includes(g.brand)
+                                ? `paid ${g.brand} · buy again`
+                                : `buy all ${includedRows.length} · ${formatTotal(includedTotal)}`
+                            }
                             onPress={() =>
-                              openExternal(g.cartLink!.url, {
-                                label: `${g.brand} cart`,
-                                track: {
-                                  kind: 'cart',
-                                  shop: g.brand,
-                                  items: includedRows.length,
-                                  valueMinor: includedRows.reduce((sum, r) => sum + (r.item.priceMinor ?? 0), 0),
-                                },
+                              buyCart({
+                                brand: g.brand,
+                                storeId: g.rows[0]?.item.storeId,
+                                url: g.cartLink!.url,
+                                count: includedRows.length,
+                                valueMinor: includedRows.reduce((sum, r) => sum + (r.item.priceMinor ?? 0), 0),
                               })
                             }
                             disabled={checkoutDisabled}
                             full
                             icon={(color) => <BagIcon size={17} color={color} weight={2} />}
-                            trailing={checkoutDisabled ? undefined : (color) => <ExternalIcon size={15} color={color} weight={2.2} />}
+                            trailing={
+                              checkoutDisabled || inShroo ? undefined : (color) => <ExternalIcon size={15} color={color} weight={2.2} />
+                            }
                             accessibilityLabel={
                               checkoutDisabled
                                 ? `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. coming soon, not available in this preview.`
                                 : `buy all ${n} at ${g.brand}, ${formatTotal(includedTotal)}. opens ${g.brand}’s own checkout, shroo does not process this payment.`
                             }
-                            accessibilityHint={checkoutDisabled ? undefined : "opens the shop's cart in your browser"}
+                            accessibilityHint={
+                              checkoutDisabled ? undefined : inShroo ? `opens ${g.brand}’s checkout over shroo` : "opens the shop's cart in your browser"
+                            }
                           />
                           <Text style={s.buyAllNote}>
                             {checkoutDisabled
                               ? `“buy all” isn’t connected yet in this preview, coming soon. for now, open each piece above to buy it at ${g.brand}.`
-                              : `adds everything to ${g.brand}’s own cart at once, you still pay ${g.brand} directly, with whatever payment methods they offer.`}
+                              : inShroo
+                                ? `sold by ${g.brand}. their checkout opens here, you pay ${g.brand} directly and they post it to you.`
+                                : `adds everything to ${g.brand}’s own cart at once, you still pay ${g.brand} directly, with whatever payment methods they offer.`}
                           </Text>
                         </View>
                       )}
