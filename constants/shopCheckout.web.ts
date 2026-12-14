@@ -22,7 +22,7 @@ import { shrooCheckoutUrl, type ShopCheckoutOptions } from '@/constants/shopChec
  */
 
 let registered = false;
-function register(): boolean {
+export function register(): boolean {
   if (registered) return true;
   if (typeof window === 'undefined' || typeof customElements === 'undefined') return false;
   try {
@@ -45,11 +45,17 @@ let current: ShopifyCheckout | null = null;
  * window back if it gets lost behind Shroo, and offers to try again if the
  * browser blocked it.
  */
-function shrooOverlay(brand: string, el: ShopifyCheckout) {
+type Closable = { open(): void; close(): void; focus(): void };
+
+export function shrooOverlay(
+  brand: string,
+  el: Closable,
+  words: { title: string; line: string } = { title: `paying ${brand}`, line: 'finish in the checkout window, you pay them directly.' },
+) {
   const root = document.createElement('div');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', `paying ${brand}`);
+  root.setAttribute('aria-label', words.title);
   Object.assign(root.style, {
     position: 'fixed', inset: '0', zIndex: '2147483000', display: 'flex', alignItems: 'center', justifyContent: 'center',
     padding: '24px', background: 'rgba(20, 18, 16, 0.55)', backdropFilter: 'blur(3px)', webkitBackdropFilter: 'blur(3px)',
@@ -82,8 +88,8 @@ function shrooOverlay(brand: string, el: ShopifyCheckout) {
   let blocked = false;
   const showOpen = () => {
     blocked = false;
-    title.textContent = `paying ${brand}`;
-    line.textContent = 'finish in the checkout window, you pay them directly.';
+    title.textContent = words.title;
+    line.textContent = words.line;
     primary.textContent = 'show checkout';
   };
   const showBlocked = () => {
