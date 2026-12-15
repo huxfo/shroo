@@ -158,6 +158,24 @@ export async function shopEndpoint(domain: string, fetcher: typeof fetch): Promi
   return fallback;
 }
 
+/** Shopify's own short error code or message from a failed tool call, made safe to log. */
+function toolErrorText(result: any): string {
+  const sc = result?.structuredContent;
+  const msg = Array.isArray(sc?.messages) ? sc.messages[0] : undefined;
+  let text = typeof msg?.code === 'string' ? msg.code : typeof msg?.content === 'string' ? msg.content : '';
+  if (!text) {
+    const first = Array.isArray(result?.content) ? result.content[0]?.text : '';
+    try {
+      const parsed = JSON.parse(first);
+      const m = Array.isArray(parsed?.messages) ? parsed.messages[0] : undefined;
+      text = m?.code ?? m?.content ?? parsed?.error ?? '';
+    } catch {
+      text = typeof first === 'string' ? first : '';
+    }
+  }
+  return String(text).replace(/[^\w .:-]/g, '').slice(0, 120) || 'unknown';
+}
+
 /** One attempt at a shop's cart: its id, or a short reason (status or JSON-RPC code, never the body). */
 async function tryCart(
   endpoint: string,
@@ -171,7 +189,7 @@ async function tryCart(
   const data = await readJson(res);
   if (!data) return { failed: 'not_json' };
   if (data.error) return { failed: `rpc${Number(data.error.code) || ''}` };
-  if (data.result?.isError) return { failed: 'tool_error' };
+  if (data.result?.isError) return { failed: `tool_error(${toolErrorText(data.result)})` };
   // Live shops answer with the cart itself as structuredContent ({ id, line_items, ... });
   // older examples wrapped it as { cart: { id } }.
   const content = data.result?.structuredContent;

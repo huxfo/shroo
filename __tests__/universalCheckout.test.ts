@@ -107,6 +107,19 @@ describe('one checkout for several shops', () => {
     expect(result).toEqual({ mode: 'universal', continueUrl: 'https://shop.app/checkout/xyz' });
   });
 
+  it("passes on Shopify's reason when a shop won't make the cart", async () => {
+    const fetcher = (async (url: string) => {
+      if (url === TOKEN_URL) return json({ access_token: 'tok' });
+      if (url.endsWith('/.well-known/ucp')) return json({}, 404);
+      return json({ result: { isError: true, content: [{ type: 'text', text: 'Variant not available <b>' }] } });
+    }) as unknown as typeof fetch;
+    const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 's', profileUrl: 'https://x/p', fetcher });
+    expect(result).toEqual({
+      mode: 'unavailable',
+      reason: 'cart_failed:a.example=tool_error(Variant not available b),b.example=tool_error(Variant not available b)',
+    });
+  });
+
   it('reads cart links back into lines', () => {
     expect(linesFromCartLink('https://Room14.co.uk/cart/123:2,456:1?utm_source=shroo')).toEqual({
       domain: 'room14.co.uk',
