@@ -62,7 +62,7 @@ describe('one checkout for several shops', () => {
     expect(session.headers['Shopify-Storefront-Buyer-IP']).toBe('1.2.3.4');
     expect(session.headers['user-agent']).toMatch(/^shroo/);
     const cartB = calls.find((c) => c.url === 'https://b.example/api/ucp/mcp')!;
-    expect(cartB.headers.authorization).toBeUndefined();
+    expect(cartB.headers.authorization).toBe('Bearer tok');
     expect(cartB.body.params.arguments.cart.line_items).toEqual([
       { quantity: 2, item: { id: 'gid://shopify/ProductVariant/22' } },
     ]);
