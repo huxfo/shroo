@@ -212,13 +212,14 @@ export async function createCart(
       attribution: { utm_source: 'shroo', utm_medium: 'referral', utm_campaign: 'universal' },
     },
   });
-  // Shops make carts without any token (checked live on Room 14 and Steranko);
-  // Shroo's catalog token is for Shopify's own endpoint, so try without it first.
+  // With Shroo's token first: unauthenticated calls from Cloudflare's shared
+  // addresses get throttled. Without it second, in case a shop won't take it.
+  const first = await tryCart(endpoint, body, auth, fetcher);
+  if ('id' in first || !auth.authorization) return first;
   const { authorization: _token, ...plain } = auth;
-  const first = await tryCart(endpoint, body, plain, fetcher);
-  if ('id' in first || !_token) return first;
-  const second = await tryCart(endpoint, body, auth, fetcher);
-  return 'id' in second ? second : first;
+  const second = await tryCart(endpoint, body, plain, fetcher);
+  if ('id' in second) return second;
+  return { failed: first.failed === second.failed ? first.failed : `${first.failed}/${second.failed}` };
 }
 
 export async function createSession(shops: ShopCart[], deps: Deps): Promise<SessionResult> {
