@@ -62,6 +62,7 @@ describe('one checkout for several shops', () => {
     expect(session.headers['Shopify-Storefront-Buyer-IP']).toBe('1.2.3.4');
     expect(session.headers['user-agent']).toMatch(/^shroo/);
     const cartB = calls.find((c) => c.url === 'https://b.example/api/ucp/mcp')!;
+    expect(cartB.headers.authorization).toBeUndefined();
     expect(cartB.body.params.arguments.cart.line_items).toEqual([
       { quantity: 2, item: { id: 'gid://shopify/ProductVariant/22' } },
     ]);
@@ -89,7 +90,7 @@ describe('one checkout for several shops', () => {
         ? json({ error: 'invalid_client', error_description: 'secret stuff' }, 403)
         : new Response('nope', { status: 500 })) as unknown as typeof fetch;
     const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 'bad', profileUrl: 'https://x/p', fetcher });
-    expect(result).toEqual({ mode: 'unavailable', reason: 'token_failed_403_invalid_client:cart_failed' });
+    expect(result).toEqual({ mode: 'unavailable', reason: 'token_failed_403_invalid_client:cart_failed:a.example=500,b.example=500' });
   });
 
   it('still tries without a token when Shopify refuses the key', async () => {

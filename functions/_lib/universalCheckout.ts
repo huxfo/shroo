@@ -158,33 +158,49 @@ export async function shopEndpoint(domain: string, fetcher: typeof fetch): Promi
   return fallback;
 }
 
+/** One attempt at a shop's cart: its id, or a short reason (status or JSON-RPC code, never the body). */
+async function tryCart(
+  endpoint: string,
+  body: unknown,
+  headers: Record<string, string>,
+  fetcher: typeof fetch,
+): Promise<{ id: string } | { failed: string }> {
+  const res = await post(endpoint, body, headers, fetcher);
+  if (!res) return { failed: 'network' };
+  if (!res.ok) return { failed: String(res.status) };
+  const data = await readJson(res);
+  if (!data) return { failed: 'not_json' };
+  if (data.error) return { failed: `rpc${Number(data.error.code) || ''}` };
+  if (data.result?.isError) return { failed: 'tool_error' };
+  // Live shops answer with the cart itself as structuredContent ({ id, line_items, ... });
+  // older examples wrapped it as { cart: { id } }.
+  const content = data.result?.structuredContent;
+  const id = content?.cart?.id ?? content?.id;
+  return typeof id === 'string' && id ? { id } : { failed: 'no_id' };
+}
+
 export async function createCart(
   shop: ShopCart,
   auth: Record<string, string>,
   profileUrl: string,
   fetcher: typeof fetch,
-): Promise<string | null> {
+): Promise<{ id: string } | { failed: string }> {
   const endpoint = await shopEndpoint(shop.domain, fetcher);
-  const data = await readJson(
-    await post(
-      endpoint,
-      rpc('create_cart', {
-        meta: { 'ucp-agent': { profile: profileUrl } },
-        cart: {
-          line_items: shop.lines.map((l) => ({ quantity: l.quantity, item: { id: `gid://shopify/ProductVariant/${l.variantId}` } })),
-          context: { address_country: 'GB' },
-          attribution: { utm_source: 'shroo', utm_medium: 'referral', utm_campaign: 'universal' },
-        },
-      }),
-      auth,
-      fetcher,
-    ),
-  );
-  // Live shops answer with the cart itself as structuredContent ({ id, line_items, ... });
-  // older examples wrapped it as { cart: { id } }.
-  const content = data?.result?.isError ? undefined : data?.result?.structuredContent;
-  const id = content?.cart?.id ?? content?.id;
-  return typeof id === 'string' && id ? id : null;
+  const body = rpc('create_cart', {
+    meta: { 'ucp-agent': { profile: profileUrl } },
+    cart: {
+      line_items: shop.lines.map((l) => ({ quantity: l.quantity, item: { id: `gid://shopify/ProductVariant/${l.variantId}` } })),
+      context: { address_country: 'GB' },
+      attribution: { utm_source: 'shroo', utm_medium: 'referral', utm_campaign: 'universal' },
+    },
+  });
+  // Shops make carts without any token (checked live on Room 14 and Steranko);
+  // Shroo's catalog token is for Shopify's own endpoint, so try without it first.
+  const { authorization: _token, ...plain } = auth;
+  const first = await tryCart(endpoint, body, plain, fetcher);
+  if ('id' in first || !_token) return first;
+  const second = await tryCart(endpoint, body, auth, fetcher);
+  return 'id' in second ? second : first;
 }
 
 export async function createSession(shops: ShopCart[], deps: Deps): Promise<SessionResult> {
@@ -203,8 +219,10 @@ export async function createSession(shops: ShopCart[], deps: Deps): Promise<Sess
   }
   const tokenNote = 'failed' in got ? `token_failed_${got.failed}:` : '';
 
-  const cartIds = await Promise.all(shops.map((s) => createCart(s, auth, deps.profileUrl, fetcher)));
-  if (cartIds.some((id) => !id)) return { mode: 'unavailable', reason: `${tokenNote}cart_failed` };
+  const made = await Promise.all(shops.map((s) => createCart(s, auth, deps.profileUrl, fetcher)));
+  const failed = made.map((c, i) => ('failed' in c ? `${shops[i].domain}=${c.failed}` : '')).filter(Boolean);
+  if (failed.length) return { mode: 'unavailable', reason: `${tokenNote}cart_failed:${failed.join(',')}` };
+  const cartIds = made.map((c) => ('id' in c ? c.id : ''));
 
   const data = await readJson(
     await post(GLOBAL_MCP_URL, rpc('create_checkout', { meta: { 'ucp-agent': { profile: deps.profileUrl } }, cart_ids: cartIds }), auth, fetcher),
