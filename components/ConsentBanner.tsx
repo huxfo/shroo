@@ -3,37 +3,47 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { InfoLink } from '@/components/web/InfoShell';
 import { affiliateLinksEnabled } from '@/constants/affiliate';
-import { setAffiliateConsent, useAffiliateConsent } from '@/constants/consent';
+import { bannerAsks, setAffiliateConsent, setCountConsent, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 import { useWelcomeOpen } from '@/constants/welcomePrompt';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
+const COPY = {
+  both: 'ok to use a cookie to count return visits (just a random number), and affiliate links when you go to a shop? we earn a little, you pay the same.',
+  count: 'ok to use a cookie to count return visits? it’s just a random number, nothing about you.',
+  affiliate: 'we don’t track you for ads. just let us know if you’re ok with affiliate links when you go to a shop: we earn a little, you pay the same.',
+};
+
 /**
- * Asks once whether links to shops may go through an affiliate network (which
- * sets a cookie on its own site). Both answers are one tap and equally easy.
- * Shown only on the website, and only when a network is actually switched on.
+ * Asks once about what's still unanswered: the counting cookie, and (when a
+ * network is switched on) affiliate links. Both answers are one tap and
+ * equally easy; the cookies page lets each be changed on its own. Website only.
  */
 export function ConsentBanner() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
-  const consent = useAffiliateConsent();
+  const asks = bannerAsks(affiliateLinksEnabled(), useAffiliateConsent(), useCountConsent());
   // Waits while the sign-in prompt is up, so only one thing asks at a time.
   const welcomeOpen = useWelcomeOpen();
-  if (Platform.OS !== 'web' || consent !== undefined || !affiliateLinksEnabled() || welcomeOpen) return null;
+  if (Platform.OS !== 'web' || (!asks.affiliate && !asks.count) || welcomeOpen) return null;
+  const answer = (v: 'yes' | 'no') => {
+    if (asks.affiliate) setAffiliateConsent(v);
+    if (asks.count) setCountConsent(v);
+  };
 
   return (
     <View style={[s.wrap, { paddingBottom: 12 + insets.bottom }]} role="dialog" aria-label="cookies">
       <View style={s.card}>
         <Text style={s.text} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          we don’t track you for ads. just let us know if you’re ok with affiliate links when you go to a shop: we earn a little, you pay the same. <InfoLink href="/cookies">more</InfoLink>
+          {asks.affiliate && asks.count ? COPY.both : asks.count ? COPY.count : COPY.affiliate} <InfoLink href="/cookies">more</InfoLink>
         </Text>
         <View style={s.buttons}>
-          <Pressable onPress={() => setAffiliateConsent('no')} accessibilityRole="button" style={[s.btn, s.btnQuiet]}>
+          <Pressable onPress={() => answer('no')} accessibilityRole="button" style={[s.btn, s.btnQuiet]}>
             <Text style={[s.btnText, s.btnTextQuiet]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               no thanks
             </Text>
           </Pressable>
-          <Pressable onPress={() => setAffiliateConsent('yes')} accessibilityRole="button" style={s.btn}>
+          <Pressable onPress={() => answer('yes')} accessibilityRole="button" style={s.btn}>
             <Text style={s.btnText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               that’s fine
             </Text>

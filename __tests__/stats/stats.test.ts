@@ -2,7 +2,7 @@
  * Anonymous stats: what the site may send, what the server keeps, and the
  * utm_source=shroo tag on links to shops.
  */
-import { cleanTerm, isRobot, parseEvents, recordEvents } from '../../functions/_lib/stats';
+import { cleanTerm, isRobot, parseCountId, parseEvents, recordEvents, recordJourney } from '../../functions/_lib/stats';
 import { renderShopPage, renderStatsPage, sinceDay } from '../../functions/_lib/statsPage';
 import { affiliateUrl, withShrooTag } from '@/constants/affiliate';
 
@@ -125,5 +125,49 @@ describe('withShrooTag', () => {
     const tagged = withShrooTag('https://www.jigsaw-online.com/cart/123:1', 'cart');
     const wrapped = affiliateUrl(tagged, { sovrnKey: 'k' });
     expect(decodeURIComponent(new URL(wrapped).searchParams.get('u') ?? '')).toBe(tagged);
+  });
+});
+
+describe('counting cookie journeys', () => {
+  it('accepts only a well-formed random number', () => {
+    expect(parseCountId('3f2b8c1e-1d2a-4f5b-9c7d-0e1f2a3b4c5d')).toBe('3f2b8c1e-1d2a-4f5b-9c7d-0e1f2a3b4c5d');
+    expect(parseCountId('me@example.com')).toBe('');
+    expect(parseCountId('short')).toBe('');
+    expect(parseCountId(42)).toBe('');
+  });
+
+  it('notes the day, visits and steps for one browser, nothing else', async () => {
+    const binds: unknown[][] = [];
+    const db = { prepare: () => ({ bind: (...v: unknown[]) => (binds.push(v), {}) }), batch: jest.fn(async () => []) };
+    const events = parseEvents({ events: [{ kind: 'visit' }, { kind: 'search', term: 'coat' }, { kind: 'buy', shop: 'Jigsaw', valueMinor: 100 }] });
+    await recordJourney(db as never, 'abcdef0123456789', events, false, new Date('2026-12-15T10:00:00Z'));
+    expect(binds).toEqual([
+      ['abcdef0123456789', '2026-12-15', '2026-12-15'],
+      ['2026-12-15', 'abcdef0123456789', 1, 1, 0, 0, 1],
+    ]);
+  });
+
+  it('does nothing without a number', async () => {
+    const db = { prepare: jest.fn(), batch: jest.fn() };
+    await recordJourney(db as never, '', []);
+    expect(db.batch).not.toHaveBeenCalled();
+  });
+});
+
+describe('stats page, returning visitors', () => {
+  const base = { days: 30, by: 'day' as const, totals: [{ kind: 'visit', n: 100, items: 0, value_minor: 0 }], periods: [], shops: [], searches: [] };
+  it('says nothing counted yet with no cookie browsers', () => {
+    expect(renderStatsPage(base)).toContain('returning visitors and journeys');
+  });
+  it('shows unique, returning and the journey, as measured', () => {
+    const html = renderStatsPage({
+      ...base,
+      browsers: { browsers: 20, new_browsers: 15, returned: 5, visits: 40, searched: 10, viewed: 8, saved: 3, clicked: 4, clicked_on_return: 2 },
+      browserPeriods: [{ period: '2026-12-15', browsers: 20 }],
+    });
+    expect(html).toContain('browsers (unique)');
+    expect(html).toContain('came back on a later day');
+    expect(html).toContain('2.0</b><span>visits per browser');
+    expect(html).toContain('40.0%</b><span>of all visits came from these browsers');
   });
 });
