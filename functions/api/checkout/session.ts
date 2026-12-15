@@ -2,13 +2,14 @@
  * POST /api/checkout/session — one Shopify checkout window for a wardrobe's
  * pieces from several shops. See `functions/_lib/universalCheckout.ts`.
  *
- * Body: { shops: [{ domain, lines: [{ variantId, quantity }] }] }
+ * Body: { shops: [{ domain, lines: [{ variantId, quantity }] }], cartIds?: string[] }
+ * (cartIds: carts the shopper's browser already made, one per shop, same order)
  * Answer: { mode: 'universal', continueUrl } | { mode: 'per-shop', ... } | { mode: 'unavailable', reason }
  */
 import { ALL_SHOPIFY_STORES } from '../../../constants/catalog/live/stores';
 import type { Context } from '../../_lib/cf';
 import { fail, json, readJsonObject, sameOrigin } from '../../_lib/http';
-import { createSession, parseShopCarts } from '../../_lib/universalCheckout';
+import { createSession, parseCartIds, parseShopCarts } from '../../_lib/universalCheckout';
 
 const KNOWN_DOMAINS = new Set(ALL_SHOPIFY_STORES.map((s) => s.domain.toLowerCase()));
 
@@ -24,6 +25,7 @@ export async function onRequestPost(ctx: Context): Promise<Response> {
     clientSecret: ctx.env.SHOPIFY_CATALOG_CLIENT_SECRET,
     profileUrl: `${origin}/ucp/agent-profile.json`,
     buyerIp: ctx.request.headers.get('cf-connecting-ip') ?? undefined,
+    cartIds: body?.cartIds === undefined ? null : parseCartIds(body.cartIds, shops.length),
   });
   return json(result);
 }

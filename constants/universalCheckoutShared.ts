@@ -31,14 +31,74 @@ export function linesFromCartLink(url: string): ShopLines | undefined {
   }
 }
 
-/** A one-window checkout for these shops, or null to use the per-shop flow. */
-export async function prepareUniversalCheckout(shops: ShopLines[], platform: string = Platform.OS): Promise<string | null> {
-  if (platform !== 'web' || shops.length < 2 || typeof fetch === 'undefined') return null;
+/**
+ * Makes a shop's cart from the shopper's own browser, on the shop's
+ * *.myshopify.com cart endpoint (Shopify lets other sites call it, and the
+ * site's CSP allows it). Shopify throttles the same call from Shroo's server,
+ * which shares Cloudflare's addresses with many sites.
+ */
+export async function browserCart(
+  shop: ShopLines,
+  endpoint: string,
+  profileUrl: string,
+  fetcher: typeof fetch = fetch,
+): Promise<string | null> {
+  if (!/^https:\/\/[a-z0-9-]+\.myshopify\.com\/api\/ucp\/mcp$/.test(endpoint)) return null;
   try {
-    const res = await fetch('/api/checkout/session', {
+    const res = await fetcher(endpoint, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ shops }),
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'tools/call',
+        id: 1,
+        params: {
+          name: 'create_cart',
+          arguments: {
+            meta: { 'ucp-agent': { profile: profileUrl } },
+            cart: {
+              line_items: shop.lines.map((l) => ({ quantity: l.quantity, item: { id: `gid://shopify/ProductVariant/${l.variantId}` } })),
+              context: { address_country: 'GB' },
+              attribution: { utm_source: 'shroo', utm_medium: 'referral', utm_campaign: 'universal' },
+            },
+          },
+        },
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data?.result?.isError) return null;
+    const content = data?.result?.structuredContent;
+    const id = content?.cart?.id ?? content?.id;
+    return typeof id === 'string' && id.startsWith('gid://shopify/Cart/') ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A one-window checkout for these shops, or null to use the per-shop flow. */
+export async function prepareUniversalCheckout(
+  shops: ShopLines[],
+  platform: string = Platform.OS,
+  fetcher: typeof fetch | undefined = typeof fetch === 'undefined' ? undefined : fetch,
+): Promise<string | null> {
+  if (platform !== 'web' || shops.length < 2 || !fetcher) return null;
+  try {
+    const origin = typeof location === 'undefined' ? 'https://shroo.uk' : location.origin;
+    let cartIds: (string | null)[] | undefined;
+    try {
+      const found = await fetcher(`/api/checkout/endpoints?d=${shops.map((s) => encodeURIComponent(s.domain)).join(',')}`);
+      const endpoints: Record<string, string | null> = found.ok ? ((await found.json())?.endpoints ?? {}) : {};
+      const profile = `${origin}/ucp/agent-profile.json`;
+      const made = await Promise.all(shops.map((s) => browserCart(s, endpoints[s.domain] ?? '', profile, fetcher)));
+      if (made.every(Boolean)) cartIds = made;
+    } catch {
+      // the server tries itself
+    }
+    const res = await fetcher('/api/checkout/session', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ shops, cartIds }),
     });
     if (!res.ok) return null;
     const data = await res.json();

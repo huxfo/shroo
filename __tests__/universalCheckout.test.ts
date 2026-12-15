@@ -1,5 +1,5 @@
-import { createSession, parseShopCarts, TOKEN_URL, GLOBAL_MCP_URL } from '@/functions/_lib/universalCheckout';
-import { linesFromCartLink, prepareUniversalCheckout } from '@/constants/universalCheckoutShared';
+import { createSession, parseCartIds, parseShopCarts, TOKEN_URL, GLOBAL_MCP_URL } from '@/functions/_lib/universalCheckout';
+import { browserCart, linesFromCartLink, prepareUniversalCheckout } from '@/constants/universalCheckoutShared';
 
 const KNOWN = new Set(['a.example', 'b.example']);
 const SHOPS = [
@@ -135,5 +135,40 @@ describe('one checkout for several shops', () => {
   it('only asks the server on the website with two or more shops', async () => {
     expect(await prepareUniversalCheckout(SHOPS, 'ios')).toBeNull();
     expect(await prepareUniversalCheckout([SHOPS[0]], 'web')).toBeNull();
+  });
+
+  it("joins carts the shopper's browser made, without making its own", async () => {
+    const { fetcher, calls } = fakeShopify({ continue_url: 'https://shop.app/checkout/b' });
+    const cartIds = parseCartIds(['gid://shopify/Cart/abcdefgh123?key=0123456789ab', 'gid://shopify/Cart/zyxwvuts987'], 2);
+    const result = await createSession(SHOPS, { clientId: 'id', clientSecret: 's', profileUrl: 'https://x/p', fetcher, cartIds });
+    expect(result).toEqual({ mode: 'universal', continueUrl: 'https://shop.app/checkout/b' });
+    expect(calls.some((c) => c.url.includes('.example'))).toBe(false);
+    expect(calls.find((c) => c.url === GLOBAL_MCP_URL)!.body.params.arguments.cart_ids).toEqual(cartIds);
+  });
+
+  it('accepts only Shopify cart ids, one per shop', () => {
+    expect(parseCartIds(['gid://shopify/Cart/abcdefgh1'], 2)).toBeNull();
+    expect(parseCartIds(['https://evil.example', 'gid://shopify/Cart/abcdefgh1'], 2)).toBeNull();
+    expect(parseCartIds(['gid://shopify/Cart/abcdefgh1', 'gid://shopify/Cart/abcdefgh2'], 2)).toHaveLength(2);
+  });
+
+  it("makes the shop's cart from the browser and passes the ids on", async () => {
+    const seen: { url: string; body: any }[] = [];
+    const fetcher = (async (url: string, init?: RequestInit) => {
+      const body = init?.body ? JSON.parse(String(init.body)) : undefined;
+      seen.push({ url, body });
+      if (url === '/api/checkout/session') return json({ mode: 'universal', continueUrl: 'https://shop.app/c' });
+      if (url.startsWith('/api/checkout/endpoints')) {
+        return json({ endpoints: { 'a.example': 'https://a-shop.myshopify.com/api/ucp/mcp', 'b.example': 'https://b-shop.myshopify.com/api/ucp/mcp' } });
+      }
+      return json({ result: { isError: false, structuredContent: { id: `gid://shopify/Cart/${new URL(url).hostname.split('.')[0].replace(/\W/g, '')}xx` } } });
+    }) as unknown as typeof fetch;
+    expect(await browserCart(SHOPS[0], 'https://evil.example/api/ucp/mcp', 'https://shroo.uk/p.json', fetcher)).toBeNull();
+    expect(await browserCart(SHOPS[0], 'https://a-shop.myshopify.com/api/ucp/mcp', 'https://shroo.uk/p.json', fetcher)).toBe(
+      'gid://shopify/Cart/ashopxx',
+    );
+    expect(await prepareUniversalCheckout(SHOPS, 'web', fetcher)).toBe('https://shop.app/c');
+    const session = seen.find((s) => s.url === '/api/checkout/session')!;
+    expect(session.body.cartIds).toEqual(['gid://shopify/Cart/ashopxx', 'gid://shopify/Cart/bshopxx']);
   });
 });
