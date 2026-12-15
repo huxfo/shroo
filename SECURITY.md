@@ -28,6 +28,10 @@ added or removed:
   `constants/exchangeRates.ts`). Checkout itself (`cartLinkFor` →
   `Linking.openURL`) is a real browser navigation, not a `fetch`, so the
   individual stores' checkout/Shop Pay domains don't need to be here.
+  `https://*.myshopify.com` is for "buy whole wardrobe": the shopper's browser
+  makes each shop's cart on Shopify's cart endpoint (`<shop>.myshopify.com/api/ucp/mcp`,
+  found via `/api/checkout/endpoints`), because Shopify throttles the same call
+  from Shroo's server (`constants/universalCheckoutShared.ts`).
 - `img-src` is `'self' data: https:` — any image over HTTPS. Product photos
   come from `cdn.shopify.com`, but the editorial stories
   (`constants/editorial/stories.json`, from `npm run fetch:stories`) use the

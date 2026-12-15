@@ -139,6 +139,12 @@ function rpc(name: string, args: Record<string, unknown>) {
   return { jsonrpc: '2.0', method: 'tools/call', id: 1, params: { name, arguments: args } };
 }
 
+/** The shop's cart endpoint on *.myshopify.com (from its UCP profile), or null. */
+export async function myshopifyEndpoint(domain: string, fetcher: typeof fetch): Promise<string | null> {
+  const endpoint = await shopEndpoint(domain, fetcher);
+  return /^https:\/\/[a-z0-9-]+\.myshopify\.com\/api\/ucp\/mcp$/.test(endpoint) ? endpoint : null;
+}
+
 /** The shop's UCP endpoint: from its /.well-known/ucp profile, else the standard path. */
 export async function shopEndpoint(domain: string, fetcher: typeof fetch): Promise<string> {
   const fallback = `https://${domain}/api/ucp/mcp`;
@@ -222,7 +228,19 @@ export async function createCart(
   return { failed: first.failed === second.failed ? first.failed : `${first.failed}/${second.failed}` };
 }
 
-export async function createSession(shops: ShopCart[], deps: Deps): Promise<SessionResult> {
+/** Cart ids from the shopper's browser: Shopify cart gids only, one per shop. */
+export function parseCartIds(value: unknown, shopCount: number): string[] | null {
+  if (!Array.isArray(value) || value.length !== shopCount) return null;
+  const ids = value.map((v) => (typeof v === 'string' ? v.trim() : ''));
+  return ids.every((id) => /^gid:\/\/shopify\/Cart\/[A-Za-z0-9_-]{8,80}(\?key=[A-Za-z0-9]{8,80})?$/.test(id)) ? ids : null;
+}
+
+/**
+ * Carts made in the shopper's own browser are preferred: Shopify throttles
+ * cart calls from Cloudflare's shared addresses, even with Shroo's token.
+ * Pass them as `cartIds` (same order as `shops`); otherwise the server tries.
+ */
+export async function createSession(shops: ShopCart[], deps: Deps & { cartIds?: string[] | null }): Promise<SessionResult> {
   const fetcher = deps.fetcher ?? fetch;
   if (!deps.clientId || !deps.clientSecret) return { mode: 'unavailable', reason: 'not_configured' };
   if (shops.length < 2) return { mode: 'unavailable', reason: 'one_shop' };
@@ -238,16 +256,22 @@ export async function createSession(shops: ShopCart[], deps: Deps): Promise<Sess
   }
   const tokenNote = 'failed' in got ? `token_failed_${got.failed}:` : '';
 
-  const made = await Promise.all(shops.map((s) => createCart(s, auth, deps.profileUrl, fetcher)));
-  const failed = made.map((c, i) => ('failed' in c ? `${shops[i].domain}=${c.failed}` : '')).filter(Boolean);
-  if (failed.length) return { mode: 'unavailable', reason: `${tokenNote}cart_failed:${failed.join(',')}` };
-  const cartIds = made.map((c) => ('id' in c ? c.id : ''));
+  let cartIds = deps.cartIds ?? null;
+  if (!cartIds) {
+    const made = await Promise.all(shops.map((s) => createCart(s, auth, deps.profileUrl, fetcher)));
+    const failed = made.map((c, i) => ('failed' in c ? `${shops[i].domain}=${c.failed}` : '')).filter(Boolean);
+    if (failed.length) return { mode: 'unavailable', reason: `${tokenNote}cart_failed:${failed.join(',')}` };
+    cartIds = made.map((c) => ('id' in c ? c.id : ''));
+  }
 
   const data = await readJson(
     await post(GLOBAL_MCP_URL, rpc('create_checkout', { meta: { 'ucp-agent': { profile: deps.profileUrl } }, cart_ids: cartIds }), auth, fetcher),
   );
   const result = data?.result;
-  if (!result || result.isError) return { mode: 'unavailable', reason: `${tokenNote}session_failed` };
+  if (!result || result.isError) {
+    const why = data?.error ? `rpc${Number(data.error.code) || ''}` : result?.isError ? toolErrorText(result) : 'no_answer';
+    return { mode: 'unavailable', reason: `${tokenNote}session_failed(${why})` };
+  }
   const content = result.structuredContent ?? {};
   const continueUrl = content.continue_url;
   if (typeof continueUrl === 'string' && continueUrl.startsWith('https://')) return { mode: 'universal', continueUrl };
