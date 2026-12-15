@@ -11,8 +11,24 @@ export type PeriodRow = { period: string; kind: string; n: number };
 export type ShopRow = { shop: string; kind: string; n: number; value_minor: number };
 export type SearchRow = { term: string; n: number };
 
+/** Only browsers that said yes to the counting cookie. */
+export type Browsers = {
+  browsers: number;
+  new_browsers: number;
+  returned: number;
+  visits: number;
+  searched: number;
+  viewed: number;
+  saved: number;
+  clicked: number;
+  clicked_on_return: number;
+};
+export type BrowserPeriodRow = { period: string; browsers: number };
+
 export type StatsData = {
   days: number | null;
+  browsers?: Browsers;
+  browserPeriods?: BrowserPeriodRow[];
   by: 'day' | 'week';
   totals: KindTotal[];
   periods: PeriodRow[];
@@ -32,7 +48,7 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
   const since = sinceDay(days, now);
   // A week is named by its Monday.
   const period = by === 'week' ? `date(day, '-6 days', 'weekday 1')` : 'day';
-  const [totals, periods, shops, searches] = await Promise.all([
+  const [totals, periods, shops, searches, browsers, browserPeriods] = await Promise.all([
     db
       .prepare('SELECT kind, SUM(n) AS n, SUM(items) AS items, SUM(value_minor) AS value_minor FROM stats_daily WHERE day >= ? GROUP BY kind')
       .bind(since)
@@ -49,8 +65,34 @@ export async function loadStats(db: D1Database, days: number | null, by: 'day' |
       .prepare('SELECT term, SUM(n) AS n FROM stats_searches WHERE day >= ? GROUP BY term ORDER BY n DESC, term LIMIT 40')
       .bind(since)
       .all<SearchRow>(),
+    // Per browser over the range: did it ever search, view, save, click out;
+    // was it first seen in the range; did it come back on a later day.
+    db
+      .prepare(
+        `SELECT COUNT(*) AS browsers, SUM(is_new) AS new_browsers, SUM(returned) AS returned, SUM(visits) AS visits,
+           SUM(searched) AS searched, SUM(viewed) AS viewed, SUM(saved) AS saved, SUM(clicked) AS clicked, SUM(clicked_on_return) AS clicked_on_return
+         FROM (SELECT j.id, MAX(b.first_day >= ?) AS is_new, MAX(j.day > b.first_day) AS returned, SUM(j.visits) AS visits,
+                 MAX(j.searched) AS searched, MAX(j.viewed) AS viewed, MAX(j.saved) AS saved, MAX(j.clicked) AS clicked,
+                 MAX(j.clicked = 1 AND j.day > b.first_day) AS clicked_on_return
+               FROM stats_journeys j JOIN stats_browsers b ON b.id = j.id WHERE j.day >= ? GROUP BY j.id)`,
+      )
+      .bind(since, since)
+      .first<Browsers>(),
+    db
+      .prepare(`SELECT ${period} AS period, COUNT(DISTINCT id) AS browsers FROM stats_journeys WHERE day >= ? GROUP BY period`)
+      .bind(since)
+      .all<BrowserPeriodRow>(),
   ]);
-  return { days, by, totals: totals.results, periods: periods.results, shops: shops.results, searches: searches.results };
+  return {
+    days,
+    by,
+    totals: totals.results,
+    periods: periods.results,
+    shops: shops.results,
+    searches: searches.results,
+    browsers: browsers ?? undefined,
+    browserPeriods: browserPeriods.results,
+  };
 }
 
 /** Pounds from pence, e.g. £187.00. Only ever the price shown on shroo when someone clicked, never a sale. */
@@ -90,6 +132,36 @@ const STYLE = `<style>
   a.dl{color:#d7261e}
 </style>`;
 
+/** Returning visitors and journeys: only browsers that said yes to the counting cookie, described as measured. */
+function browsersSection(b: Browsers | undefined, allVisits: number): string {
+  const n = (k: keyof Browsers) => Number(b?.[k] ?? 0);
+  const total = n('browsers');
+  const head = `<h2 id="browsers">returning visitors and journeys</h2>
+<p class="note">only browsers that said yes to the counting cookie. each is a browser on a device, not a person: someone on a phone and a laptop counts twice, and clearing cookies makes a browser look new. browsers that said no, or didn’t answer, are only in the totals above.</p>`;
+  if (!total) return `${head}<p class="note">nothing counted yet.</p>`;
+  const journey = [
+    ['browsers', total],
+    ['searched', n('searched')],
+    ['viewed a piece', n('viewed')],
+    ['saved to a wardrobe', n('saved')],
+    ['clicked through to a shop', n('clicked')],
+  ] as const;
+  return `${head}
+<div class="tiles">
+  <div class="tile"><b>${num(total)}</b><span>browsers (unique)</span></div>
+  <div class="tile"><b>${num(n('new_browsers'))}</b><span>first seen in this range</span></div>
+  <div class="tile"><b>${num(n('returned'))}</b><span>came back on a later day</span></div>
+  <div class="tile"><b>${(n('visits') / total).toFixed(1)}</b><span>visits per browser</span></div>
+  <div class="tile"><b>${num(n('clicked_on_return'))}</b><span>clicked through to a shop on a later day than their first</span></div>
+  <div class="tile"><b>${pct(n('visits'), allVisits)}</b><span>of all visits came from these browsers</span></div>
+</div>
+<h2>journey, per browser</h2>
+<div class="funnel">
+${journey.map(([label, v]) => `<div><span>${label}</span><div class="bar" style="width:${((v / total) * 100).toFixed(1)}%"></div><em>${num(v)} · ${pct(v, total)}</em></div>`).join('\n')}
+</div>
+<p class="note">each step counts a browser once if it did that at least once in the range, on any visit.</p>`;
+}
+
 export function renderStatsPage(d: StatsData): string {
   const t = byKind(d.totals);
   const itemsIn = (kind: string) => Number(d.totals.find((r) => r.kind === kind)?.items ?? 0);
@@ -110,11 +182,12 @@ export function renderStatsPage(d: StatsData): string {
     `<a class="${on ? 'on' : ''}" href="?days=${days ?? 'all'}&by=${by}">${label}</a>`;
 
   // Rows by period, newest first.
-  const periodNames = [...new Set(d.periods.map((p) => p.period))];
+  const browsersIn = new Map((d.browserPeriods ?? []).map((r) => [r.period, Number(r.browsers || 0)]));
+  const periodNames = [...new Set([...d.periods.map((p) => p.period), ...browsersIn.keys()])].sort().reverse();
   const periodRows = periodNames
     .map((p) => {
       const k = byKind(d.periods.filter((r) => r.period === p));
-      return `<tr><td>${escapeHtml(p)}</td><td>${num(k.visit ?? 0)}</td><td>${num(k.search ?? 0)}</td><td>${num(k.view ?? 0)}</td><td>${num(k.save ?? 0)}</td><td>${num((k.buy ?? 0) + (k.cart ?? 0))}</td><td>${num(k.reach_buy ?? 0)}</td><td>${pct(k.reach_buy ?? 0, k.visit ?? 0)}</td></tr>`;
+      return `<tr><td>${escapeHtml(p)}</td><td>${num(k.visit ?? 0)}</td><td>${num(k.search ?? 0)}</td><td>${num(k.view ?? 0)}</td><td>${num(k.save ?? 0)}</td><td>${num((k.buy ?? 0) + (k.cart ?? 0))}</td><td>${num(k.reach_buy ?? 0)}</td><td>${pct(k.reach_buy ?? 0, k.visit ?? 0)}</td><td>${num(browsersIn.get(p) ?? 0)}</td></tr>`;
     })
     .join('');
 
@@ -141,7 +214,7 @@ export function renderStatsPage(d: StatsData): string {
 <meta name="robots" content="noindex"><title>shroo · stats</title>
 ${STYLE}</head><body><main>
 <h1>shroo stats</h1>
-<p class="sub">${range} · counted anonymously, no cookies · <a class="dl" href="${csv}">download CSV</a> · <a class="dl" href="?days=${d.days ?? 'all'}&format=csv&list=searches">searches CSV</a></p>
+<p class="sub">${range} · counted anonymously · <a class="dl" href="#browsers">returning visitors</a> (cookie, only with a yes) · <a class="dl" href="${csv}">download CSV</a> · <a class="dl" href="?days=${d.days ?? 'all'}&format=csv&list=searches">searches CSV</a></p>
 <nav>
   ${RANGES.map((n) => link(n, d.by, `${n} days`, d.days === n)).join('')}${link(null, d.by, 'all time', d.days === null)}
   &nbsp;${link(d.days, 'day', 'by day', d.by === 'day')}${link(d.days, 'week', 'by week', d.by === 'week')}
@@ -170,9 +243,11 @@ ${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${lab
   <div class="tile"><b>${num(t.order ?? 0)}</b><span>orders placed on shroo</span></div>
 </div>
 
+${browsersSection(d.browsers, visits)}
+
 <h2>by ${d.by}</h2>
-<div class="scroll"><table><tr><th>${d.by === 'week' ? 'week from' : 'day'}</th><th>visits</th><th>searches</th><th>views</th><th>saves</th><th>buy clicks</th><th>visits that clicked out</th><th>click-through</th></tr>
-${periodRows || '<tr><td colspan="8">nothing counted yet</td></tr>'}</table></div>
+<div class="scroll"><table><tr><th>${d.by === 'week' ? 'week from' : 'day'}</th><th>visits</th><th>searches</th><th>views</th><th>saves</th><th>buy clicks</th><th>visits that clicked out</th><th>click-through</th><th>browsers with the cookie</th></tr>
+${periodRows || '<tr><td colspan="9">nothing counted yet</td></tr>'}</table></div>
 
 <h2>shops</h2>
 <div class="scroll"><table><tr><th>shop</th><th>views</th><th>saves</th><th>clicks out</th><th>£ of pieces clicked</th></tr>

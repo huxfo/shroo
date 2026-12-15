@@ -15,7 +15,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 import { OPERATOR, TERMS_EFFECTIVE } from '@/constants/legal';
-import { setAffiliateConsent, useAffiliateConsent } from '@/constants/consent';
+import { setAffiliateConsent, setCountConsent, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 
 /**
  * The housekeeping pages that are words rather than a form: about, how it
@@ -380,16 +380,39 @@ function ConsentChoice() {
   );
 }
 
+/** Change your mind about the counting cookie, any time. */
+function CountChoice() {
+  const consent = useCountConsent();
+  const now = consent === 'yes' ? 'you said yes to the counting cookie.' : consent === 'no' ? 'you said no to the counting cookie.' : 'you haven’t chosen yet, so there’s no counting cookie.';
+  return (
+    <View style={{ gap: 10, marginTop: 6 }}>
+      <P>{now}</P>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+        <Button label="allow the counting cookie" size="sm" variant={consent === 'yes' ? 'primary' : 'outline'} onPress={() => setCountConsent('yes')} />
+        <Button label="no counting cookie" size="sm" variant={consent === 'no' ? 'primary' : 'outline'} onPress={() => setCountConsent('no')} />
+      </View>
+    </View>
+  );
+}
+
 export function CookiesPage() {
   return (
     <InfoShell title="cookies" intro="what this website keeps in your browser, and why.">
       <InfoSection title="what’s kept in your browser">
-        <P>shroo itself sets no cookies. it keeps these in your browser’s own storage, so they’re still there when you come back, and they aren’t sent to us:</P>
-        <P>· your wardrobes and saved pieces{'\n'}· your sizes and fit{'\n'}· your recent searches{'\n'}· your answer to the affiliate question below{'\n'}· a note of which quick questions you’ve answered or closed{'\n'}· recent prices from the shops, so pages load faster{'\n'}· a random id for this browser, used only to keep your saved things in order</P>
+        <P>shroo itself sets no cookies unless you allow the counting cookie below. it keeps these in your browser’s own storage, so they’re still there when you come back, and they aren’t sent to us:</P>
+        <P>· your wardrobes and saved pieces{'\n'}· your sizes and fit{'\n'}· your recent searches{'\n'}· your answers to the two questions below{'\n'}· a note of which quick questions you’ve answered or closed{'\n'}· recent prices from the shops, so pages load faster{'\n'}· a random id for this browser, used only to keep your saved things in order</P>
       </InfoSection>
 
       <InfoSection title="what isn’t here">
-        <P>no advertising trackers on shroo itself, and no cookies for counting visits. shroo counts visits, searches and clicks to shops as anonymous daily totals, without storing anything in your browser. see the <InfoLink href="/privacy">privacy page</InfoLink>.</P>
+        <P>no advertising trackers. shroo counts visits, searches and clicks to shops as anonymous daily totals, without storing anything in your browser. see the <InfoLink href="/privacy">privacy page</InfoLink>.</P>
+      </InfoSection>
+
+      <InfoSection title="counting cookie, only if you agree">
+        <P>
+          shroo_count holds a random number, so we can see how many browsers come back and what they do over several visits (search, view, save, go to a shop). it isn’t linked to your name, email,
+          profile or IP address, and isn’t shared. it lasts a year. say no, or don’t answer, and it isn’t set; say no later and it’s deleted.
+        </P>
+        <CountChoice />
       </InfoSection>
 
       <InfoSection title="affiliate links, only if you agree">
@@ -409,7 +432,7 @@ export function CookiesPage() {
 
       <InfoSection title="clearing it">
         <P>
-          <InfoLink href="/account">the account page</InfoLink> can erase everything saved on this device. clearing this site’s data in your browser does the same.
+          <InfoLink href="/account">the account page</InfoLink> can erase everything saved on this device, the counting cookie included. clearing this site’s data in your browser does the same.
         </P>
       </InfoSection>
 

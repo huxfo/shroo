@@ -2,6 +2,8 @@ import { useAuth as useClerkAuth, useUser as useClerkUser } from '@clerk/expo';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { reportError } from '@/constants/errorReporting';
+import { forgetCountCookie } from '@/constants/analytics';
+import { resetCountConsent } from '@/constants/consent';
 import { storageHealthSnapshot } from '@/constants/storage';
 import { createAccountProvider, localOnlyProvider, setSyncProvider } from '@/constants/sync';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -53,6 +55,9 @@ const AccountContext = createContext<AccountValue | null>(null);
 /** Every local store wiped back to defaults — via each store's own registered recovery reset. */
 async function eraseLocalData(): Promise<void> {
   await Promise.all(storageHealthSnapshot().map((h) => h.reset?.()));
+  // The counting cookie goes too, and the banner asks again next time.
+  forgetCountCookie();
+  resetCountConsent();
 }
 
 function useSharedAccountBits() {

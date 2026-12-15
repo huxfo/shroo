@@ -75,3 +75,21 @@ CREATE TABLE IF NOT EXISTS stats_searches (
   n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, term)
 );
+
+-- Only for browsers that said yes to the counting cookie (functions/_lib/stats.ts).
+CREATE TABLE IF NOT EXISTS stats_browsers (
+  id TEXT PRIMARY KEY,
+  first_day TEXT NOT NULL,
+  last_day TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS stats_journeys (
+  day TEXT NOT NULL,
+  id TEXT NOT NULL,
+  visits INTEGER NOT NULL DEFAULT 0,
+  searched INTEGER NOT NULL DEFAULT 0,
+  viewed INTEGER NOT NULL DEFAULT 0,
+  saved INTEGER NOT NULL DEFAULT 0,
+  clicked INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, id)
+);

@@ -5,10 +5,17 @@
  * see (the sale itself happens on the shop's site; affiliate dashboards and
  * the shops' own analytics, via utm_source=shroo, show those).
  *
- * Nothing personal is kept: no cookie, no id, no IP. Each event just adds one
- * to a running total for (day, kind, shop). "Visits that went on to …" rows
- * come from the page itself remembering, in memory only, what it already
- * reported during that one page load.
+ * By default nothing personal is kept: no cookie, no id, no IP. Each event
+ * just adds one to a running total for (day, kind, shop). "Visits that went on
+ * to …" rows come from the page itself remembering, in memory only, what it
+ * already reported during that one page load.
+ *
+ * Browsers that said yes to the counting cookie also send its random number.
+ * For those, one row per browser per day notes how many visits it made and
+ * whether it searched, viewed, saved or clicked through to a shop; one row per
+ * browser notes the first and last day it was seen. Nothing else is kept with
+ * it (no IP, no profile, no email, no shop or search words), and rows go after
+ * about 13 months (see `forgetOldJourneys`).
  */
 import { ALL_SHOPIFY_STORES } from '../../constants/catalog/live/stores';
 import type { D1Database } from './cf';
@@ -87,7 +94,65 @@ export const STATS_SCHEMA = [
     n INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (day, term)
   )`,
+  `CREATE TABLE IF NOT EXISTS stats_browsers (
+    id TEXT PRIMARY KEY,
+    first_day TEXT NOT NULL,
+    last_day TEXT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS stats_journeys (
+    day TEXT NOT NULL,
+    id TEXT NOT NULL,
+    visits INTEGER NOT NULL DEFAULT 0,
+    searched INTEGER NOT NULL DEFAULT 0,
+    viewed INTEGER NOT NULL DEFAULT 0,
+    saved INTEGER NOT NULL DEFAULT 0,
+    clicked INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, id)
+  )`,
 ];
+
+/** The counting cookie's random number, if the page sent a well-formed one. */
+export function parseCountId(raw: unknown): string {
+  return typeof raw === 'string' && /^[A-Za-z0-9-]{16,64}$/.test(raw) ? raw.toLowerCase() : '';
+}
+
+/** Rows older than this (about 13 months) are deleted. */
+export const JOURNEY_KEEP_DAYS = 400;
+
+/**
+ * Notes one browser's steps today (only browsers that said yes to the counting
+ * cookie). `extraVisit` is a visit counted before the yes, on the same page load.
+ */
+export async function recordJourney(db: D1Database, id: string, events: StatEvent[], extraVisit = false, now = new Date()): Promise<void> {
+  if (!id) return;
+  const day = now.toISOString().slice(0, 10);
+  const has = (...kinds: EventKind[]) => (events.some((e) => kinds.includes(e.kind)) ? 1 : 0);
+  const visits = events.filter((e) => e.kind === 'visit').length + (extraVisit ? 1 : 0);
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO stats_browsers (id, first_day, last_day) VALUES (?, ?, ?)
+         ON CONFLICT (id) DO UPDATE SET last_day = MAX(last_day, excluded.last_day)`,
+      )
+      .bind(id, day, day),
+    db
+      .prepare(
+        `INSERT INTO stats_journeys (day, id, visits, searched, viewed, saved, clicked) VALUES (?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT (day, id) DO UPDATE SET visits = visits + excluded.visits, searched = MAX(searched, excluded.searched),
+           viewed = MAX(viewed, excluded.viewed), saved = MAX(saved, excluded.saved), clicked = MAX(clicked, excluded.clicked)`,
+      )
+      .bind(day, id, visits, has('search'), has('view'), has('save'), has('buy', 'cart', 'wardrobe_buy')),
+  ]);
+}
+
+/** Deletes journey rows past their keep-by date. Cheap; run now and then. */
+export async function forgetOldJourneys(db: D1Database, now = new Date()): Promise<void> {
+  const cutoff = new Date(now.getTime() - JOURNEY_KEEP_DAYS * 86_400_000).toISOString().slice(0, 10);
+  await db.batch([
+    db.prepare('DELETE FROM stats_journeys WHERE day < ?').bind(cutoff),
+    db.prepare('DELETE FROM stats_browsers WHERE last_day < ?').bind(cutoff),
+  ]);
+}
 
 /** Adds the events to today's totals in one round trip. */
 export async function recordEvents(db: D1Database, events: StatEvent[], now = new Date()): Promise<void> {

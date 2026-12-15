@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ArrowIcon, CloseIcon } from '@/components/icons/ShrooIcons';
 import { Honeypot } from '@/components/web/Honeypot';
 import { affiliateLinksEnabled } from '@/constants/affiliate';
-import { useAffiliateConsent } from '@/constants/consent';
+import { bannerAsks, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { dueQuestion, goodMoment, markAnswered, markClosed, markShown, readAskState, sendAnswer, visitDelay } from '@/constants/survey';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
@@ -30,9 +30,9 @@ export function AskPrompt() {
   const insets = useSafeAreaInsets();
   const small = !useIsWideWeb();
   const pathname = usePathname();
-  const consent = useAffiliateConsent();
+  const asks = bannerAsks(affiliateLinksEnabled(), useAffiliateConsent(), useCountConsent());
   const welcomeOpen = useWelcomeOpen();
-  const consentBannerShowing = (consent === undefined && affiliateLinksEnabled()) || welcomeOpen;
+  const consentBannerShowing = asks.affiliate || asks.count || welcomeOpen;
 
   const pages = useRef(new Set<string>());
   const here = useRef({ pathname, consentBannerShowing });

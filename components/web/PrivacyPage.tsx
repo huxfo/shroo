@@ -12,7 +12,7 @@ import { useThemedStyles } from '@/contexts/ThemeContext';
  * legal advice, and says so. There's no public phone app, so the page only
  * describes the website.
  */
-const LAST_UPDATED = '9 December 2026';
+const LAST_UPDATED = '15 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
 // The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
@@ -59,9 +59,21 @@ export function PrivacyPage() {
           shop, with the shop’s name and the price shown. the words typed into search are counted too, on their own. each of these just adds one to a daily total.
         </P>
         <P>
-          no cookie or id is used, nothing is stored on your device for it, and no IP address, account or other detail about you is kept with the counts, so they can’t be traced back to anyone. to stop
-          the same browser inflating the numbers, the server briefly keeps a scrambled (hashed) form of the IP address, deleted within a day. our lawful basis is legitimate interests: knowing how well
-          the site works, in a way that doesn’t affect your privacy.
+          unless you say yes to the counting cookie (below), no cookie or id is used, nothing is stored on your device for it, and no IP address, account or other detail about you is kept with the
+          counts, so they can’t be traced back to anyone. to stop the same browser inflating the numbers, the server briefly keeps a scrambled (hashed) form of the IP address, deleted within a day. our
+          lawful basis is legitimate interests: knowing how well the site works, in a way that doesn’t affect your privacy.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="the counting cookie, only if you agree">
+        <P>
+          if you say yes on the cookie banner, shroo sets one cookie, shroo_count, holding a random number made in your browser. it’s sent with the counts above so we can see how many different browsers
+          visit, how many come back, and whether each one searched, viewed, saved or clicked through to a shop, on any visit. for each browser we keep the first and last day it was seen and, for each day,
+          how many visits and which of those steps happened. nothing else is kept with it: not your IP address, profile, email, searches or the pieces you looked at.
+        </P>
+        <P>
+          the number doesn’t say who you are, but in law it can still count as personal data, so our lawful basis is your consent. the cookie lasts a year and the records are deleted after about 13 months.
+          say no, or change your mind on the <InfoLink href="/cookies">cookies page</InfoLink>, and the cookie is deleted. to have the records for your number deleted, email us.
         </P>
       </InfoSection>
 
