@@ -180,7 +180,10 @@ export async function createCart(
       fetcher,
     ),
   );
-  const id = data?.result?.structuredContent?.cart?.id;
+  // Live shops answer with the cart itself as structuredContent ({ id, line_items, ... });
+  // older examples wrapped it as { cart: { id } }.
+  const content = data?.result?.isError ? undefined : data?.result?.structuredContent;
+  const id = content?.cart?.id ?? content?.id;
   return typeof id === 'string' && id ? id : null;
 }
 
