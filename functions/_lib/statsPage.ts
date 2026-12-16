@@ -1,5 +1,5 @@
 /**
- * The stats page Sam opens at /api/admin/stats: the funnel from visit to
+ * The stats page Sam opens at /api/admin/stats: what visits did, from visit to
  * click-through to a shop, by day or week, plus top shops and searches.
  * Plain server-rendered HTML, so it works in any browser with no app code.
  */
@@ -120,7 +120,7 @@ const STYLE = `<style>
   .tile{background:#fff;border-radius:14px;padding:16px 18px;border:1px solid #eee}
   .tile b{display:block;font-size:30px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
   .tile span{font-size:13px;color:#666}
-  .funnel div{display:grid;grid-template-columns:170px 1fr 110px;align-items:center;gap:12px;margin:6px 0;font-size:14px}
+  .funnel div{display:grid;grid-template-columns:170px 1fr 170px;align-items:center;gap:12px;margin:6px 0;font-size:14px}
   .bar{height:22px;border-radius:6px;background:#d7261e;min-width:2px}
   .funnel em{font-style:normal;color:#666;font-variant-numeric:tabular-nums;text-align:right}
   table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px;border:1px solid #eee}
@@ -157,9 +157,9 @@ function browsersSection(b: Browsers | undefined, allVisits: number): string {
 </div>
 <h2>journey, per browser</h2>
 <div class="funnel">
-${journey.map(([label, v]) => `<div><span>${label}</span><div class="bar" style="width:${((v / total) * 100).toFixed(1)}%"></div><em>${num(v)} · ${pct(v, total)}</em></div>`).join('\n')}
+${journey.map(([label, v]) => `<div><span>${label}</span><div class="bar" style="width:${((v / total) * 100).toFixed(1)}%"></div><em>${num(v)} of ${num(total)} · ${pct(v, total)}</em></div>`).join('\n')}
 </div>
-<p class="note">each step counts a browser once if it did that at least once in the range, on any visit.</p>`;
+<p class="note">each line is a share of all these browsers, not of the line above, and counts a browser once if it did that at least once in the range, on any visit. the steps don’t have to happen in order, so a lower line can be bigger than the one above it.</p>`;
 }
 
 export function renderStatsPage(d: StatsData): string {
@@ -214,7 +214,7 @@ export function renderStatsPage(d: StatsData): string {
 <meta name="robots" content="noindex"><title>shroo · stats</title>
 ${STYLE}</head><body><main>
 <h1>shroo stats</h1>
-<p class="sub">${range} · counted anonymously · <a class="dl" href="#browsers">returning visitors</a> (cookie, only with a yes) · <a class="dl" href="${csv}">download CSV</a> · <a class="dl" href="?days=${d.days ?? 'all'}&format=csv&list=searches">searches CSV</a></p>
+<p class="sub"><a class="dl" href="/api/admin">← everything</a> · ${range} · counted anonymously · <a class="dl" href="#browsers">returning visitors</a> (cookie, only with a yes) · <a class="dl" href="${csv}">download CSV</a> · <a class="dl" href="?days=${d.days ?? 'all'}&format=csv&list=searches">searches CSV</a></p>
 <nav>
   ${RANGES.map((n) => link(n, d.by, `${n} days`, d.days === n)).join('')}${link(null, d.by, 'all time', d.days === null)}
   &nbsp;${link(d.days, 'day', 'by day', d.by === 'day')}${link(d.days, 'week', 'by week', d.by === 'week')}
@@ -226,10 +226,11 @@ ${STYLE}</head><body><main>
   <div class="tile"><b>${num(clicksOut)}</b><span>clicks through to shops</span></div>
 </div>
 
-<h2>funnel</h2>
+<h2>what visits did</h2>
 <div class="funnel">
-${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${label}</span><div class="bar" style="width:${((n / top) * 100).toFixed(1)}%"></div><em>${num(n)} · ${pct(n, top)}</em></div>`).join('\n')}
+${funnel.map(([label, n, hint]) => `<div title="${escapeHtml(hint)}"><span>${label}</span><div class="bar" style="width:${((n / top) * 100).toFixed(1)}%"></div><em>${num(n)} of ${num(visits)} · ${pct(n, visits)}</em></div>`).join('\n')}
 </div>
+<p class="note">each line is a share of <b>all visits</b>, not of the line above. the steps don’t have to happen in order: a visit can open a piece straight from the home page without searching, or click through to a shop without saving anything, so a lower line can be bigger than the one above it.</p>
 
 <h2>everything counted</h2>
 <div class="tiles">

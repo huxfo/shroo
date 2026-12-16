@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 import type { Context, D1Database, D1PreparedStatement, Env } from '@/functions/_lib/cf';
 import { authorised, csvCell, onRequestGet as exportGet } from '@/functions/api/admin/export';
+import { onRequestGet as adminGet } from '@/functions/api/admin/index';
 import { onRequestPost as answer } from '@/functions/api/answer';
 import { onRequestPost as apply } from '@/functions/api/apply';
 import { onRequestPost as subscribe } from '@/functions/api/subscribe';
@@ -221,5 +222,39 @@ describe('/api/answer', () => {
     expect(res.headers.get('content-disposition')).toContain('shroo-answers-');
     expect(csv).toContain('"question","answer","page"');
     expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
+  });
+});
+
+describe('/api/admin (everything on one page)', () => {
+  const basic = { authorization: `Basic ${btoa('sam:a-long-enough-admin-token')}` };
+
+  it('asks for the password, and refuses a wrong one', async () => {
+    expect((await adminGet(ctx('/api/admin'))).status).toBe(401);
+    expect((await adminGet(ctx('/api/admin', { headers: { authorization: `Basic ${btoa('sam:wrong')}` } }))).status).toBe(401);
+  });
+
+  it('shows every sign-up, application and answer, escaped, and is never cached or indexed', async () => {
+    await subscribe(post('/api/subscribe', { email: 'a@b.com', firstName: '<b>Al</b>', city: 'Manchester', consent: true, source: 'home page' }));
+    await subscribe(post('/api/subscribe', { email: 'c@d.com', consent: true }, { ip: '203.0.113.8' }));
+    await apply(post('/api/apply', { shopName: 'Yards', website: 'yardsstore.com', contactName: 'Alex', email: 'alex@yardsstore.com', city: 'Manchester', sells: 'menswear', listingConsent: true, notes: '<script>x</script>' }, { ip: '203.0.113.9' }));
+    await answer(post('/api/answer', { questionId: 'thoughts', answer: 'more tall jeans' }));
+    await answer(post('/api/answer', { questionId: 'shop-wish', answer: 'Oi Polloi' }));
+    await Promise.all(pending);
+
+    const res = await adminGet(ctx('/api/admin', { headers: basic }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(res.headers.get('x-robots-tag')).toBe('noindex');
+    const html = await res.text();
+    expect(html).toContain('c@d.com, a@b.com');
+    expect(html).toContain('&lt;b&gt;Al&lt;/b&gt;');
+    expect(html).toContain('Yards');
+    expect(html).toContain('&lt;script&gt;x&lt;/script&gt;');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('more tall jeans');
+    expect(html).toContain('Oi Polloi');
+    expect(html).toMatch(/<b>2<\/b><span>pop-up answers, all time · 1 of them comments/);
+    expect(html).toContain('/api/admin/export?list=subscribers');
+    expect(html).not.toContain('unsubscribe_token');
   });
 });
