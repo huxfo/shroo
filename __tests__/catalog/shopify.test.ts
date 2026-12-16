@@ -46,12 +46,19 @@ const fixtureStore = (id: string) => ALL_SHOPIFY_STORES.find((s) => s.retailerId
 beforeEach(() => resetHostTrust());
 
 describe('store config', () => {
-  it('shows every independent UK shop that sells in pounds (58)', () => {
-    expect(SHOPIFY_STORES).toHaveLength(58);
+  it('shows every independent UK shop that sells in pounds (65)', () => {
+    expect(SHOPIFY_STORES).toHaveLength(65);
     expect(SHOPIFY_STORES.every((s) => s.currency === 'GBP')).toBe(true);
     expect(SHOPIFY_STORES.map((s) => s.retailerId).sort()).toEqual(
       [
         '2tall',
+        'vintage-folk',
+        'drama-call',
+        'uskees',
+        'love-lucy',
+        'retro-rehab',
+        'boda-skins',
+        'the-dolls-house',
         'albam',
         'aspiga',
         'aym-studio',
@@ -121,7 +128,7 @@ describe('store config', () => {
   });
 
   it('keeps the overseas storefronts on file, but never shows them', () => {
-    expect(ALL_SHOPIFY_STORES).toHaveLength(80);
+    expect(ALL_SHOPIFY_STORES).toHaveLength(87);
     expect(storeFor('princess-polly')).toBeUndefined();
     expect(hasLiveSource('Princess Polly')).toBe(false);
   });

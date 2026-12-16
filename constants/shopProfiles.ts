@@ -77,6 +77,13 @@ export const SHOP_PROFILES: Record<string, ShopProfile> = {
   'komodo': { city: 'London', blurb: 'Long-running sustainable clothing label.' },
   'run-and-fly': { blurb: 'Independent UK label for vintage-inspired clothing.' },
   'silverstick': { blurb: 'Organic cotton surf and outdoor clothing.' },
+  'vintage-folk': { city: 'Manchester', blurb: 'Vintage warehouse on Piccadilly Trading Estate, Manchester: 80s, 90s and Y2K streetwear, workwear and denim.' },
+  'drama-call': { city: 'Manchester', blurb: 'Manchester streetwear label with a flagship shop on Tib Street.' },
+  'uskees': { city: 'Manchester', blurb: 'Manchester label making workwear-inspired overshirts, tees and trousers to last.' },
+  'love-lucy': { city: 'Manchester', blurb: 'Womenswear boutique on Beech Road, Chorlton.' },
+  'retro-rehab': { city: 'Bolton', blurb: 'Long-running Manchester vintage boutique, now online from Bolton: reworked and vintage womenswear.' },
+  'boda-skins': { city: 'Salford', blurb: 'Leather jackets and shearlings, designed in Salford.' },
+  'the-dolls-house': { city: 'Manchester', blurb: 'Handmade occasion and evening wear from Bridge Street, Manchester.' },
   drakes: { city: 'London', blurb: 'London maker of ties, shirts and everyday menswear.' },
 };
 

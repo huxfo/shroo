@@ -501,6 +501,48 @@ export const RETAILERS: Retailer[] = [
     home: 'https://www.silverstick.co.uk',
     search: (q) => `https://www.silverstick.co.uk/search?q=${enc(q)}`,
   },
+  {
+    id: 'vintage-folk',
+    name: "Vintage Folk",
+    home: 'https://www.vintage-folk.com',
+    search: (q) => `https://www.vintage-folk.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'drama-call',
+    name: "Drama Call",
+    home: 'https://dramacall.com',
+    search: (q) => `https://dramacall.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'uskees',
+    name: "Uskees",
+    home: 'https://uskees.com',
+    search: (q) => `https://uskees.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'love-lucy',
+    name: "Love Lucy",
+    home: 'https://www.lovelucyboutique.co.uk',
+    search: (q) => `https://www.lovelucyboutique.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'retro-rehab',
+    name: "Retro Rehab",
+    home: 'https://retro-rehab.co.uk',
+    search: (q) => `https://retro-rehab.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'boda-skins',
+    name: "Boda Skins",
+    home: 'https://www.bodaskins.com',
+    search: (q) => `https://www.bodaskins.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'the-dolls-house',
+    name: "The Dolls House",
+    home: 'https://www.thedollshousefashion.com',
+    search: (q) => `https://www.thedollshousefashion.com/search?q=${enc(q)}`,
+  },
 ];
 
 export function retailerFor(key: string): Retailer | undefined {

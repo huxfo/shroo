@@ -126,6 +126,14 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'komodo', brand: 'Komodo', domain: 'www.komodo.co.uk', currency: 'GBP' },
   { retailerId: 'run-and-fly', brand: 'Run & Fly', domain: 'www.runandfly.co.uk', currency: 'GBP' },
   { retailerId: 'silverstick', brand: 'Silverstick', domain: 'www.silverstick.co.uk', currency: 'GBP' },
+  // More Greater Manchester shops (16 Dec 2026), checked on each shop's own site: Shopify, prices in pounds.
+  { retailerId: 'vintage-folk', brand: 'Vintage Folk', domain: 'www.vintage-folk.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'drama-call', brand: 'Drama Call', domain: 'dramacall.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'uskees', brand: 'Uskees', domain: 'uskees.com', currency: 'GBP' },
+  { retailerId: 'love-lucy', brand: 'Love Lucy', domain: 'www.lovelucyboutique.co.uk', currency: 'GBP', department: 'women', city: 'Manchester' },
+  { retailerId: 'retro-rehab', brand: 'Retro Rehab', domain: 'retro-rehab.co.uk', currency: 'GBP', department: 'women' },
+  { retailerId: 'boda-skins', brand: 'Boda Skins', domain: 'www.bodaskins.com', currency: 'GBP' },
+  { retailerId: 'the-dolls-house', brand: 'The Dolls House', domain: 'www.thedollshousefashion.com', currency: 'GBP', department: 'women', city: 'Manchester' },
 ];
 
 /**
