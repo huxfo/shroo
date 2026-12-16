@@ -74,6 +74,13 @@ export const SHOP_RETURNS: Record<string, ShopReturns> = {
   howies: { line: '90 days (not sale items), free by freepost', source: 'https://www.howies.co.uk/policies/refund-policy' },
   'run-and-fly': { line: '60 days, free through their returns portal', source: 'https://www.runandfly.co.uk/policies/refund-policy' },
   silverstick: { line: 'free in the UK (not sale items)', source: 'https://www.silverstick.co.uk/policies/refund-policy' },
+  // Read 16 Dec 2026. Uskees has no entry: its policy page only links elsewhere.
+  'vintage-folk': { line: '14 days, £4 return postage in the UK', source: 'https://www.vintage-folk.com/policies/refund-policy' },
+  'drama-call': { line: 'no returns unless the shop made a mistake', source: 'https://dramacall.com/policies/refund-policy' },
+  'love-lucy': { line: '14 days, you pay return postage', source: 'https://www.lovelucyboutique.co.uk/policies/refund-policy' },
+  'retro-rehab': { line: '14 days, you pay return postage (not jewellery)', source: 'https://retro-rehab.co.uk/policies/refund-policy' },
+  'boda-skins': { line: '14 days for a refund, 30 for an exchange (not bespoke jackets)', source: 'https://www.bodaskins.com/policies/refund-policy' },
+  'the-dolls-house': { line: '14 days, you pay return postage (not sale items)', source: 'https://www.thedollshousefashion.com/policies/refund-policy' },
 };
 
 export function returnsFor(id: string): ShopReturns | undefined {
