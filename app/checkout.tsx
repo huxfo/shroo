@@ -22,6 +22,7 @@ import { linesFromCartLink, openUniversalCheckout, prepareUniversalCheckout } fr
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
 import { isCheckoutDisabled } from '@/constants/webGate';
+import { useAccount } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { describeTotal, formatTotal, UNSORTED, useWardrobe, wardrobeTotal, type WardrobeItem } from '@/contexts/WardrobeContext';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
@@ -78,6 +79,8 @@ export default function ShoppingListScreen() {
   const { category } = useLocalSearchParams<{ category?: string }>();
   const { items, itemsIn, remove, removeCategory } = useWardrobe();
   const checkoutDisabled = isCheckoutDisabled();
+  // Filled in on each shop's checkout so a signed-in shopper doesn't type it again.
+  const account = useAccount();
 
   const scoped = !!category && category !== UNSORTED;
   const list = useMemo<WardrobeItem[]>(() => (scoped ? itemsIn(category as string) : items), [scoped, category, items, itemsIn]);
@@ -161,6 +164,7 @@ export default function ShoppingListScreen() {
         items: cart.count,
         valueMinor: cart.valueMinor,
         fallbackUrl: cart.url,
+        email: account.email,
         onComplete: () => setPaid((p) => (p.includes(cart.brand) ? p : [...p, cart.brand])),
       });
       return;

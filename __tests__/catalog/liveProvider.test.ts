@@ -1,3 +1,7 @@
+// Cart links here are the older /cart kind: no shop has a buy-link endpoint in
+// these tests, whatever the nightly refresh has written (see buyLinks.test.ts).
+jest.mock('@/constants/catalog/live/buyEndpoints.json', () => ({}));
+
 import { cartLinkFor, liveCatalog, setCatalog, revalidateProduct, canVerifyRetailer } from '@/constants/catalog';
 import { cacheReset } from '@/constants/catalog/live/cache';
 import { indexEntries } from '@/constants/catalog/live/index';

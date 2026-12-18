@@ -12,12 +12,19 @@
  * only order search results until that live answer arrives.
  *
  * A shop that can't be read keeps yesterday's file rather than vanishing.
+ *
+ * It also reads each shop's `/.well-known/ucp` profile for where its Shopify
+ * buy links live, into `constants/catalog/live/buyEndpoints.json` (see
+ * `constants/catalog/live/buyLinks.ts`). A shop whose profile can't be read
+ * keeps yesterday's endpoint; one that no longer lists buy links loses it and
+ * goes back to the older `/cart` links.
  */
 
 import { existsSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { buyEndpointFromProfile } from '../constants/catalog/live/buyProfile.ts';
 import { genderFromTags } from '../constants/catalog/live/gender.ts';
 import { SHOPIFY_STORES, storeBase } from '../constants/catalog/live/stores.ts';
 
@@ -135,7 +142,39 @@ export function starterPieces(shops) {
   });
 }
 
+const BUY_FILE = join(ROOT, 'constants/catalog/live/buyEndpoints.json');
+
+/** The shop's buy-link endpoint; `null` when it lists none; throws when the profile can't be read. */
+export async function buyEndpoint(store, fetcher = fetch) {
+  const res = await fetcher(`https://${store.domain}/.well-known/ucp`, {
+    headers: { accept: 'application/json', 'user-agent': 'shroo/1.0 (+https://shroo.uk)' },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return buyEndpointFromProfile(await res.json()) ?? null;
+}
+
+async function refreshBuyEndpoints() {
+  const previous = existsSync(BUY_FILE) ? JSON.parse(readFileSync(BUY_FILE, 'utf8')) : {};
+  const next = {};
+  for (const store of SHOPIFY_STORES) {
+    const domain = store.domain.toLowerCase();
+    try {
+      const endpoint = await buyEndpoint(store);
+      if (endpoint) next[domain] = endpoint;
+      console.log(`${store.brand.padEnd(22)} buy links: ${endpoint ?? 'none'}`);
+    } catch (e) {
+      if (previous[domain]) next[domain] = previous[domain];
+      console.warn(`${store.brand.padEnd(22)} buy links: kept yesterday's (${e.message})`);
+    }
+  }
+  const sorted = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b)));
+  writeFileSync(BUY_FILE, `${JSON.stringify(sorted, null, 1)}\n`);
+}
+
 async function main() {
+  await refreshBuyEndpoints();
   const indexFile = join(DIR, 'index.json');
   const previous = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : { shops: [] };
   const shops = [];

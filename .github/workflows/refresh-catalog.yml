@@ -29,7 +29,7 @@ jobs:
         run: |
           git config user.name "shroo-catalogue"
           git config user.email "shroo-catalogue@users.noreply.github.com"
-          git add public/catalog public/curated-products.json
+          git add public/catalog public/curated-products.json constants/catalog/live/buyEndpoints.json
           if git diff --cached --quiet; then
             echo "No changes."
           else

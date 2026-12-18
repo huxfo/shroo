@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { storeDomainForBuyHost } from '@/constants/catalog/live/buyLinks';
+
 /**
  * "Buy whole wardrobe" as one checkout: Shopify's Universal Checkout puts
  * every shop's pieces in one checkout window, paid once with Shop Pay, and
@@ -14,18 +16,27 @@ import { Platform } from 'react-native';
 
 export type ShopLines = { domain: string; lines: { variantId: number; quantity: number }[] };
 
-/** Reads a shop's cart link (`https://<shop>/cart/<variant>:<qty>,...`) back into lines. */
+/**
+ * Reads a shop's cart link back into lines: the older
+ * `https://<shop>/cart/<variant>:<qty>,...` or Shopify's newer buy link
+ * `<endpoint>/buy/<variant>:<qty>,...` (see `constants/catalog/live/buyLinks.ts`),
+ * whose host is mapped back to the shop's own domain.
+ */
 export function linesFromCartLink(url: string): ShopLines | undefined {
   try {
     const u = new URL(url);
-    const m = /^\/cart\/([0-9:,]+)$/.exec(u.pathname);
+    const cart = /^\/cart\/([0-9:,]+)$/.exec(u.pathname);
+    const buy = cart ? null : /\/buy\/([0-9:,]+)$/.exec(u.pathname);
+    const m = cart ?? buy;
     if (!m) return undefined;
+    const domain = buy ? storeDomainForBuyHost(u.hostname) : u.hostname.toLowerCase();
+    if (!domain) return undefined;
     const lines = m[1]
       .split(',')
       .map((part) => part.split(':').map(Number))
       .filter(([id, qty]) => Number.isSafeInteger(id) && id > 0)
       .map(([id, qty]) => ({ variantId: id, quantity: Number.isInteger(qty) && qty > 0 ? qty : 1 }));
-    return lines.length ? { domain: u.hostname.toLowerCase(), lines } : undefined;
+    return lines.length ? { domain, lines } : undefined;
   } catch {
     return undefined;
   }

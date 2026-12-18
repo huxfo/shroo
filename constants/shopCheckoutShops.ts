@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { withShrooTag } from '@/constants/affiliate';
+import { isBuyLink, withBuyDetails } from '@/constants/catalog/live/buyLinks';
 import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
 /**
@@ -30,13 +31,20 @@ export function checksOutInShroo(storeId: string | undefined, platform: string =
 }
 
 /**
- * The cart link as Shroo's checkout opens it: tagged so the order shows as
- * coming from Shroo in the shop's Shopify. `attributes[source]` lands on the
- * order itself (under "additional details"); the utm tags land in the shop's
- * analytics. Never wrapped in an affiliate link, which would break the
- * checkout window.
+ * The cart link as Shroo's checkout opens it, tagged so the order shows as
+ * coming from Shroo in the shop's Shopify. Never wrapped in an affiliate
+ * link, which would break the checkout window.
+ *
+ * A Shopify buy link (`constants/catalog/live/buyLinks.ts`) carries Shroo in
+ * its attribution block, starts on UK delivery and, for a signed-in shopper,
+ * has their email filled in. The email is added only here, as the checkout
+ * opens, and never to a link that goes through an affiliate network.
+ *
+ * An older `/cart` link gets `attributes[source]=shroo` on the order itself
+ * (under "additional details") and utm tags for the shop's analytics.
  */
-export function shrooCheckoutUrl(cartUrl: string): string {
+export function shrooCheckoutUrl(cartUrl: string, buyer: { email?: string | null } = {}): string {
+  if (isBuyLink(cartUrl)) return withBuyDetails(cartUrl, { campaign: 'checkout', email: buyer.email });
   const tagged = withShrooTag(cartUrl, 'checkout');
   try {
     const u = new URL(tagged);
@@ -53,6 +61,8 @@ export type ShopCheckoutOptions = {
   /** How many pieces and what they're worth, for the stats page. */
   items: number;
   valueMinor?: number;
+  /** The signed-in shopper's email, filled in on the shop's checkout. */
+  email?: string | null;
   /** 'buy' for one piece, 'cart' for a shop's share of a wardrobe. */
   kind: 'buy' | 'cart';
   /** Where to send the shopper if the checkout can't open over Shroo. */

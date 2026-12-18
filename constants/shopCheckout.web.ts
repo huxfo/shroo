@@ -128,7 +128,7 @@ export function openShopCheckout(cartUrl: string, opts: ShopCheckoutOptions): vo
   current?.remove();
 
   const el = document.createElement('shopify-checkout') as ShopifyCheckout;
-  el.src = shrooCheckoutUrl(cartUrl);
+  el.src = shrooCheckoutUrl(cartUrl, { email: opts.email });
   el.target = 'popup';
   el.setAttribute('log-level', 'error');
   // No usage data sent to Shopify from Shroo's pages.

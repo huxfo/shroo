@@ -39,6 +39,7 @@ import type {
   RevalidateResult,
   SearchOptions,
 } from '../types';
+import { buyPermalink } from './buyLinks';
 import { cacheGet, cacheHydrate, cachePut, FRESH_MS, isFresh } from './cache';
 import { ensureIndexLoaded, indexEntries, indexEntry, indexEntryByUrl, indexSize, isIndexReady, type IndexEntry } from './index';
 import {
@@ -443,7 +444,8 @@ export const liveCatalog: CatalogProvider = {
       else resolved.push({ variantId: vid, quantity });
     }
 
-    const url = cartPermalink(store, resolved);
+    // Shopify's newer buy link where the shop has one (see `./buyLinks.ts`), else the older cart link.
+    const url = buyPermalink(store.domain, resolved) ?? cartPermalink(store, resolved);
     return url ? { url, excluded } : undefined;
   },
 };
