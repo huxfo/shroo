@@ -84,6 +84,10 @@ export const SHOP_PROFILES: Record<string, ShopProfile> = {
   'retro-rehab': { city: 'Bolton', blurb: 'Long-running Manchester vintage boutique, now online from Bolton: reworked and vintage womenswear.' },
   'boda-skins': { city: 'Salford', blurb: 'Leather jackets and shearlings, designed in Salford.' },
   'the-dolls-house': { city: 'Manchester', blurb: 'Handmade occasion and evening wear from Bridge Street, Manchester.' },
+  wawwa: { city: 'Manchester', blurb: 'Vegan, organic and recycled clothing made at its own micro factory in Ancoats, with a shop on Tib Street.' },
+  'beg-steal-borrow': { city: 'Manchester', blurb: 'Secondhand and thrift clothing from a sustainable swap shop in Withington.' },
+  'evie-joynes': { city: 'Stockport', blurb: 'Tops, skirts and shorts handmade to order in a Stockport studio.' },
+  deidei: { city: 'Manchester', blurb: 'Small-run vegan womenswear from Manchester.' },
   drakes: { city: 'London', blurb: 'London maker of ties, shirts and everyday menswear.' },
 };
 
