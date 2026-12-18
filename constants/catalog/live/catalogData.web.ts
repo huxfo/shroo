@@ -17,6 +17,12 @@
  * like "not loaded yet", the same way everything else in this catalogue
  * treats "not confirmed yet".
  *
+ * Only the starter file is part of the first screen: app startup waits for
+ * it alone (`ensureIndexStarted` in `./index.ts`), and the shop files follow
+ * in the background once the page has loaded, a few at a time at low
+ * priority — or at once, the moment a search, shop page or product page asks
+ * for the whole list.
+ *
  * With a catalogue server configured (`EXPO_PUBLIC_API_URL`, see
  * `./catalogApi.ts`) the list comes from the server instead — the same shape,
  * kept fresh — and this file falls back to the bundled one if it can't.
@@ -78,9 +84,19 @@ export function isRawCaptureLoaded(): boolean {
   return cached !== undefined;
 }
 
-export function loadRawCapture(): Promise<unknown[]> {
+/**
+ * The whole list. In the background (`background: true`, see
+ * `scheduleFullIndexLoad` in `./index.ts`) the shop files are fetched a few
+ * at a time at low priority, so they never compete with the photos a shopper
+ * is looking at; anything that needs the whole list now (a search, a shop
+ * page, "try again") calls this without it, which hurries a background load
+ * already under way instead of starting a second one.
+ */
+export function loadRawCapture(opts: { background?: boolean } = {}): Promise<unknown[]> {
   if (cached) return Promise.resolve(cached);
+  if (!opts.background) hurry();
   if (!inFlight) {
+    background = !!opts.background;
     // The catalogue server's fresh list when one is configured
     // (`./catalogApi.ts`), else — or if it's down — the bundled snapshot.
     inFlight = fetchServerCapture()
@@ -96,6 +112,49 @@ export function loadRawCapture(): Promise<unknown[]> {
       });
   }
   return inFlight;
+}
+
+/**
+ * The small starter file on its own, for the first screen. Resolves `true`
+ * once its pieces are in hand (the rest of the list can wait), `false` if it
+ * couldn't be read — then the caller loads the whole list straight away.
+ */
+export async function loadStarterCapture(): Promise<boolean> {
+  if (cached) return true;
+  await loadStarter();
+  return partial.length > 0;
+}
+
+/** Whether the current whole-list load is a background one that hasn't been hurried. */
+let background = false;
+/** Shop files a background load fetches at once. */
+const BACKGROUND_CONCURRENCY = 4;
+const waiting: (() => void)[] = [];
+let running = 0;
+
+/** Lets every queued shop file go at once: something needs the whole list now. */
+function hurry(): void {
+  background = false;
+  while (waiting.length) waiting.shift()!();
+}
+
+/** Waits for a free slot while loading in the background; straight through otherwise. */
+function slot(): Promise<void> {
+  if (!background || running < BACKGROUND_CONCURRENCY) {
+    running++;
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    waiting.push(() => {
+      running++;
+      resolve();
+    });
+  });
+}
+
+function release(): void {
+  running--;
+  if (waiting.length && (!background || running < BACKGROUND_CONCURRENCY)) waiting.shift()!();
 }
 
 type CatalogIndex = { shops?: { id?: unknown; file?: unknown }[] };
@@ -116,10 +175,12 @@ function catalogIndex(): Promise<CatalogIndex> {
 }
 
 /** One catalogue file, fetched at most once however many callers want it. */
-function catalogFile(file: string): Promise<unknown[]> {
+function catalogFile(file: string, low = false): Promise<unknown[]> {
   let run = fileFetches.get(file);
   if (!run) {
-    run = fetch(`/catalog/${file}`).then((r) => {
+    // `priority` is a hint browsers without it ignore.
+    const init = low ? ({ priority: 'low' } as RequestInit) : undefined;
+    run = fetch(`/catalog/${file}`, init).then((r) => {
       if (!r.ok) throw new Error(`catalogue file ${file} failed: ${r.status}`);
       return r.json().then((v) => (Array.isArray(v) ? v : []));
     });
@@ -159,9 +220,12 @@ async function loadShopFile(retailerId: string): Promise<void> {
 }
 
 /** The small starter file — shown first so the home feed isn't waiting on every shop. */
+let starterIn = false;
 async function loadStarter(): Promise<void> {
+  if (starterIn) return;
   try {
     addPartial(await catalogFile('starter.json'));
+    starterIn = true;
   } catch {
     // No starter (an older build): the full list still arrives as before.
   }
@@ -182,7 +246,17 @@ async function fetchShopFiles(): Promise<unknown[]> {
     // Let the small head-start files arrive before 58 others compete with them.
     await Promise.race([Promise.allSettled(headStarts), new Promise((r) => setTimeout(r, HEAD_START_MS))]);
     const files = (index.shops ?? []).map((s) => s.file).filter((f): f is string => typeof f === 'string' && SAFE_FILE.test(f));
-    const parts = await Promise.allSettled(files.map(catalogFile));
+    const parts = await Promise.allSettled(
+      files.map(async (f) => {
+        if (fileFetches.has(f)) return catalogFile(f);
+        await slot();
+        try {
+          return await catalogFile(f, background);
+        } finally {
+          release();
+        }
+      }),
+    );
     const all = parts.flatMap((p) => (p.status === 'fulfilled' && Array.isArray(p.value) ? p.value : []));
     if (all.length) return all;
     throw new Error('no catalogue files loaded');
@@ -203,4 +277,8 @@ export function resetRawCapture(): void {
   indexFetch = null;
   fileFetches.clear();
   headStarts.length = 0;
+  starterIn = false;
+  background = false;
+  waiting.length = 0;
+  running = 0;
 }

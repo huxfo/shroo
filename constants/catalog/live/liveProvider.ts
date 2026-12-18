@@ -41,7 +41,7 @@ import type {
 } from '../types';
 import { buyPermalink } from './buyLinks';
 import { cacheGet, cacheHydrate, cachePut, FRESH_MS, isFresh } from './cache';
-import { ensureIndexLoaded, indexEntries, indexEntry, indexEntryByUrl, indexSize, isIndexReady, type IndexEntry } from './index';
+import { ensureIndexLoaded, ensureIndexStarted, indexEntries, indexEntry, indexEntryByUrl, indexSize, isIndexReady, type IndexEntry } from './index';
 import {
   cartPermalink,
   colorOf,
@@ -410,9 +410,10 @@ export const liveCatalog: CatalogProvider = {
     await cacheHydrate();
     // The index has to actually be loaded before there's anything to read a
     // store list out of — a no-op on native, where it already is; on web it's
-    // the fetch in `./catalogData.web.ts`. Runs alongside the exchange-rate
+    // the small starter file from `./catalogData.web.ts`, with the rest of
+    // the list following in the background (`ensureIndexStarted`). Runs alongside the exchange-rate
     // fetch, which doesn't depend on it.
-    await Promise.all([ratesIfNeeded(), ensureIndexLoaded()]);
+    await Promise.all([ratesIfNeeded(), ensureIndexStarted()]);
     // Confirm each shop's trading currency once, so a price is never shown with
     // the wrong symbol. Failures keep the configured fallback.
     await Promise.all(

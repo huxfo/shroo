@@ -189,7 +189,9 @@ function RealDiscoverScreen() {
   // JS bundle (`constants/catalog/live/catalogData.web.ts`): `loading` until
   // that resolves, `failed` if it couldn't (server and bundled list both
   // unreachable) — never an endless spinner. See `constants/catalog/README.md`.
-  const loadStatus = useCatalogLoadStatus();
+  // The home page shows the starter pieces while the rest arrives in the
+  // background; a search needs every piece, so it asks for them now.
+  const loadStatus = useCatalogLoadStatus(submitted);
   const catalogReady = loadStatus === 'ready';
   // "Try again" really downloads the list again, and re-runs the feed.
   const retry = useCallback(() => {

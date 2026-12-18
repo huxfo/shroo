@@ -24,8 +24,13 @@ export function isRawCaptureLoaded(): boolean {
   return true;
 }
 
-export function loadRawCapture(): Promise<unknown[]> {
+export function loadRawCapture(_opts: { background?: boolean } = {}): Promise<unknown[]> {
   return Promise.resolve(RAW as unknown[]);
+}
+
+/** Native has the whole list from the start; there's no starter step. */
+export function loadStarterCapture(): Promise<boolean> {
+  return Promise.resolve(false);
 }
 
 /** Native has the whole list from the start, so there's never a partial one. */

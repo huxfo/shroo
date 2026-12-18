@@ -1,6 +1,7 @@
 import { reportError } from '@/constants/errorReporting';
 
 import { liveCatalog } from './live/liveProvider';
+import { wantFullIndex } from './live/index';
 import type { Product } from './product';
 import type {
   BrowseOptions,
@@ -42,6 +43,7 @@ export {
   hasIndexPreview as hasCatalogPreview,
   indexPreviewVersion as catalogPreviewVersion,
   preloadEntryShop as preloadCatalogEntry,
+  requestFullIndex as requestFullCatalog,
   type IndexLoadStatus as CatalogLoadStatus,
 } from './live/index';
 
@@ -225,6 +227,7 @@ export function hydrateCatalog(): Promise<void> {
  * list — see `live/catalogData.web.ts`), rather than just re-rendering.
  */
 export function retryCatalog(): Promise<void> {
+  wantFullIndex();
   return hydrateCatalog();
 }
 
