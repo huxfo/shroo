@@ -55,7 +55,7 @@ export const SCHEMA = [
   )`,
   `CREATE INDEX IF NOT EXISTS submission_log_key ON submission_log (key, created_at)`,
   // One row per signed-in shopper per saved store (today only 'wardrobe').
-  // `user_id` is Clerk's id; no email or name is kept here.
+  // `user_id` is the `users` id (older profiles keep the id Clerk gave them).
   `CREATE TABLE IF NOT EXISTS account_data (
     user_id TEXT NOT NULL,
     store TEXT NOT NULL,
@@ -64,6 +64,30 @@ export const SCHEMA = [
     data TEXT NOT NULL,
     PRIMARY KEY (user_id, store)
   )`,
+  // Shroo's own sign-in (`functions/_lib/auth.ts`): one row per profile.
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    created_at INTEGER NOT NULL,
+    last_sign_in INTEGER,
+    source TEXT NOT NULL DEFAULT 'shroo'
+  )`,
+  // The latest sign-in code per email, hashed. Gone once used.
+  `CREATE TABLE IF NOT EXISTS sign_in_codes (
+    email TEXT PRIMARY KEY COLLATE NOCASE,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    sent_at INTEGER NOT NULL
+  )`,
+  // Signed-in devices. Only a SHA-256 of each session token is kept.
+  `CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  )`,
+  `CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id)`,
   // Anonymous daily counters for the stats page (`functions/_lib/stats.ts`).
   ...STATS_SCHEMA,
 ];

@@ -425,8 +425,8 @@ export function CookiesPage() {
 
       <InfoSection title="signing in">
         <P>
-          signing in is handled by Clerk, a sign-in provider. if you sign in, it sets a few cookies (such as __session and __client_uat on shroo.uk, and __client on clerk.shroo.uk) that keep you signed in.
-          they’re needed for signing in to work, so they don’t ask first, and they’re only set once you sign in. signing out clears them.
+          if you sign in, we set one cookie (__Host-shroo_session on shroo.uk) that keeps you signed in.
+          it’s needed for signing in to work, so it doesn’t ask first, and it’s only set once you sign in. signing out clears it.
         </P>
       </InfoSection>
 

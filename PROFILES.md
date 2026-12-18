@@ -2,36 +2,50 @@
 
 Shoppers sign in with an emailed 6-digit code (no passwords). Signed in, their
 wardrobes are saved to their profile and appear on any device they sign in on.
-Sign-in is run by Clerk (free up to 50,000 users); the wardrobes are kept in
-the existing D1 database (`SIGNUPS_DB`, table `account_data`, made on first use).
+
+Sign-in is Shroo's own (Dec 2026, replacing Clerk): profiles, codes and
+sessions live in the existing D1 database (`SIGNUPS_DB`: tables `users`,
+`sign_in_codes`, `sessions`, `account_data`, made on first use). Shroo designs
+the code email itself (`functions/_lib/email.ts`, same look as the welcome
+email). **Resend** only delivers it: free for 3,000 emails a month, 100 a day.
 
 ## One-time setup (Sam)
 
-1. Make a free account at clerk.com and create an application called **shroo**.
-   Sign-in options: **Email** only. Configure → User & authentication → Email:
-   **Email verification code** on (sign-up and sign-in), email link off.
-   Password tab: off. Leave names, usernames and phone off. Press **Save**.
-2. Same page, **User model** tab: allow users to delete their accounts (on). Save.
-3. To try it on a preview first: Clerk → (Development) → API keys → copy the
-   **Publishable key** (`pk_test_…`; not the "Enable API keys" pop-up, and never
-   the secret key). Cloudflare → Workers & Pages → shroo → Settings → switch the
-   environment box (top right) to **Preview** → Variables and secrets → Add →
-   Text, `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`. Then redeploy the preview.
-   Done 2026-12-09: dev instance `lasting-sunbird-8973.clerk.accounts.dev`.
-4. For shroo.uk: Clerk → switch to **Production**, domain `shroo.uk`. Clerk
-   lists a few DNS records (CNAMEs). Add each in Cloudflare → shroo.uk → DNS,
-   with the orange cloud **off** (DNS only). Wait for Clerk to show them verified.
-5. Copy the **production** key (`pk_live_…`) into the same variable under
-   **Production**, then redeploy.
+1. Make a free account at resend.com.
+2. Resend → **Domains** → Add domain → `shroo.uk`, region **Ireland (eu-west-1)**.
+   Resend lists a few DNS records (on a `send.` subdomain and a DKIM record).
+   Add each in Cloudflare → shroo.uk → DNS, exactly as shown. They don't touch
+   the existing contact@shroo.uk forwarding. Wait for Resend to say **Verified**.
+3. Resend → **API Keys** → Create, permission **Sending access**, domain `shroo.uk`.
+   Copy the key (starts `re_`).
+4. Cloudflare → Workers & Pages → shroo → Settings → Variables and secrets →
+   Add → **Secret**, name `RESEND_API_KEY`, paste the key. Production (and
+   Preview, if you want to try it there first). Redeploy.
+5. Move the old Clerk profiles across, so their saved wardrobes carry over:
+   Clerk dashboard → Users → Export (CSV). Open
+   `https://shroo.uk/api/admin/import-users` (admin password), paste the CSV,
+   press the button. Safe to run more than once.
+6. After that, Clerk can be closed: delete the Clerk application, remove the
+   `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` variable in Pages, and the `clerk.`
+   DNS records (CNAMEs) in Cloudflare.
 
-No secret key is needed: the site's own function checks sign-ins with Clerk's
-public keys, and works out which Clerk instance to trust from the publishable key.
+Optional: `EMAIL_FROM` (text variable) changes the sender, default
+`shroo <contact@shroo.uk>`. Replies go to contact@shroo.uk like any other mail.
+
+Until `RESEND_API_KEY` is set, sign-in shows as switched off and wardrobes stay
+in the browser, exactly as for a guest.
 
 ## How it behaves
 
+- Codes last 10 minutes, 5 wrong tries kill one, 30 seconds between codes for
+  one address, at most 5 codes an hour per address and 10 per hour per
+  connection. Only hashes of codes and sessions are stored.
+- Website sessions are an HttpOnly cookie (`__Host-shroo_session`, 180 days);
+  the phone app keeps its token in the device's secure storage.
 - First sign-in folds in whatever the device already saved.
 - Changes save about 1.5 seconds later; other devices pick them up when the tab
   or app is opened again.
 - Signing out saves, then clears the wardrobes from that device.
-- Deleting the profile (account page) deletes the saved wardrobes and the Clerk sign-in.
+- Deleting the profile (account page) deletes the profile, every signed-in
+  device and the saved wardrobes.
 - Only wardrobes are saved. Sizes, fit profile and searches stay on the device.

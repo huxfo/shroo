@@ -42,11 +42,8 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
  * Nothing here implies data is currently syncing anywhere — this reads
  * `syncInfo()` (the active sync provider's own disclaimer) rather than
  * writing its own claim, so the copy can't drift out of sync with what the
- * provider actually does. Today that's `localOnlyProvider`: signing in with
- * Clerk identifies you, full stop — it does not back your data up or make it
- * available on another device. Wiring in a real backend later is exactly the
- * `setSyncProvider` swap described in `constants/sync/README.md`, and this
- * screen's copy updates with it automatically.
+ * provider actually does: signed in, that's the account provider, which keeps
+ * wardrobes on Shroo's own server (see `constants/sync/README.md`).
  *
  * The page opens with a count of what's actually on this device, so "export"
  * and "erase" are about something you can see. The two things that can't be

@@ -1,5 +1,8 @@
-import { useAuth as useClerkAuth, useUser as useClerkUser } from '@clerk/expo';
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import * as SecureStore from 'expo-secure-store';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+
+import { createAuthApi, type AuthApi, type AuthResult } from '@/constants/authApi';
 
 import { reportError } from '@/constants/errorReporting';
 import { forgetCountCookie } from '@/constants/analytics';
@@ -18,31 +21,29 @@ import { useWardrobeSync, type WardrobeSyncStatus } from '@/hooks/useWardrobeSyn
  * with whatever this device saved before signing in) by `useWardrobeSync`;
  * everything else (sizes, search history, profile) stays on the device.
  *
- * Two implementations share one shape (`AccountValue`) so the rest of the app
- * never has to check whether Clerk is configured:
- *   - `ClerkAccountProvider` — real, used when a publishable key is present.
- *   - `LocalOnlyAccountProvider` — no Clerk calls at all (used when it isn't
- *     configured for this build). Export/erase still work — they're local
- *     features that don't need an account.
+ * Sign-in is Shroo's own (`functions/_lib/auth.ts`): an emailed code, no
+ * outside sign-in company. `AccountProvider` asks the site who's signed in
+ * (and whether sign-in is switched on at all) when the app opens.
+ * `LocalOnlyAccountProvider` makes no calls at all; export/erase still work.
  */
 
 export type AccountStatus = 'loading' | 'anonymous' | 'authenticated';
 
 export type AccountValue = {
   status: AccountStatus;
-  /** Whether Clerk is wired up in this build at all — gates sign-in/out/delete UI. */
+  /** Whether sign-in is switched on (the site says so) — gates sign-in/out/delete UI. */
   configured: boolean;
   userId: string | null;
   email: string | null;
   /** Whether this device's wardrobes are in step with the account ('off' when signed out). */
   wardrobeSync: WardrobeSyncStatus;
+  /** Emails a 6-digit code (the same code makes a profile if the address is new). */
+  sendCode: (email: string) => Promise<AuthResult>;
+  /** Checks the code and signs this device in. */
+  verifyCode: (email: string, code: string) => Promise<AuthResult>;
   /** Saves wardrobes to the account, then clears them from this device (they come back on sign-in). */
   signOut: () => Promise<void>;
-  /**
-   * Deletes the Clerk sign-in identity, and asks the active sync provider to
-   * erase whatever it holds for this account (today: nothing — see
-   * `constants/sync/README.md`). Local data is untouched unless `eraseLocalToo`.
-   */
+  /** Deletes the profile and its saved wardrobes. Local data is untouched unless `eraseLocalToo`. */
   deleteAccount: (opts?: { eraseLocalToo?: boolean }) => Promise<{ ok: boolean; error?: string }>;
   /** A JSON document of everything local, for the user to save/share. Works with no account. */
   exportData: () => Promise<string>;
@@ -92,7 +93,7 @@ function useSharedAccountBits() {
   return { wardrobe, fit, profile, searchHistory, exportData };
 }
 
-/** Used when there is no Clerk publishable key for this build. Export/erase still work. */
+/** No sign-in at all (tests, or a build that should never call the site). Export/erase still work. */
 export function LocalOnlyAccountProvider({ children }: { children: ReactNode }) {
   const { exportData } = useSharedAccountBits();
 
@@ -103,6 +104,8 @@ export function LocalOnlyAccountProvider({ children }: { children: ReactNode }) 
       userId: null,
       email: null,
       wardrobeSync: 'off',
+      sendCode: async () => ({ ok: false, error: 'sign-in isn’t switched on.' }),
+      verifyCode: async () => ({ ok: false, error: 'sign-in isn’t switched on.' }),
       signOut: async () => {},
       deleteAccount: async () => ({ ok: false, error: 'account sign-in isn’t configured in this build' }),
       exportData,
@@ -114,26 +117,46 @@ export function LocalOnlyAccountProvider({ children }: { children: ReactNode }) 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
 
-/** Used when a Clerk publishable key is configured. Must be mounted inside `<ClerkProvider>`. */
-export function ClerkAccountProvider({ children }: { children: ReactNode }) {
-  const { isLoaded, isSignedIn, userId, getToken, signOut: clerkSignOut } = useClerkAuth();
-  const { user } = useClerkUser();
+const TOKEN_KEY = 'shroo.session';
+
+/** The phone app keeps its session token in the device's secure storage; the website uses a cookie instead. */
+export const tokenStore = {
+  get: async (): Promise<string | null> => (Platform.OS === 'web' ? null : SecureStore.getItemAsync(TOKEN_KEY).catch(() => null)),
+  set: async (token: string | null): Promise<void> => {
+    if (Platform.OS === 'web') return;
+    if (token) await SecureStore.setItemAsync(TOKEN_KEY, token);
+    else await SecureStore.deleteItemAsync(TOKEN_KEY).catch(() => {});
+  },
+};
+
+/** Shroo's own sign-in. `api` is swappable for tests. */
+export function AccountProvider({ children, api: given }: { children: ReactNode; api?: AuthApi }) {
   const { wardrobe, exportData } = useSharedAccountBits();
+  const api = useMemo(() => given ?? createAuthApi(tokenStore.get), [given]);
+  const provider = useMemo(() => createAccountProvider(tokenStore.get), []);
 
-  // Signing out: stop syncing the moment it starts, and say "signed out"
-  // straight away, even if Clerk takes a moment to catch up. Cleared once
-  // Clerk reports nobody signed in (or after a few seconds regardless).
-  const [signingOut, setSigningOut] = useState(false);
-  if (signingOut && !isSignedIn) setSigningOut(false); // Clerk caught up
+  const [loaded, setLoaded] = useState(false);
+  const [configured, setConfigured] = useState(false);
+  const [user, setUser] = useState<{ id: string; email: string } | null>(null);
+  const alive = useRef(true);
+
   useEffect(() => {
-    if (!signingOut) return;
-    const t = setTimeout(() => setSigningOut(false), 8_000);
-    return () => clearTimeout(t);
-  }, [signingOut]);
+    alive.current = true;
+    api
+      .me()
+      .then((me) => {
+        if (!alive.current) return;
+        setConfigured(me.configured);
+        setUser(me.user);
+      })
+      .catch((e) => reportError(e, { scope: 'auth', detail: { op: 'me' } }))
+      .finally(() => alive.current && setLoaded(true));
+    return () => {
+      alive.current = false;
+    };
+  }, [api]);
 
-  // Clerk's getToken is stable for the life of the app (a useCallback on the Clerk instance).
-  const provider = useMemo(() => createAccountProvider(() => getToken()), [getToken]);
-  const activeUser = isLoaded && isSignedIn && userId && !signingOut ? userId : null;
+  const activeUser = user?.id ?? null;
   useEffect(() => {
     setSyncProvider(activeUser ? provider : localOnlyProvider);
   }, [activeUser, provider]);
@@ -146,58 +169,73 @@ export function ClerkAccountProvider({ children }: { children: ReactNode }) {
     changeSignal: wardrobe,
   });
 
+  const sendCode = useCallback((email: string) => api.sendCode(email), [api]);
+
+  const verifyCode = useCallback(
+    async (email: string, code: string): Promise<AuthResult> => {
+      const r = await api.verifyCode(email, code);
+      if (!r.ok) return r;
+      if (r.token) await tokenStore.set(r.token);
+      setUser(r.user);
+      return { ok: true };
+    },
+    [api],
+  );
+
   const signOut = useCallback(async () => {
     // Save anything not yet saved, then take this account's wardrobes off the
     // device: they're kept in the account, and the next person on this
     // device shouldn't see them. If the last save failed, keep them here.
     const saved = await sync.syncNow();
-    setSigningOut(true);
+    setUser(null);
     try {
-      await clerkSignOut();
+      await api.signOut();
     } catch (e) {
       reportError(e, { scope: 'auth', detail: { op: 'signOut' } });
     }
+    await tokenStore.set(null);
     if (saved) wardrobe.replaceFromSync(EMPTY_WARDROBE);
-  }, [clerkSignOut, sync, wardrobe]);
+  }, [api, sync, wardrobe]);
 
   const deleteAccount = useCallback(
     async (opts?: { eraseLocalToo?: boolean }): Promise<{ ok: boolean; error?: string }> => {
-      if (!user || !userId) return { ok: false, error: 'not signed in' };
+      if (!activeUser) return { ok: false, error: 'not signed in' };
       try {
-        await provider.deleteAccountData(userId);
-        setSigningOut(true);
-        await user.delete();
+        await api.deleteAccount();
       } catch (e) {
-        setSigningOut(false);
         reportError(e, { scope: 'auth', detail: { op: 'deleteAccount' } });
         return { ok: false, error: 'couldn’t delete your account — please try again' };
       }
+      setUser(null);
+      await tokenStore.set(null);
       if (opts?.eraseLocalToo) await eraseLocalData();
       return { ok: true };
     },
-    [user, userId, provider],
+    [api, activeUser],
   );
 
   const value = useMemo<AccountValue>(() => {
-    const status: AccountStatus = !isLoaded ? 'loading' : activeUser ? 'authenticated' : 'anonymous';
+    const status: AccountStatus = !loaded ? 'loading' : activeUser ? 'authenticated' : 'anonymous';
     return {
       status,
-      configured: true,
+      configured,
       userId: activeUser,
-      email: activeUser ? (user?.primaryEmailAddress?.emailAddress ?? null) : null,
+      email: user?.email ?? null,
       wardrobeSync: activeUser ? sync.status : 'off',
+      sendCode,
+      verifyCode,
       signOut,
       deleteAccount,
       exportData,
       eraseLocalData,
     };
-  }, [isLoaded, activeUser, user, sync.status, signOut, deleteAccount, exportData]);
+  }, [loaded, configured, activeUser, user, sync.status, sendCode, verifyCode, signOut, deleteAccount, exportData]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }
 
 export function useAccount(): AccountValue {
   const ctx = useContext(AccountContext);
-  if (!ctx) throw new Error('useAccount must be used within LocalOnlyAccountProvider or ClerkAccountProvider');
+  if (!ctx) throw new Error('useAccount must be used within AccountProvider or LocalOnlyAccountProvider');
   return ctx;
 }

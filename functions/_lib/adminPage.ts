@@ -36,7 +36,7 @@ export type AdminData = {
   subscribers: SubscriberRow[];
   shops: ShopApplicationRow[];
   answers: AnswerRow[];
-  /** Signed-in shoppers with something synced (wardrobes). Not every account: only ones that saved. */
+  /** Shopper profiles (Shroo's own sign-in, `users`). */
   accounts: number;
 };
 
@@ -50,7 +50,7 @@ export async function loadAdmin(db: D1Database, days: number | null, now = new D
       )
       .all<ShopApplicationRow>(),
     db.prepare('SELECT id, created_at, question_id, question, answer, page FROM survey_answers ORDER BY id DESC').all<AnswerRow>(),
-    db.prepare('SELECT COUNT(DISTINCT user_id) AS n FROM account_data').first<{ n: number }>(),
+    db.prepare('SELECT COUNT(*) AS n FROM users').first<{ n: number }>(),
   ]);
   return { stats, subscribers: subscribers.results, shops: shops.results, answers: answers.results, accounts: Number(accounts?.n ?? 0) };
 }
@@ -90,7 +90,8 @@ export const ADMIN_LINKS: { group: string; links: [label: string, href: string][
     group: 'running the site',
     links: [
       ['Cloudflare', 'https://dash.cloudflare.com/'],
-      ['Clerk (accounts)', 'https://dashboard.clerk.com/'],
+      ['Resend (sign-in emails)', 'https://resend.com/emails'],
+      ['Move old Clerk profiles', '/api/admin/import-users'],
       ['GitHub code', 'https://github.com/huxfo/shroo'],
     ],
   },
@@ -220,7 +221,7 @@ ${STYLE}</head><body><main>
   <a class="tile" href="#emails"><b>${num(d.subscribers.length)}</b><span>email sign-ups, all time · ${num(sinceCount(d.subscribers, 7, now))} in the last 7 days</span></a>
   <a class="tile" href="#shops"><b>${num(d.shops.length)}</b><span>shop applications, all time · ${num(newShops)} marked new</span></a>
   <a class="tile" href="#answers"><b>${num(d.answers.length)}</b><span>pop-up answers, all time · ${num(comments.length)} of them comments</span></a>
-  <div class="tile"><b>${num(d.accounts)}</b><span>signed-in accounts with a synced wardrobe (accounts that never saved anything aren’t counted here; Clerk has the full list)</span></div>
+  <div class="tile"><b>${num(d.accounts)}</b><span>shopper profiles (people who’ve signed in at least once)</span></div>
 </div>
 <nav>${RANGES.map((n) => rangeLink(n, `${n} days`)).join('')}${rangeLink(null, 'all time')}</nav>
 <p class="note">the range only changes the stats. sign-ups, applications and answers always show everything, newest first. people who unsubscribed are deleted, so they aren’t here.</p>
