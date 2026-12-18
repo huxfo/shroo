@@ -543,6 +543,30 @@ export const RETAILERS: Retailer[] = [
     home: 'https://www.thedollshousefashion.com',
     search: (q) => `https://www.thedollshousefashion.com/search?q=${enc(q)}`,
   },
+  {
+    id: 'wawwa',
+    name: "WAWWA",
+    home: 'https://wawwaclothing.com',
+    search: (q) => `https://wawwaclothing.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'beg-steal-borrow',
+    name: "Beg, Steal & Borrow",
+    home: 'https://www.begstealborrow.co.uk',
+    search: (q) => `https://www.begstealborrow.co.uk/search?q=${enc(q)}`,
+  },
+  {
+    id: 'evie-joynes',
+    name: "Evie Joynes",
+    home: 'https://eviejoynes.com',
+    search: (q) => `https://eviejoynes.com/search?q=${enc(q)}`,
+  },
+  {
+    id: 'deidei',
+    name: "Deidei",
+    home: 'https://www.deidei.co.uk',
+    search: (q) => `https://www.deidei.co.uk/search?q=${enc(q)}`,
+  },
 ];
 
 export function retailerFor(key: string): Retailer | undefined {

@@ -81,6 +81,9 @@ export const SHOP_RETURNS: Record<string, ShopReturns> = {
   'retro-rehab': { line: '14 days, you pay return postage (not jewellery)', source: 'https://retro-rehab.co.uk/policies/refund-policy' },
   'boda-skins': { line: '14 days for a refund, 30 for an exchange (not bespoke jackets)', source: 'https://www.bodaskins.com/policies/refund-policy' },
   'the-dolls-house': { line: '14 days, you pay return postage (not sale items)', source: 'https://www.thedollshousefashion.com/policies/refund-policy' },
+  // Read 18 Dec 2026. Beg, Steal & Borrow and Deidei have no entry: one page couldn't be read, the other is a generic template.
+  wawwa: { line: '30 days, you pay return postage (not sale items)', source: 'https://wawwaclothing.com/policies/refund-policy' },
+  'evie-joynes': { line: '14 days, contact the shop first (not customised pieces)', source: 'https://eviejoynes.com/policies/refund-policy' },
 };
 
 export function returnsFor(id: string): ShopReturns | undefined {

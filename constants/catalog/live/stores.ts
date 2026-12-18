@@ -134,6 +134,11 @@ export const ALL_SHOPIFY_STORES: ShopifyStore[] = [
   { retailerId: 'retro-rehab', brand: 'Retro Rehab', domain: 'retro-rehab.co.uk', currency: 'GBP', department: 'women' },
   { retailerId: 'boda-skins', brand: 'Boda Skins', domain: 'www.bodaskins.com', currency: 'GBP' },
   { retailerId: 'the-dolls-house', brand: 'The Dolls House', domain: 'www.thedollshousefashion.com', currency: 'GBP', department: 'women', city: 'Manchester' },
+  // Greater Manchester round 3 (18 Dec 2026), checked on each shop's own site: Shopify, prices in pounds.
+  { retailerId: 'wawwa', brand: 'WAWWA', domain: 'wawwaclothing.com', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'beg-steal-borrow', brand: 'Beg, Steal & Borrow', domain: 'www.begstealborrow.co.uk', currency: 'GBP', city: 'Manchester' },
+  { retailerId: 'evie-joynes', brand: 'Evie Joynes', domain: 'eviejoynes.com', currency: 'GBP', department: 'women' },
+  { retailerId: 'deidei', brand: 'Deidei', domain: 'www.deidei.co.uk', currency: 'GBP', department: 'women', city: 'Manchester' },
 ];
 
 /**
