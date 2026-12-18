@@ -33,39 +33,36 @@ export async function sendEmail(env: Env, email: Email, fetcher: typeof fetch = 
   }
 }
 
-/** The sign-in code email, in the same look as the welcome email (public/emails/welcome.html). */
+/** The sign-in code email: plain and clean, like a big brand's account email. */
 export function signInCodeEmail(code: string, isFirstTime: boolean): Omit<Email, 'to'> {
-  const spaced = escapeHtml(`${code.slice(0, 3)} ${code.slice(3)}`);
-  const line = isFirstTime ? 'Type this code on shroo to make your profile.' : 'Type this code on shroo to sign in.';
+  const safe = escapeHtml(code);
+  const heading = isFirstTime ? 'Confirm your email' : 'Your sign-in code';
+  const line = isFirstTime ? 'Enter this code on shroo to finish making your profile.' : 'Enter this code on shroo to sign in.';
   const html = `<!DOCTYPE html>
 <html lang="en-GB">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your shroo code</title></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${heading}</title></head>
 <body style="margin:0;padding:0;background:#F4F1EC;">
-<div style="display:none;max-height:0;overflow:hidden;">${spaced} is your shroo code</div>
+<div style="display:none;max-height:0;overflow:hidden;">Your shroo code is ${safe}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F4F1EC;">
-<tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#F4F1EC;font-family:Helvetica,Arial,sans-serif;color:#1E1B18;">
-  <tr><td align="center" style="padding:44px 24px 0 24px;">
-    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo-red.png" width="220" alt="SHROO" style="display:block;width:220px;height:auto;border:0;"></a>
+<tr><td align="center" style="padding:40px 16px;">
+<table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:480px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1E1B18;">
+  <tr><td style="padding:0 4px 20px 4px;">
+    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo-red.png" width="96" alt="shroo" style="display:block;width:96px;height:auto;border:0;"></a>
   </td></tr>
-  <tr><td align="center" style="padding:30px 40px 0 40px;font-size:17px;line-height:25px;text-align:center;color:#1E1B18;">${line}</td></tr>
-  <tr><td align="center" style="padding:20px 24px 0 24px;">
-    <div style="display:inline-block;background:#FFFFFF;border:2px solid #C8242B;border-radius:16px;padding:18px 30px;font-size:40px;line-height:44px;font-weight:bold;letter-spacing:6px;color:#C8242B;font-family:Helvetica,Arial,sans-serif;">${spaced}</div>
+  <tr><td style="background:#FFFFFF;border-radius:12px;padding:36px 32px;">
+    <p style="margin:0;font-size:22px;line-height:28px;font-weight:600;color:#1E1B18;">${heading}</p>
+    <p style="margin:12px 0 0 0;font-size:15px;line-height:22px;color:#4A4540;">${line}</p>
+    <p style="margin:24px 0 0 0;font-size:34px;line-height:40px;font-weight:700;letter-spacing:8px;color:#1E1B18;font-family:'SF Mono',Menlo,Consolas,monospace;">${safe}</p>
+    <p style="margin:24px 0 0 0;font-size:13px;line-height:20px;color:#7E7870;">This code expires in 10 minutes. If you didn’t request it, you can ignore this email.</p>
   </td></tr>
-  <tr><td align="center" style="padding:20px 60px 40px 60px;font-size:14px;line-height:21px;text-align:center;color:#6B645D;">
-    It works for 10 minutes. If you didn’t ask for it, ignore this email and nothing happens.
-  </td></tr>
-  <tr><td align="center" style="background:#1A1A1A;padding:30px 24px 26px 24px;text-align:center;">
-    <a href="https://shroo.uk/"><img src="https://shroo.uk/emails/logo-footer.png" width="190" alt="SHROO" style="display:block;width:190px;height:auto;border:0;margin:0 auto;"></a>
-    <p style="margin:12px 0 0 0;font-size:15px;font-weight:bold;"><a href="https://shroo.uk/" style="color:#FFFFFF;text-decoration:none;">shroo.uk</a></p>
-    <p style="margin:8px 0 0 0;font-size:13px;color:#A8A29A;">Shop every retailer in one place.</p>
-    <p style="margin:16px 0 0 0;font-size:11px;line-height:16px;color:#7E7870;">You got this because someone typed this address into shroo’s sign-in. <a href="https://shroo.uk/privacy" style="color:#7E7870;">Privacy</a></p>
+  <tr><td style="padding:20px 4px 0 4px;font-size:12px;line-height:18px;color:#8A847C;">
+    Shroo · Manchester, UK · <a href="https://shroo.uk/" style="color:#8A847C;">shroo.uk</a> · <a href="https://shroo.uk/privacy" style="color:#8A847C;">Privacy</a>
   </td></tr>
 </table>
 </td></tr>
 </table>
 </body>
 </html>`;
-  const text = `${line}\n\n${code}\n\nIt works for 10 minutes. If you didn’t ask for it, ignore this email and nothing happens.\n\nshroo.uk`;
-  return { subject: `${code} is your shroo code`, html, text };
+  const text = `${heading}\n\n${line}\n\n${code}\n\nThis code expires in 10 minutes. If you didn’t request it, you can ignore this email.\n\nShroo · Manchester, UK · shroo.uk`;
+  return { subject: `Your shroo code: ${code}`, html, text };
 }

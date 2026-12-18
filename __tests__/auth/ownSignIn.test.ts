@@ -81,9 +81,9 @@ describe('sign-in codes', () => {
     expect(mails).toHaveLength(1);
     expect(mails[0].to).toEqual(['sam@example.com']);
     expect(mails[0].from).toBe('shroo <contact@shroo.uk>');
-    expect(mails[0].subject).toMatch(/^\d{6} is your shroo code$/);
+    expect(mails[0].subject).toMatch(/^Your shroo code: \d{6}$/);
     expect(mails[0].html).toContain('https://shroo.uk/emails/logo-red.png');
-    expect(mails[0].text).toContain('make your profile');
+    expect(mails[0].text).toContain('Confirm your email');
 
     const v = await verify(ctx('/api/auth/verify', { json: { email: 'sam@example.com', code: lastCode() } }));
     expect(v.status).toBe(200);
@@ -110,7 +110,7 @@ describe('sign-in codes', () => {
     await env.SIGNUPS_DB!.prepare('UPDATE sign_in_codes SET sent_at = 0').run();
     await env.SIGNUPS_DB!.prepare('DELETE FROM sign_in_codes').run();
     await sendCode(ctx('/api/auth/code', { json: { email: 'A@example.com' } }));
-    expect(mails[1].text).toContain('to sign in');
+    expect(mails[1].text).toContain('Your sign-in code');
     const v = await verify(ctx('/api/auth/verify', { json: { email: 'a@example.com', code: lastCode() }, app: true }));
     const second = (await v.json()) as { user: { id: string }; isNew: boolean; token: string };
     expect(second.user.id).toBe(first.user.id);
@@ -177,10 +177,10 @@ describe('sign-in codes', () => {
     expect(seen.size).toBeGreaterThan(190);
   });
 
-  it('puts the code in the email, spaced for reading', () => {
+  it('puts the code in the email and the subject', () => {
     const e = signInCodeEmail('123456', false);
-    expect(e.html).toContain('123 456');
-    expect(e.subject).toBe('123456 is your shroo code');
+    expect(e.html).toContain('123456');
+    expect(e.subject).toBe('Your shroo code: 123456');
   });
 });
 
@@ -230,7 +230,7 @@ describe('moving Clerk profiles across', () => {
     expect(await importUsers(db, parseClerkExport(CSV))).toBe(0); // safe to run twice
 
     await sendCode(ctx('/api/auth/code', { json: { email: 'old@example.com' } }));
-    expect(mails[0].text).toContain('to sign in'); // known, not new
+    expect(mails[0].text).toContain('Your sign-in code'); // known, not new
     const v = await verify(ctx('/api/auth/verify', { json: { email: 'old@example.com', code: lastCode() } }));
     const got = (await (await wardrobeGet(ctx('/api/account/wardrobe', { method: 'GET', cookie: cookieOf(v) }))).json()) as { snapshot: { data: unknown } };
     expect(got.snapshot.data).toEqual({ items: [], userCategories: ['Winter'] });
