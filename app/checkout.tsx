@@ -13,7 +13,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import { track } from '@/constants/analytics';
-import { cartLinkFor, reportProductData } from '@/constants/catalog';
+import { cartLinkFor, reportProductData, sizeOptions } from '@/constants/catalog';
 import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { openShopCheckout } from '@/constants/shopCheckout';
@@ -77,7 +77,7 @@ export default function ShoppingListScreen() {
   const wide = useIsWideWeb();
   const pad = wide ? 48 : 20;
   const { category } = useLocalSearchParams<{ category?: string }>();
-  const { items, itemsIn, remove, removeCategory } = useWardrobe();
+  const { items, itemsIn, remove, removeCategory, setSize } = useWardrobe();
   const checkoutDisabled = isCheckoutDisabled();
   // Filled in on each shop's checkout so a signed-in shopper doesn't type it again.
   const account = useAccount();
@@ -150,6 +150,8 @@ export default function ShoppingListScreen() {
   );
   const inCarts = carts.reduce((n, c) => n + c.count, 0);
   const [opened, setOpened] = useState<string[]>([]);
+  // Pieces given a size on this screen keep their size buttons, so a slip can be changed.
+  const [pickedHere, setPickedHere] = useState<string[]>([]);
   // Shops whose checkout over Shroo finished with an order (see `constants/shopCheckoutShops.ts`).
   const [paid, setPaid] = useState<string[]>([]);
   const nextCart = carts.find((c) => !opened.includes(c.brand));
@@ -503,8 +505,12 @@ export default function ShoppingListScreen() {
                           .filter(Boolean)
                           .join(', ');
                         const meta = r.item.size ? `size ${r.item.size}` : (r.item.color ?? '');
+                        // Saved without a size: pick it here, so "buy all" can put it in the cart.
+                        const live = verified[r.item.id];
+                        const sizes = (!r.item.size || pickedHere.includes(r.item.id)) && live ? sizeOptions(live.availability) : [];
                         return (
-                          <View key={r.item.id} style={s.rowWrap}>
+                          <View key={r.item.id}>
+                          <View style={s.rowWrap}>
                             <Pressable
                               style={({ hovered, pressed }) => [
                                 s.row,
@@ -590,6 +596,32 @@ export default function ShoppingListScreen() {
                               {({ hovered }) => <TrashIcon size={17} color={hovered ? Brand.red : c.textDim} />}
                             </Pressable>
                           </View>
+                          {sizes.length > 0 && (
+                            <View style={[s.sizePick, wide && s.flagsWide]} accessibilityRole="radiogroup" accessibilityLabel={`pick your size for ${r.item.title}`}>
+                              <Text style={s.sizePickLabel}>{r.item.size ? 'your size' : 'pick your size'}</Text>
+                              {sizes.map(({ size, state }) => {
+                                const gone = state === 'sold-out';
+                                const on = r.item.size === size;
+                                return (
+                                  <Pressable
+                                    key={size}
+                                    onPress={() => {
+                                      setSize(r.item.id, size);
+                                      setPickedHere((p) => (p.includes(r.item.id) ? p : [...p, r.item.id]));
+                                    }}
+                                    disabled={gone}
+                                    accessibilityRole="radio"
+                                    accessibilityState={{ disabled: gone, checked: on }}
+                                    accessibilityLabel={gone ? `size ${size}, sold out` : `size ${size}`}
+                                    style={({ hovered }) => [s.sizeChip, gone && s.sizeChipGone, hovered && !gone && s.sizeChipHover, on && s.sizeChipOn]}
+                                  >
+                                    <Text style={[s.sizeChipText, gone && s.sizeChipTextGone, on && s.sizeChipTextOn]}>{size}</Text>
+                                  </Pressable>
+                                );
+                              })}
+                            </View>
+                          )}
+                          </View>
                         );
                       })}
 
@@ -636,7 +668,9 @@ export default function ShoppingListScreen() {
                       )}
                       {!g.cartLink && g.rows.some((r) => !r.item.size) && (
                         <Text style={s.buyAllNote}>
-                          to use “buy all” at {g.brand}, open {g.rows.length === 1 ? 'the piece' : 'each piece'} above and pick your size.
+                          {g.rows.some((r) => !r.item.size && verified[r.item.id] && sizeOptions(verified[r.item.id].availability).length)
+                            ? `pick a size for ${g.rows.length === 1 ? 'the piece' : 'each piece'} above to use “buy all” at ${g.brand}.`
+                            : `to use “buy all” at ${g.brand}, open ${g.rows.length === 1 ? 'the piece' : 'each piece'} above and pick your size.`}
                         </Text>
                       )}
                       {g.cartLink && g.cartLink.excluded.length > 0 && (
@@ -943,6 +977,24 @@ const makeStyles = (c: Palette) =>
     binPressed: { transform: [{ scale: 0.9 }] },
 
     buyAll: { paddingHorizontal: 14, marginTop: 10 },
+    sizePick: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingBottom: 10 },
+    sizePickLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
+    sizeChip: {
+      minWidth: 40,
+      alignItems: 'center',
+      paddingHorizontal: 11,
+      paddingVertical: 6,
+      borderRadius: 999,
+      borderWidth: 1.5,
+      borderColor: c.lineStrong,
+      ...web({ cursor: 'pointer' }),
+    },
+    sizeChipHover: { borderColor: Brand.red },
+    sizeChipOn: { borderColor: Brand.red, backgroundColor: Brand.red },
+    sizeChipTextOn: { color: Brand.offWhite },
+    sizeChipGone: { opacity: 0.4, ...web({ cursor: 'default' }) },
+    sizeChipText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
+    sizeChipTextGone: { textDecorationLine: 'line-through' },
     buyAllNote: {
       fontFamily: Fonts.sansMedium,
       fontSize: 12,
