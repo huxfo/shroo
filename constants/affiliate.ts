@@ -23,6 +23,7 @@
  * in every affiliate link anyone can see.
  */
 import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
+import { buyHosts, isBuyLink, withBuyDetails } from '@/constants/catalog/live/buyLinks';
 
 /** Publisher ids kept in code, used when the matching environment variable is unset. */
 export const AFFILIATE_IDS: { awinId?: string; rakutenId?: string; skimlinksId?: string; sovrnKey?: string } = {
@@ -51,7 +52,8 @@ export const AWIN_MIDS: Record<string, string> = {};
  */
 export const RAKUTEN_MIDS: Record<string, string> = {};
 
-const SHOP_HOSTS = new Set(ALL_SHOPIFY_STORES.map((s) => s.domain.toLowerCase()));
+// A shop's buy links can live on another of its hosts (see `catalog/live/buyLinks.ts`).
+const SHOP_HOSTS = new Set([...ALL_SHOPIFY_STORES.map((s) => s.domain.toLowerCase()), ...buyHosts()]);
 
 function hostOf(url: string): string | undefined {
   const m = /^https?:\/\/([^/?#]+)/i.exec(url);
@@ -70,6 +72,9 @@ export type AffiliateConfig = { awinId?: string; awinMids?: Record<string, strin
 export function withShrooTag(url: string, campaign = 'link'): string {
   const host = hostOf(url);
   if (!host || !SHOP_HOSTS.has(host)) return url;
+  // A Shopify buy link only reads its own `attribution/…` keys, and a plain
+  // utm_source next to them would be a key Shopify doesn't know.
+  if (isBuyLink(url)) return withBuyDetails(url, { campaign });
   try {
     const u = new URL(url);
     u.searchParams.set('utm_source', 'shroo');
