@@ -29,6 +29,8 @@ import { buyHosts, isBuyLink, withBuyDetails } from '@/constants/catalog/live/bu
 export const AFFILIATE_IDS: { awinId?: string; rakutenId?: string; skimlinksId?: string; sovrnKey?: string } = {
   // Sovrn Commerce site "shroo.uk" (campaign 6643801), added 2026-12-04.
   sovrnKey: '4689a32362229820ee28d8aeef105587',
+  // Awin publisher account "Shroo", approved by Awin; added 2026-12-18.
+  awinId: '3181755',
 };
 
 const AWIN_ID = process.env.EXPO_PUBLIC_AWIN_ID?.trim() || AFFILIATE_IDS.awinId;
@@ -42,7 +44,28 @@ const SOVRN_KEY = process.env.EXPO_PUBLIC_SOVRN_KEY?.trim() || AFFILIATE_IDS.sov
  * Programmes (the number in the shop's profile link). One line per shop:
  *   'www.publicdesire.com': '6343',
  */
-export const AWIN_MIDS: Record<string, string> = {};
+export const AWIN_MIDS: Record<string, string> = {
+  // Applied 2026-12-18, waiting for each shop to approve. Move a line up out
+  // of this comment once Awin shows the shop as "Joined": a link through a
+  // shop that hasn't approved Shroo earns nothing.
+  // 'www.sugarhillbrighton.com': '77924',
+  // 'www.sootandty.com': '22323',
+  // 'stuarttrevor.com': '112972',
+  // 'wearebound.com': '22626',
+  // 'secondstories.co.uk': '114506',
+  // 'www.busbyandfox.com': '99149',
+  // 'www.aym-studio.com': '73153',
+  // 'www.peregrineclothing.co.uk': '80262',
+  // 'beeinspiredclothing.com': '126701',
+  // 'www.baukjen.com': '117651',
+  // 'www.aspiga.com': '30353',
+  // 'maebe.co.uk': '125114',
+  // 'www.jadedldn.com': '35137',
+  // 'hudsonshoes.com': '125558',
+  // 'www.drakes.com': '16843',
+  // 'www.waxlondon.com': '31261',
+  // 'www.neverfullydressed.com': '21908',
+};
 
 /**
  * Rakuten advertiser ids (MIDs) for shops you've been approved for, keyed by
