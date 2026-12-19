@@ -203,11 +203,12 @@ export default function ShoppingListScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartsKey, checking]);
 
-  const openNext = () => {
+  // `shopByShop`: the shopper chose to skip Shop Pay and buy as a guest, one shop's checkout at a time.
+  const openNext = (shopByShop = false) => {
     if (!nextCart) return;
     // The first press is one "buy whole wardrobe"; each shop's cart is counted as it opens.
     if (!opened.length) track('wardrobe_buy', { items: inCarts });
-    if (universal && !opened.length) {
+    if (universal && !opened.length && !shopByShop) {
       const url = universal;
       // A session is used once; a fresh one is made if the shopper comes back.
       setSession({ key: '', url: null });
@@ -282,7 +283,7 @@ export default function ShoppingListScreen() {
               ? `buy whole ${scoped ? 'wardrobe' : 'list'}`
               : `open cart ${doneCount + 1} of ${carts.length}`
         }
-        onPress={openNext}
+        onPress={() => openNext()}
         disabled={!nextCart || checking}
         full
         size={wide ? 'lg' : 'md'}
@@ -294,6 +295,17 @@ export default function ShoppingListScreen() {
             : 'every cart has been opened'
         }
       />
+      {universal && !opened.length && nextCart && (
+        // One checkout needs a Shop Pay sign-in; this is the no-account way.
+        <Button
+          label="or shop by shop, no account"
+          onPress={() => openNext(true)}
+          disabled={checking}
+          variant="outline"
+          full
+          accessibilityLabel={`buy as a guest: ${nextCart.brand}’s checkout opens first, then each shop in turn. you pay each shop directly.`}
+        />
+      )}
       <View style={s.wholeShops}>
         {carts.map((c, i) => {
           const done = opened.includes(c.brand);
@@ -317,7 +329,7 @@ export default function ShoppingListScreen() {
         {checking
           ? 'checking each shop first…'
           : universal && !opened.length
-            ? `one checkout for all ${carts.length} shops, paid once with shop pay. each shop sends its own order, shroo never takes the money.`
+            ? `one checkout for all ${carts.length} shops, paid once with shop pay (sign in with a code). no account? go shop by shop as a guest. shroo never takes the money.`
             : `${
               carts.some((c) => checksOutInShroo(c.storeId))
                 ? 'each shop’s checkout opens in turn with your pieces and sizes already in'
