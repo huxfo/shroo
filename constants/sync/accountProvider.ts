@@ -1,16 +1,13 @@
-import { Platform } from 'react-native';
-
+import { API_BASE, sessionInit } from '../authApi';
 import type { RemoteSnapshot, SyncProvider } from './types';
 
 /**
  * The real sync provider: a signed-in shopper's wardrobes, kept by the site's
  * own Pages Function (`functions/api/account/wardrobe.ts`) in Cloudflare D1.
  * Only the wardrobe store is kept; sizes, search history and the rest stay on
- * the device. Every call carries the Clerk session token, which the function
- * checks before reading or writing anything.
+ * the device. Every call carries this device's sign-in session (a cookie on the
+ * website, a token in the phone app), which the function checks first.
  */
-
-const API_BASE = process.env.EXPO_PUBLIC_SIGNUP_API_BASE ?? (Platform.OS === 'web' ? '' : 'https://shroo.uk');
 
 /** The stores an account keeps. Anything else stays on the device. */
 export const ACCOUNT_STORES = new Set(['shroo.wardrobe']);
@@ -22,13 +19,13 @@ export class SyncConflictError extends Error {
   }
 }
 
-export function createAccountProvider(getToken: () => Promise<string | null>, fetcher: typeof fetch = fetch): SyncProvider {
+export function createAccountProvider(getToken: () => Promise<string | null>, fetcher: typeof fetch = fetch, platformOS?: string): SyncProvider {
   const call = async (method: 'GET' | 'PUT' | 'DELETE', body?: unknown) => {
-    const token = await getToken();
-    if (!token) throw new Error('not signed in');
+    const s = sessionInit(await getToken(), platformOS);
     return fetcher(`${API_BASE}/api/account/wardrobe`, {
       method,
-      headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) },
+      credentials: s.credentials,
+      headers: { ...s.headers, ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     });
   };

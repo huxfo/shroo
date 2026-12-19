@@ -58,6 +58,31 @@ CREATE TABLE IF NOT EXISTS account_data (
   PRIMARY KEY (user_id, store)
 );
 
+-- Shroo's own sign-in (functions/_lib/auth.ts).
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  created_at INTEGER NOT NULL,
+  last_sign_in INTEGER,
+  source TEXT NOT NULL DEFAULT 'shroo'
+);
+
+CREATE TABLE IF NOT EXISTS sign_in_codes (
+  email TEXT PRIMARY KEY COLLATE NOCASE,
+  code_hash TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  sent_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id);
+
 -- Anonymous daily counters for /api/admin/stats (functions/_lib/stats.ts).
 CREATE TABLE IF NOT EXISTS stats_daily (
   day TEXT NOT NULL,

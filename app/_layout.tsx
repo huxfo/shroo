@@ -1,10 +1,8 @@
 import { Jost_500Medium, Jost_600SemiBold, Jost_700Bold, useFonts } from '@expo-google-fonts/jost';
-import { ClerkProvider } from '@clerk/expo';
-import { tokenCache } from '@clerk/expo/token-cache';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
-import { ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -17,11 +15,10 @@ import { WelcomePrompt } from '@/components/WelcomePrompt';
 import { WardrobePickerProvider } from '@/components/WardrobePicker';
 import { SiteHeader } from '@/components/web/SiteHeader';
 import { trackVisit } from '@/constants/analytics';
-import { webSafeTokenCache } from '@/constants/auth';
 import { hydrateCatalog } from '@/constants/catalog';
 import { createErrorWebhookSink } from '@/constants/errorWebhookSink';
 import { reportError, setErrorSink } from '@/constants/errorReporting';
-import { ClerkAccountProvider, LocalOnlyAccountProvider } from '@/contexts/AuthContext';
+import { AccountProvider } from '@/contexts/AuthContext';
 import { DepartmentProvider } from '@/contexts/DepartmentContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import { SearchProvider } from '@/contexts/SearchContext';
@@ -34,41 +31,6 @@ import { SELF_TITLED_PREFIXES } from '@/constants/pageTitle';
 
 /** Version tag for the `tab-icon-*` files (browser-tab icon, see below). */
 const TAB_ICON_VERSION = '1';
-
-/** Set from `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` — see `.env.example`. Read once at module scope. */
-const CLERK_PUBLISHABLE_KEY = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
-
-/**
- * Wraps the raw Clerk SDK provider only when a publishable key is configured
- * for this build — a passthrough otherwise. The app must never crash or
- * require a key just to run in its default, fully-offline, anonymous mode.
- *
- * `tokenCache` from `@clerk/expo/token-cache` is backed by `expo-secure-store`,
- * which has no web implementation (see `webSafeTokenCache` for the specifics) —
- * passing it in on web wouldn't degrade gracefully, it would throw the moment
- * Clerk tried to read or write a token. Native keeps the secure cache; web
- * falls back to Clerk's own browser session handling (cookies), which is what
- * `@clerk/expo` already uses under the hood when rendering for web.
- */
-function ClerkGate({ children }: { children: ReactNode }) {
-  if (!CLERK_PUBLISHABLE_KEY) return <>{children}</>;
-  return (
-    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={webSafeTokenCache(tokenCache, Platform.OS)}>
-      {children}
-    </ClerkProvider>
-  );
-}
-
-/**
- * `ClerkAccountProvider` calls `useWardrobe()` / `useStylePreferences()` /
- * `useProfile()` / `useSearchHistory()` internally to drive first-login merge
- * (see `contexts/AuthContext.tsx`), so this must be mounted *inside* every
- * data provider — never above them.
- */
-function AccountLayer({ children }: { children: ReactNode }) {
-  if (!CLERK_PUBLISHABLE_KEY) return <LocalOnlyAccountProvider>{children}</LocalOnlyAccountProvider>;
-  return <ClerkAccountProvider>{children}</ClerkAccountProvider>;
-}
 
 /** Branded, production-safe error boundary — never shows users a stack trace. */
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
@@ -129,7 +91,6 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <ClerkGate>
           <StylePreferencesProvider>
             <WardrobeProvider>
               <WardrobePickerProvider>
@@ -137,9 +98,9 @@ export default function RootLayout() {
                 <SearchProvider>
                   <SearchHistoryProvider>
                     <DepartmentProvider>
-                      <AccountLayer>
+                      <AccountProvider>
                         <ThemedNavigator />
-                      </AccountLayer>
+                      </AccountProvider>
                     </DepartmentProvider>
                   </SearchHistoryProvider>
                 </SearchProvider>
@@ -147,7 +108,6 @@ export default function RootLayout() {
               </WardrobePickerProvider>
             </WardrobeProvider>
           </StylePreferencesProvider>
-        </ClerkGate>
       </ThemeProvider>
     </SafeAreaProvider>
   );

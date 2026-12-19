@@ -79,19 +79,19 @@ export function PrivacyPage() {
 
       <InfoSection title="if you make a profile">
         <P>
-          signing in is handled by Clerk, a sign-in provider that works for us. it holds your email address and emails you a code each time you sign in (there are no passwords). it also keeps basic security
-          records, like when you signed in and from which browser, to protect your profile.
+          we run sign-in ourselves. we keep your email address and email you a code each time you sign in (there are no passwords). we also keep when you made your profile and last signed in, and a
+          record of each device that’s signed in, to keep your profile safe. the code emails are delivered for us by Resend, an email delivery service.
         </P>
         <P>
           while you’re signed in, your wardrobes (the pieces you’ve saved, the sizes you picked and the names of your wardrobes) are saved to your profile, so you can see them on any device. they’re kept
-          against Clerk’s id for you, not your name or email. your sizes, fit profile and search history are not saved to your profile; they stay on your device.
+          against a random id for your profile. your sizes, fit profile and search history are not saved to your profile; they stay on your device.
         </P>
         <P>
           we use this only to give you your wardrobes wherever you sign in. our lawful basis is that you’ve asked us to (keeping your profile is the service you signed up for). we don’t use your profile to
           send you marketing; that’s only the separate email list, if you join it.
         </P>
         <P>
-          we keep your profile until you delete it. you can do that at any time from <InfoLink href="/account">the account page</InfoLink>: it deletes your sign-in at Clerk and the wardrobes saved to your
+          we keep your profile until you delete it. you can do that at any time from <InfoLink href="/account">the account page</InfoLink>: it deletes your profile, your sign-ins and the wardrobes saved to your
           profile straight away. what’s on your device stays until you erase it there too.
         </P>
       </InfoSection>
@@ -127,7 +127,7 @@ export function PrivacyPage() {
       <InfoSection title="where your details are kept">
         <P>
           your profile’s wardrobes, both forms, and answers to our questions save to a database run for us by Cloudflare, which also hosts this website, and a copy of each sign-up is emailed to our own inbox so we see it. Cloudflare may handle data outside the UK;
-          when it does, it uses the safeguards UK data protection law requires. Clerk is based in the USA and stores sign-in details there, under the same kind of safeguards. we never sell your details or share them with the shops or anyone else.
+          when it does, it uses the safeguards UK data protection law requires. Resend, which delivers our sign-in code emails, is based in the USA and handles your email address there to deliver them, under the same kind of safeguards. we never sell your details or share them with the shops or anyone else.
         </P>
         <P>
           to stop spam, the forms briefly keep a scrambled code made from your IP address (never the address itself), and delete it within a day.

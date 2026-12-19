@@ -1,5 +1,5 @@
 import type { Context, Handler } from '../../_lib/cf';
-import { issuerFromPublishableKey, verifyClerkToken } from '../../_lib/clerkAuth';
+import { requireUser } from '../../_lib/auth';
 import { fail, json, sameOrigin } from '../../_lib/http';
 import { deleteAccountData, ensureSchema, getAccountData, putAccountData } from '../../_lib/store';
 
@@ -8,27 +8,18 @@ import { deleteAccountData, ensureSchema, getAccountData, putAccountData } from 
  * them to any device.
  *   GET    → { ok, snapshot: { rev, updatedAt, data } | null }
  *   PUT    { baseRev, data } → { ok, rev }  (409 if another device saved first)
- *   DELETE → wipes everything kept for this account (account deletion)
- * Every call needs `Authorization: Bearer <Clerk session token>`.
+ *   DELETE → wipes the saved wardrobes (deleting the whole profile is /api/auth/account)
+ * Every call needs a sign-in session (`functions/_lib/auth.ts`): the website's
+ * cookie, or `Authorization: Bearer <token>` from the phone app.
  */
 
 const STORE = 'wardrobe';
 /** D1 rows top out around 2 MB; a wardrobe of several hundred pieces is well under this. */
 const MAX_BYTES = 1_000_000;
 
-async function signedInUser({ request, env }: Context): Promise<string | Response> {
-  const issuer = issuerFromPublishableKey(env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY);
-  if (!issuer || !env.SIGNUPS_DB) return fail(503, 'accounts aren’t switched on yet.');
-  const auth = request.headers.get('authorization') ?? '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
-  if (!token) return fail(401, 'sign in first.');
-  const origin = new URL(request.url).origin;
-  try {
-    const userId = await verifyClerkToken(token, { issuer, allowedOrigins: [origin, 'https://shroo.uk', 'https://www.shroo.uk'] });
-    return userId ?? fail(401, 'sign in again.');
-  } catch {
-    return fail(503, 'couldn’t check your sign-in just now, try again.');
-  }
+async function signedInUser(ctx: Context): Promise<string | Response> {
+  const user = await requireUser(ctx);
+  return user instanceof Response ? user : user.id;
 }
 
 export const onRequestGet: Handler = async (ctx) => {

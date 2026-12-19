@@ -1,87 +1,21 @@
 /**
  * @jest-environment node
  *
- * Profiles: the Clerk token check, the /api/account/wardrobe function (against
- * real SQLite standing in for D1), the wardrobe merge, and a full sync round
- * between two devices.
+ * Profiles: the /api/account/wardrobe function with Shroo's own sessions
+ * (against real SQLite standing in for D1), the wardrobe merge, and a full
+ * sync round between two devices.
  */
 import { DatabaseSync } from 'node:sqlite';
 
+import { findOrCreateUser, startSession } from '@/functions/_lib/auth';
 import type { Context, D1Database, D1PreparedStatement, Env } from '@/functions/_lib/cf';
-import { clearJwksCache, issuerFromPublishableKey, verifyClerkToken } from '@/functions/_lib/clerkAuth';
+import { ensureSchema } from '@/functions/_lib/store';
 import { onRequestDelete, onRequestGet, onRequestPut } from '@/functions/api/account/wardrobe';
 import { createAccountProvider, type RemoteSnapshot, SyncConflictError, type SyncProvider } from '@/constants/sync';
 import { EMPTY_WARDROBE, mergeWardrobeState, wardrobeSnapshotKey, type WardrobeSnapshot } from '@/contexts/WardrobeContext';
 import { syncWardrobeOnce } from '@/hooks/useWardrobeSync';
 
 import { makeWardrobeItem } from '../helpers/factories';
-
-const HOST = 'clerk.shroo.uk';
-const ISSUER = `https://${HOST}`;
-const PK = `pk_live_${btoa(`${HOST}$`)}`;
-
-function b64url(bytes: ArrayBuffer | Uint8Array | string): string {
-  const raw = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-  let bin = '';
-  raw.forEach((b) => (bin += String.fromCharCode(b)));
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-let keys: CryptoKeyPair;
-let jwk: JsonWebKey & { kid: string };
-const realFetch = global.fetch;
-
-beforeAll(async () => {
-  keys = (await crypto.subtle.generateKey(
-    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-    true,
-    ['sign', 'verify'],
-  )) as CryptoKeyPair;
-  jwk = { ...(await crypto.subtle.exportKey('jwk', keys.publicKey)), kid: 'k1' };
-});
-
-beforeEach(() => {
-  clearJwksCache();
-  global.fetch = jest.fn(async (url: string | URL | Request) => {
-    if (String(url) === `${ISSUER}/.well-known/jwks.json`) return new Response(JSON.stringify({ keys: [jwk] }));
-    return new Response('nope', { status: 404 });
-  }) as typeof fetch;
-});
-afterAll(() => {
-  global.fetch = realFetch;
-});
-
-async function token(claims: Record<string, unknown> = {}, kid = 'k1'): Promise<string> {
-  const now = Math.floor(Date.now() / 1000);
-  const head = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid }));
-  const body = b64url(JSON.stringify({ iss: ISSUER, sub: 'user_1', azp: 'https://shroo.uk', exp: now + 60, nbf: now - 5, ...claims }));
-  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', keys.privateKey, new TextEncoder().encode(`${head}.${body}`));
-  return `${head}.${body}.${b64url(sig)}`;
-}
-
-describe('Clerk token check', () => {
-  const opts = { issuer: ISSUER, allowedOrigins: ['https://shroo.uk'] };
-
-  it('reads the instance address from the publishable key', () => {
-    expect(issuerFromPublishableKey(PK)).toBe(ISSUER);
-    expect(issuerFromPublishableKey('nonsense')).toBeNull();
-    expect(issuerFromPublishableKey(undefined)).toBeNull();
-  });
-
-  it('accepts a current token from this instance', async () => {
-    expect(await verifyClerkToken(await token(), opts)).toBe('user_1');
-  });
-
-  it('refuses expired, foreign, wrongly-addressed or tampered tokens', async () => {
-    expect(await verifyClerkToken(await token({ exp: Math.floor(Date.now() / 1000) - 120 }), opts)).toBeNull();
-    expect(await verifyClerkToken(await token({ iss: 'https://evil.example' }), opts)).toBeNull();
-    expect(await verifyClerkToken(await token({ azp: 'https://evil.example' }), opts)).toBeNull();
-    expect(await verifyClerkToken(await token({}, 'unknown-kid'), opts)).toBeNull();
-    const [h, , s] = (await token()).split('.');
-    const forged = b64url(JSON.stringify({ iss: ISSUER, sub: 'user_2', exp: Math.floor(Date.now() / 1000) + 60 }));
-    expect(await verifyClerkToken(`${h}.${forged}.${s}`, opts)).toBeNull();
-  });
-});
 
 function fakeD1(): D1Database {
   const db = new DatabaseSync(':memory:');
@@ -100,12 +34,22 @@ function fakeD1(): D1Database {
 describe('/api/account/wardrobe', () => {
   let env: Env;
   beforeEach(() => {
-    env = { SIGNUPS_DB: fakeD1(), EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: PK };
+    env = { SIGNUPS_DB: fakeD1(), RESEND_API_KEY: 're_test' };
   });
-  const ctx = (method: string, auth?: string, body?: unknown): Context => ({
+  const signIn = async (email: string) => {
+    const db = env.SIGNUPS_DB!;
+    await ensureSchema(db);
+    const u = await findOrCreateUser(db, email);
+    return startSession(db, u.id);
+  };
+  const ctx = (method: string, auth?: string, body?: unknown, cookie = false): Context => ({
     request: new Request('https://shroo.uk/api/account/wardrobe', {
       method,
-      headers: { ...(auth ? { authorization: `Bearer ${auth}` } : {}), ...(body ? { 'content-type': 'application/json', origin: 'https://shroo.uk' } : {}) },
+      headers: {
+        ...(auth && !cookie ? { authorization: `Bearer ${auth}` } : {}),
+        ...(auth && cookie ? { cookie: `other=1; __Host-shroo_session=${auth}` } : {}),
+        ...(body ? { 'content-type': 'application/json', origin: 'https://shroo.uk' } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
     }),
     env,
@@ -115,15 +59,21 @@ describe('/api/account/wardrobe', () => {
   it('needs a sign-in', async () => {
     expect((await onRequestGet(ctx('GET'))).status).toBe(401);
     expect((await onRequestGet(ctx('GET', 'not.a.token'))).status).toBe(401);
+    expect((await onRequestGet(ctx('GET', 'a'.repeat(64)))).status).toBe(401);
   });
 
-  it('is off until Clerk is set up', async () => {
-    env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY = undefined;
-    expect((await onRequestGet(ctx('GET', await token()))).status).toBe(503);
+  it('is off without a database', async () => {
+    env.SIGNUPS_DB = undefined;
+    expect((await onRequestGet(ctx('GET', 'a'.repeat(64)))).status).toBe(503);
+  });
+
+  it('accepts the website cookie as well as the app token', async () => {
+    const t = await signIn('sam@example.com');
+    expect((await onRequestGet(ctx('GET', t, undefined, true))).status).toBe(200);
   });
 
   it('saves, refuses a stale save, reads back, and deletes', async () => {
-    const t = await token();
+    const t = await signIn('sam@example.com');
     expect(await (await onRequestGet(ctx('GET', t))).json()).toEqual({ ok: true, snapshot: null });
 
     const first = await onRequestPut(ctx('PUT', t, { baseRev: 0, data: { items: [], userCategories: ['Work'] } }));
@@ -140,7 +90,7 @@ describe('/api/account/wardrobe', () => {
     expect(got.snapshot.data).toEqual({ items: [], userCategories: ['Work', 'Winter'] });
 
     // Another shopper sees nothing of it.
-    const other = await token({ sub: 'user_2' });
+    const other = await signIn('someone@example.com');
     expect(await (await onRequestGet(ctx('GET', other))).json()).toEqual({ ok: true, snapshot: null });
 
     expect((await onRequestDelete(ctx('DELETE', t))).status).toBe(200);
@@ -262,10 +212,15 @@ describe('account provider', () => {
       calls.push(init);
       return new Response(JSON.stringify({ ok: false }), { status: 409 });
     }) as unknown as typeof fetch;
-    const p = createAccountProvider(async () => 'tok', fetcher);
+    const p = createAccountProvider(async () => 'tok', fetcher, 'ios');
     await expect(p.push('shroo.wardrobe', 'u', { rev: 3, updatedAt: 1, data: {} })).rejects.toBeInstanceOf(SyncConflictError);
     expect((calls[0].headers as Record<string, string>).authorization).toBe('Bearer tok');
     expect(JSON.parse(String(calls[0].body))).toEqual({ baseRev: 3, data: {} });
+    // On the website the cookie carries the session instead.
+    const web = createAccountProvider(async () => null, fetcher, 'web');
+    await expect(web.push('shroo.wardrobe', 'u', { rev: 3, updatedAt: 1, data: {} })).rejects.toBeInstanceOf(SyncConflictError);
+    expect(calls[1].credentials).toBe('same-origin');
+    expect((calls[1].headers as Record<string, string>).authorization).toBeUndefined();
     // Stores an account doesn't keep never leave the device.
     expect(await p.pull('shroo.searchHistory', 'u')).toBeNull();
   });

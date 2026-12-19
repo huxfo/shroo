@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { ReactNode } from 'react';
 
-import { ClerkAccountProvider, LocalOnlyAccountProvider, useAccount } from '@/contexts/AuthContext';
+import type { AuthApi, AuthResult, Me } from '@/constants/authApi';
+import { AccountProvider, LocalOnlyAccountProvider, useAccount } from '@/contexts/AuthContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import { SearchHistoryProvider } from '@/contexts/SearchHistoryContext';
 import { StylePreferencesProvider } from '@/contexts/StylePreferencesContext';
@@ -10,25 +11,30 @@ import { makeProduct } from '../helpers/factories';
 import { captureConsole, resetStorage } from '../helpers/storage';
 
 /**
- * Audit: auth state transitions. `ClerkAccountProvider` is exercised with
- * `@clerk/expo`'s hooks mocked (no real Clerk project needed) — the same
- * approach `jest.setup.js` already uses for `expo-video`. This is the one
- * thing the account-sync work shipped with no coverage for at all.
+ * Auth state transitions for Shroo's own sign-in. `AccountProvider` runs with
+ * a stand-in for the sign-in calls (`fakeApi`), the wardrobe calls go to a
+ * stand-in /api/account/wardrobe, and the phone's secure storage is a map.
  */
 
-const mockClerkAuth = {
-  isLoaded: true,
-  isSignedIn: false,
-  userId: null as string | null,
-  signOut: jest.fn(async () => {}),
-  getToken: async () => 'test-token',
-};
-const mockClerkUser = { user: null as null | { primaryEmailAddress?: { emailAddress: string }; delete: jest.Mock } };
-
-jest.mock('@clerk/expo', () => ({
-  useAuth: () => mockClerkAuth,
-  useUser: () => mockClerkUser,
+const mockSecure = new Map<string, string>();
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: async (k: string) => mockSecure.get(k) ?? null,
+  setItemAsync: async (k: string, v: string) => void mockSecure.set(k, v),
+  deleteItemAsync: async (k: string) => void mockSecure.delete(k),
 }));
+
+const TOKEN = 'a'.repeat(64);
+const fakeApi = {
+  me: jest.fn(async (): Promise<Me> => ({ configured: true, user: null })),
+  sendCode: jest.fn(async (_e: string): Promise<AuthResult> => ({ ok: true })),
+  verifyCode: jest.fn(async (email: string, _c: string) => ({ ok: true as const, user: { id: 'u_1', email }, token: TOKEN })),
+  signOut: jest.fn(async () => {}),
+  deleteAccount: jest.fn(async () => {}),
+} satisfies AuthApi;
+const signedInAs = (id = 'u_1', email = 'a@example.test') => {
+  mockSecure.set('shroo.session', TOKEN);
+  fakeApi.me.mockImplementation(async () => ({ configured: true, user: { id, email } }));
+};
 
 function DataProviders({ children }: { children: ReactNode }) {
   return (
@@ -42,9 +48,9 @@ function DataProviders({ children }: { children: ReactNode }) {
   );
 }
 
-const clerkWrapper = ({ children }: { children: ReactNode }) => (
+const wrapper = ({ children }: { children: ReactNode }) => (
   <DataProviders>
-    <ClerkAccountProvider>{children}</ClerkAccountProvider>
+    <AccountProvider api={fakeApi}>{children}</AccountProvider>
   </DataProviders>
 );
 const localOnlyWrapper = ({ children }: { children: ReactNode }) => (
@@ -57,16 +63,15 @@ let con: ReturnType<typeof captureConsole>;
 beforeEach(async () => {
   await resetStorage();
   con = captureConsole();
-  mockClerkAuth.isLoaded = true;
-  mockClerkAuth.isSignedIn = false;
-  mockClerkAuth.userId = null;
-  mockClerkAuth.signOut.mockClear();
-  mockClerkUser.user = null;
+  mockSecure.clear();
+  Object.values(fakeApi).forEach((f) => f.mockClear());
+  fakeApi.me.mockImplementation(async () => ({ configured: true, user: null }));
+  fakeApi.deleteAccount.mockImplementation(async () => {});
 });
 afterEach(() => con.restore());
 
-describe('LocalOnlyAccountProvider — used when no publishable key is configured', () => {
-  it('is always anonymous and unconfigured, with no Clerk calls', async () => {
+describe('LocalOnlyAccountProvider', () => {
+  it('is always anonymous and unconfigured, with no calls', async () => {
     const { result } = renderHook(() => useAccount(), { wrapper: localOnlyWrapper });
     expect(result.current.status).toBe('anonymous');
     expect(result.current.configured).toBe(false);
@@ -88,31 +93,53 @@ describe('LocalOnlyAccountProvider — used when no publishable key is configure
   });
 });
 
-describe('ClerkAccountProvider — status transitions', () => {
+describe('AccountProvider — status transitions', () => {
   it('starts loading, then anonymous when signed out', async () => {
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    expect(result.current.status).toBe('loading');
     await waitFor(() => expect(result.current.status).toBe('anonymous'));
     expect(result.current.configured).toBe(true);
     expect(result.current.userId).toBeNull();
   });
 
-  it('reports authenticated once Clerk reports a signed-in user', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_123';
-    mockClerkUser.user = { primaryEmailAddress: { emailAddress: 'a@example.test' }, delete: jest.fn() };
+  it('is unconfigured when the site says sign-in is off', async () => {
+    fakeApi.me.mockImplementation(async () => ({ configured: false, user: null }));
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    expect(result.current.configured).toBe(false);
+  });
 
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
+  it('reports authenticated when the site knows this device', async () => {
+    signedInAs('u_123', 'a@example.test');
+    const { result } = renderHook(() => useAccount(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('authenticated'));
-    expect(result.current.userId).toBe('user_123');
+    expect(result.current.userId).toBe('u_123');
     expect(result.current.email).toBe('a@example.test');
   });
 
-  it('stays anonymous while isLoaded is false, regardless of isSignedIn', async () => {
-    mockClerkAuth.isLoaded = false;
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_123';
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
-    expect(result.current.status).toBe('loading');
+  it('a right code signs in and keeps the token on the phone', async () => {
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    let r: AuthResult = { ok: false, error: '' };
+    await act(async () => {
+      r = await result.current.verifyCode('new@example.test', '123456');
+    });
+    expect(r.ok).toBe(true);
+    expect(result.current.status).toBe('authenticated');
+    expect(result.current.email).toBe('new@example.test');
+    expect(mockSecure.get('shroo.session')).toBe(TOKEN);
+  });
+
+  it('a wrong code leaves them signed out, with the reason', async () => {
+    fakeApi.verifyCode.mockImplementationOnce(async () => ({ ok: false, error: 'that code isn’t right' }) as never);
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    let r: AuthResult = { ok: true };
+    await act(async () => {
+      r = await result.current.verifyCode('x@example.test', '000000');
+    });
+    expect(r).toEqual({ ok: false, error: 'that code isn’t right' });
+    expect(result.current.status).toBe('anonymous');
   });
 });
 
@@ -146,18 +173,20 @@ afterAll(() => {
 
 const useBoth = () => ({ account: useAccount(), wardrobe: useWardrobe() });
 
-describe('ClerkAccountProvider — wardrobes saved to the profile', () => {
+describe('AccountProvider — wardrobes saved to the profile', () => {
   it('signing in saves what this device already had to the account, with the sign-in token', async () => {
-    const { result, rerender } = renderHook(useBoth, { wrapper: clerkWrapper });
+    const { result, rerender } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.wardrobe.loaded).toBe(true));
     await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' }), 'Winter'));
 
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
+    await act(async () => {
+      await result.current.account.verifyCode('a@example.test', '123456');
+    });
     rerender({});
     await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
 
-    expect(fetchCalls.every((c) => c.auth === 'Bearer test-token')).toBe(true);
+    expect(fetchCalls.length).toBeGreaterThan(0);
+    expect(fetchCalls.every((c) => c.auth === `Bearer ${TOKEN}`)).toBe(true);
     const saved = server!.data as { items: { id: string }[]; userCategories: string[] };
     expect(saved.items.map((i) => i.id)).toEqual(['cur:coat']);
     expect(saved.userCategories).toEqual(['Winter']);
@@ -169,48 +198,41 @@ describe('ClerkAccountProvider — wardrobes saved to the profile', () => {
       rev: 4,
       data: { items: [{ ...other, wardrobes: ['Work'], savedAt: 5, rev: 0, updatedAt: 5, deviceId: 'phone' }], userCategories: ['Work'], categoriesUpdatedAt: 5, tombstones: {} },
     };
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
-    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    signedInAs();
+    const { result } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
     expect(result.current.wardrobe.items.map((i) => i.id)).toEqual(['cur:boots']);
     expect(result.current.wardrobe.allCategories).toContain('Work');
   });
 
   it('a change while signed in is saved shortly after', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
-    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    signedInAs();
+    const { result } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
     await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:hat' })));
     await waitFor(() => expect((server!.data as { items: { id: string }[] }).items.map((i) => i.id)).toEqual(['cur:hat']), { timeout: 4000 });
   });
 });
 
-describe('ClerkAccountProvider — sign-out', () => {
-  it('saves, signs out of Clerk, then takes the wardrobes off this device', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
-    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+describe('AccountProvider — sign-out', () => {
+  it('saves, signs out on the site, then takes the wardrobes off this device', async () => {
+    signedInAs();
+    const { result } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
     await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' }), 'Winter'));
 
-    mockClerkAuth.signOut.mockImplementationOnce(async () => {
-      mockClerkAuth.isSignedIn = false;
-      mockClerkAuth.userId = null;
-    });
     await act(async () => result.current.account.signOut());
 
-    expect(mockClerkAuth.signOut).toHaveBeenCalledTimes(1);
+    expect(fakeApi.signOut).toHaveBeenCalledTimes(1);
+    expect(mockSecure.has('shroo.session')).toBe(false);
     expect((server!.data as { items: { id: string }[] }).items.map((i) => i.id)).toEqual(['cur:coat']);
     expect(result.current.wardrobe.items).toHaveLength(0);
     expect(result.current.account.status).toBe('anonymous');
   });
 
   it('keeps them here if the last save failed', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
-    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+    signedInAs();
+    const { result } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.account.wardrobeSync).toBe('saved'));
     await act(async () => result.current.wardrobe.toggle(makeProduct({ id: 'cur:coat' })));
     serverDown = true;
@@ -218,47 +240,46 @@ describe('ClerkAccountProvider — sign-out', () => {
     expect(result.current.wardrobe.items.map((i) => i.id)).toEqual(['cur:coat']);
   });
 
-  it('reads as signed out straight away, even if Clerk is slow to catch up', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_1';
-    const { result } = renderHook(useBoth, { wrapper: clerkWrapper });
+  it('reads as signed out even if the site can’t be reached', async () => {
+    signedInAs();
+    fakeApi.signOut.mockImplementationOnce(async () => {
+      throw new Error('offline');
+    });
+    const { result } = renderHook(useBoth, { wrapper });
     await waitFor(() => expect(result.current.account.status).toBe('authenticated'));
-    await act(async () => result.current.account.signOut()); // mock leaves isSignedIn true
+    await act(async () => result.current.account.signOut());
     expect(result.current.account.status).toBe('anonymous');
   });
 });
 
-describe('ClerkAccountProvider — account deletion', () => {
+describe('AccountProvider — account deletion', () => {
   it('reports failure rather than throwing when not signed in', async () => {
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
+    const { result } = renderHook(() => useAccount(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('anonymous'));
     const res = await result.current.deleteAccount();
     expect(res).toEqual({ ok: false, error: 'not signed in' });
   });
 
-  it('surfaces a failure from user.delete() rather than swallowing it', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_del';
-    const deleteFn = jest.fn(async () => {
-      throw new Error("account deletion isn't enabled for this app");
+  it('surfaces a failure rather than swallowing it', async () => {
+    signedInAs();
+    fakeApi.deleteAccount.mockImplementation(async () => {
+      throw new Error('delete 500');
     });
-    mockClerkUser.user = { delete: deleteFn };
 
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
+    const { result } = renderHook(() => useAccount(), { wrapper });
     await waitFor(() => expect(result.current.status).toBe('authenticated'));
 
     const res = await result.current.deleteAccount();
     expect(res.ok).toBe(false);
     expect(res.error).toBeTruthy();
-    expect(deleteFn).toHaveBeenCalledTimes(1);
+    expect(fakeApi.deleteAccount).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe('authenticated');
   });
 
-  it('deletes the saved wardrobes, then the sign-in', async () => {
-    mockClerkAuth.isSignedIn = true;
-    mockClerkAuth.userId = 'user_gone';
-    mockClerkUser.user = { delete: jest.fn(async () => {}) };
+  it('deletes the profile on the site and signs this device out', async () => {
+    signedInAs('u_gone');
 
-    const { result } = renderHook(() => useAccount(), { wrapper: clerkWrapper });
+    const { result } = renderHook(() => useAccount(), { wrapper });
     await waitFor(() => expect(result.current.wardrobeSync).toBe('saved'));
     expect(server).not.toBeNull();
 
@@ -267,8 +288,8 @@ describe('ClerkAccountProvider — account deletion', () => {
       res = await result.current.deleteAccount();
     });
     expect(res.ok).toBe(true);
-    expect(server).toBeNull();
-    expect(fetchCalls.some((c) => c.method === 'DELETE')).toBe(true);
-    expect(mockClerkUser.user!.delete).toHaveBeenCalledTimes(1);
+    expect(fakeApi.deleteAccount).toHaveBeenCalledTimes(1);
+    expect(result.current.status).toBe('anonymous');
+    expect(mockSecure.has('shroo.session')).toBe(false);
   });
 });

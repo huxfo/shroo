@@ -39,8 +39,10 @@ export interface Env {
   NOTIFY?: Fetcher;
   /** Password for the CSV export at /api/admin/export. Set as an encrypted variable. */
   ADMIN_TOKEN?: string;
-  /** Same publishable key the site is built with; tells /api/account which Clerk instance's sign-ins to trust. */
-  EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY?: string;
+  /** Resend API key: the pipe that delivers sign-in code emails (functions/_lib/email.ts). Encrypted secret. Without it, sign-in is off. */
+  RESEND_API_KEY?: string;
+  /** Optional sender, e.g. `shroo <contact@shroo.uk>` (the default). */
+  EMAIL_FROM?: string;
   /** Shopify Dev Dashboard → Catalogs API key, for Universal Checkout (one checkout across shops). */
   SHOPIFY_CATALOG_CLIENT_ID?: string;
   /** Its secret. Set as an encrypted variable; never in the code. */

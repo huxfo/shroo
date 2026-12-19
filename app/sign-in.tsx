@@ -1,4 +1,3 @@
-import { useSignIn, useSignUp } from '@clerk/expo';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
@@ -7,8 +6,6 @@ import { AuthPage, AuthUnavailable, ErrorNote, TextLink } from '@/components/aut
 import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
-import { clerkErrorCode, clerkMessage, isNewEmail } from '@/constants/auth';
-import { reportError } from '@/constants/errorReporting';
 import { submitSignup } from '@/constants/signup';
 import { Brand, Fonts, type Palette } from '@/constants/theme';
 import { isSignInDisabled } from '@/constants/webGate';
@@ -22,7 +19,8 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
 /**
  * One page for signing in and making a profile: type your email, get a
  * 6-digit code, type it in. No passwords. If the email has no profile yet,
- * the same code creates one (Clerk sends it either way). See
+ * the same code creates one. Shroo sends the code itself
+ * (`functions/api/auth/code.ts`), in its own design. See
  * `constants/sync/README.md` for what a profile keeps.
  */
 export default function SignInScreen() {
@@ -31,17 +29,12 @@ export default function SignInScreen() {
   return <EmailCodeSignIn />;
 }
 
-type Mode = 'sign-in' | 'sign-up';
-
 function EmailCodeSignIn() {
   const router = useRouter();
   const s = useThemedStyles(makeStyles);
   const account = useAccount();
-  const { signIn } = useSignIn();
-  const { signUp } = useSignUp();
 
   const [step, setStep] = useState<'email' | 'code'>('email');
-  const [mode, setMode] = useState<Mode>('sign-in');
   // Arrived from the sign-in prompt (`components/WelcomePrompt.tsx`) with an
   // email already typed: start with it, and send the code straight away (below).
   const [arrived] = useState(peekPendingSignIn);
@@ -71,39 +64,10 @@ function EmailCodeSignIn() {
     }
     setBusy(true);
     setError(null);
-    try {
-      const { error: signInError } = await signIn.emailCode.sendCode({ emailAddress });
-      if (!signInError) {
-        setMode('sign-in');
-        setStep('code');
-        return;
-      }
-      if (!isNewEmail(signInError)) {
-        reportError(signInError, { scope: 'auth', detail: { op: 'sign-in.emailCode.sendCode', code: clerkErrorCode(signInError) } });
-        setError(clerkMessage(signInError));
-        return;
-      }
-      // No profile for this email yet: make one, with the same kind of code.
-      const { error: createError } = await signUp.create({ emailAddress });
-      if (createError) {
-        reportError(createError, { scope: 'auth', detail: { op: 'sign-up.create', code: clerkErrorCode(createError) } });
-        setError(clerkMessage(createError));
-        return;
-      }
-      const { error: sendError } = await signUp.verifications.sendEmailCode();
-      if (sendError) {
-        reportError(sendError, { scope: 'auth', detail: { op: 'sign-up.sendEmailCode', code: clerkErrorCode(sendError) } });
-        setError(clerkMessage(sendError));
-        return;
-      }
-      setMode('sign-up');
-      setStep('code');
-    } catch (e) {
-      reportError(e, { scope: 'auth', detail: { op: 'send-code' } });
-      setError(clerkMessage(e));
-    } finally {
-      setBusy(false);
-    }
+    const r = await account.sendCode(emailAddress);
+    setBusy(false);
+    if (r.ok) setStep('code');
+    else setError(r.error);
   };
 
   useEffect(() => {
@@ -121,49 +85,13 @@ function EmailCodeSignIn() {
     }
     setBusy(true);
     setError(null);
-    try {
-      if (mode === 'sign-in') {
-        const { error: verifyError } = await signIn.emailCode.verifyCode({ code: entered });
-        if (verifyError) {
-          setError(clerkMessage(verifyError));
-          return;
-        }
-        verifiedHere.current = true;
-        if (signIn.status !== 'complete') {
-          reportError(new Error(`sign-in status ${signIn.status}`), { scope: 'auth', detail: { op: 'sign-in.verify' } });
-          setError('that didn’t finish signing you in. email contact@shroo.uk and we’ll sort it.');
-          return;
-        }
-        const { error: finalizeError } = await signIn.finalize();
-        if (finalizeError) {
-          reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-in.finalize' } });
-          setError(clerkMessage(finalizeError));
-        }
-        return;
-      }
-      const { error: verifyError } = await signUp.verifications.verifyEmailCode({ code: entered });
-      if (verifyError) {
-        setError(clerkMessage(verifyError));
-        return;
-      }
-      verifiedHere.current = true;
-      if (signUp.status !== 'complete') {
-        // e.g. the Clerk dashboard still asks for a password or a name.
-        reportError(new Error(`sign-up status ${signUp.status}`), { scope: 'auth', detail: { op: 'sign-up.verify', missing: signUp.missingFields.join(',') } });
-        setError('that didn’t finish making your profile. email contact@shroo.uk and we’ll sort it.');
-        return;
-      }
-      const { error: finalizeError } = await signUp.finalize();
-      if (finalizeError) {
-        reportError(finalizeError, { scope: 'auth', detail: { op: 'sign-up.finalize' } });
-        setError(clerkMessage(finalizeError));
-      }
-    } catch (e) {
-      reportError(e, { scope: 'auth', detail: { op: 'verify-code' } });
-      setError(clerkMessage(e));
-    } finally {
-      setBusy(false);
+    verifiedHere.current = true;
+    const r = await account.verifyCode(email.trim(), entered);
+    if (!r.ok) {
+      verifiedHere.current = false;
+      setError(r.error);
     }
+    setBusy(false);
   };
 
   if (step === 'email') {
@@ -218,7 +146,15 @@ function EmailCodeSignIn() {
         accessibilityLabel="6-digit code"
       />
       <ErrorNote text={error} />
-      <Button label={busy ? 'one moment…' : mode === 'sign-up' ? 'make my profile' : 'sign in'} onPress={verify} disabled={busy} arrow={!busy} />
+      <Button label={busy ? 'one moment…' : 'sign in'} onPress={verify} disabled={busy} arrow={!busy} />
+      <TextLink
+        label="send a new code"
+        onPress={() => {
+          setCode('');
+          void sendCode();
+        }}
+        accessibilityLabel="send a new code"
+      />
       <TextLink
         back
         label="use a different email"
