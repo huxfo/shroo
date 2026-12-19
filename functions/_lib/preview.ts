@@ -2,7 +2,7 @@
  * Link-preview tags for one product page (`functions/listing/[id].ts`).
  */
 
-export type PreviewPiece = { name: string; brand: string; image?: string; price?: number };
+export type PreviewPiece = { name: string; brand: string; image?: string };
 
 /**
  * One piece from a shop's catalogue file (`public/catalog/<shop>.json`, written
@@ -21,8 +21,7 @@ export function pieceFromCatalog(text: string, rowId: string): PreviewPiece | un
   if (!name || !brand) return undefined;
   const images = Array.isArray(row.images) ? row.images : [];
   const image = typeof images[0] === 'string' && images[0].startsWith('https://') ? images[0] : undefined;
-  const price = typeof row.price === 'number' && row.price > 0 ? row.price : undefined;
-  return { name, brand, image, price };
+  return { name, brand, image };
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -40,9 +39,10 @@ function previewImage(src: string): string {
 
 /** The shell's title, description and preview tags, rewritten for this piece. */
 export function withPreview(html: string, piece: PreviewPiece, pageUrl: string): string {
-  const price = piece.price !== undefined ? `£${piece.price.toFixed(2)}` : undefined;
+  // No price: the catalogue's is from last night, and the shop may have
+  // changed it since. The page itself shows the live one.
   const title = `${piece.name} · ${piece.brand}`;
-  const description = [price, `at ${piece.brand}`].filter(Boolean).join(' ');
+  const description = `from ${piece.brand}, on shroo`;
   const meta = (attr: 'name' | 'property', key: string, value: string) => {
     const re = new RegExp(`<meta ${attr}="${key}" content="[^"]*"\\s*/?>`);
     const tag = `<meta ${attr}="${key}" content="${esc(value)}"/>`;

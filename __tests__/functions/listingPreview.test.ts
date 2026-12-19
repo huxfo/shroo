@@ -27,7 +27,6 @@ describe('product link previews', () => {
       name: 'DREAM Corduroy "Wrap" Skirt',
       brand: 'Aspiga',
       image: 'https://www.aspiga.com/cdn/shop/files/b.jpg?v=1',
-      price: 140,
     });
     expect(pieceFromCatalog(FILE, 'www.aspiga.com:3')).toBeUndefined();
   });
@@ -36,7 +35,7 @@ describe('product link previews', () => {
     const piece = pieceFromCatalog(FILE, 'www.aspiga.com:2')!;
     const out = withPreview(SHELL, piece, 'https://shroo.uk/listing/cur:www.aspiga.com:2');
     expect(out).toContain('<meta property="og:title" content="DREAM Corduroy &quot;Wrap&quot; Skirt · Aspiga"/>');
-    expect(out).toContain('<meta property="og:description" content="£140.00 at Aspiga"/>');
+    expect(out).toContain('<meta property="og:description" content="from Aspiga, on shroo"/>');
     expect(out).toContain('<meta property="og:image" content="https://www.aspiga.com/cdn/shop/files/b.jpg?v=1&amp;width=1200"/>');
     expect(out).toContain('<meta property="og:type" content="product"/>');
     expect(out).toContain('<meta property="og:url" content="https://shroo.uk/listing/cur:www.aspiga.com:2"/>');
