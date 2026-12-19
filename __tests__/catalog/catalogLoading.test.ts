@@ -34,6 +34,11 @@ function catalogWithLoader() {
       loader.loaded = SAMPLE;
       return SAMPLE;
     },
+    // Like native: no starter step, so startup loads the whole list.
+    loadStarterCapture: async () => false,
+    loadShopCapture: async () => {},
+    onPartialCapture: () => () => {},
+    rawCaptureVersion: () => -1,
   }));
   // Exchange rates and shop currencies are fetched during hydrate too — answer them blandly.
   global.fetch = jest.fn(async () => ({ ok: true, status: 200, headers: { get: () => null }, json: async () => ({ rates: { GBP: 1 } }) })) as unknown as typeof fetch;
@@ -190,6 +195,125 @@ describe('the website loader (catalogData.web) head starts', () => {
     await full;
     expect(mod.isRawCaptureLoaded()).toBe(true);
     expect((mod.getRawCaptureSync() as unknown[]).length).toBe(3);
+  });
+});
+
+describe('the website loader (catalogData.web) first screen and background load', () => {
+  const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
+  const SHOPS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+
+  function loader() {
+    const urls: string[] = [];
+    const held: (() => void)[] = [];
+    let open = 0;
+    let mostOpen = 0;
+    const priorities: (string | undefined)[] = [];
+    global.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit & { priority?: string }) => {
+      const url = String(input);
+      urls.push(url);
+      if (url === '/catalog/index.json') return ok({ shops: SHOPS.map((id) => ({ id, file: `${id}.json` })) });
+      if (url === '/catalog/starter.json') return ok([{ id: 'a.com:1', name: 'starter piece' }]);
+      priorities.push(init?.priority);
+      open++;
+      mostOpen = Math.max(mostOpen, open);
+      await new Promise<void>((r) => held.push(r));
+      open--;
+      const id = url.slice('/catalog/'.length, -'.json'.length);
+      return ok([{ id: `${id}.com:9`, name: `piece from ${id}` }]);
+    }) as unknown as typeof fetch;
+    let mod!: typeof import('@/constants/catalog/live/catalogData.web');
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      mod = require('../../constants/catalog/live/catalogData.web');
+    });
+    const flush = () => new Promise((r) => setTimeout(r, 0));
+    const releaseAll = async () => {
+      while (held.length || !mod.isRawCaptureLoaded()) {
+        while (held.length) held.shift()!();
+        await flush();
+      }
+    };
+    return { mod, urls, priorities, held, releaseAll, flush, mostOpen: () => mostOpen };
+  }
+
+  it('the first screen downloads only the starter file', async () => {
+    const { mod, urls } = loader();
+    await expect(mod.loadStarterCapture()).resolves.toBe(true);
+    expect(urls).toEqual(['/catalog/starter.json']);
+    expect(mod.isRawCaptureLoaded()).toBe(false);
+    expect((mod.getRawCaptureSync() as { id: string }[]).map((r) => r.id)).toEqual(['a.com:1']);
+  });
+
+  it('a background load fetches a few shop files at a time, at low priority', async () => {
+    const { mod, priorities, releaseAll, flush, mostOpen } = loader();
+    await mod.loadStarterCapture();
+    const full = mod.loadRawCapture({ background: true });
+    for (let i = 0; i < 5; i++) await flush();
+    expect(mostOpen()).toBeLessThanOrEqual(4);
+    await releaseAll();
+    await full;
+    expect(mostOpen()).toBeLessThanOrEqual(4);
+    expect(priorities.every((p) => p === 'low')).toBe(true);
+    expect((mod.getRawCaptureSync() as unknown[]).length).toBe(SHOPS.length);
+  });
+
+  it('asking for the whole list hurries a background load instead of starting another', async () => {
+    const { mod, urls, held, releaseAll, flush } = loader();
+    await mod.loadStarterCapture();
+    const background = mod.loadRawCapture({ background: true });
+    for (let i = 0; i < 5; i++) await flush();
+    expect(held.length).toBe(4);
+    const now = mod.loadRawCapture();
+    for (let i = 0; i < 5; i++) await flush();
+    // Every remaining shop file is on its way at once.
+    expect(held.length).toBe(SHOPS.length);
+    await releaseAll();
+    await expect(now).resolves.toBe(await background);
+    expect(urls.filter((u) => u === '/catalog/a.json')).toHaveLength(1);
+  });
+});
+
+describe('startup on the website', () => {
+  it('waits only for the starter list, then loads the rest in the background after the page has loaded', async () => {
+    jest.useFakeTimers();
+    const calls: string[] = [];
+    let loaded = false;
+    jest.doMock('../../constants/catalog/live/catalogData', () => ({
+      getRawCaptureSync: () => (loaded ? SAMPLE : []),
+      isRawCaptureLoaded: () => loaded,
+      loadRawCapture: async (opts?: { background?: boolean }) => {
+        calls.push(opts?.background ? 'full (background)' : 'full');
+        loaded = true;
+        return SAMPLE;
+      },
+      loadStarterCapture: async () => {
+        calls.push('starter');
+        return true;
+      },
+      loadShopCapture: async () => {},
+      onPartialCapture: () => () => {},
+      rawCaptureVersion: () => 0,
+    }));
+    let index!: typeof import('@/constants/catalog/live/index');
+    jest.isolateModules(() => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      index = require('../../constants/catalog/live/index');
+    });
+    const w = global as unknown as { window?: unknown; document?: unknown };
+    const hadWindow = 'window' in w;
+    if (!hadWindow) w.window = { addEventListener: () => {} };
+    try {
+      await index.ensureIndexStarted();
+      expect(calls).toEqual(['starter']);
+      expect(index.indexLoadStatus()).toBe('loading');
+      jest.advanceTimersByTime(index.BACKGROUND_LOAD_DELAY_MS + 2500);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(calls).toEqual(['starter', 'full (background)']);
+    } finally {
+      if (!hadWindow) delete w.window;
+      jest.useRealTimers();
+    }
   });
 });
 

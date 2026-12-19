@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConsentBox } from '@/components/ui/ConsentBox';
@@ -31,6 +31,8 @@ const OPTIONS = {
 export function ConsentBanner() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
+  // On a phone it's a slim strip along the bottom, so the page still shows above it.
+  const slim = useWindowDimensions().width < 600;
   const affiliateOn = affiliateLinksEnabled();
   const asks = bannerAsks(affiliateOn, useAffiliateConsent(), useCountConsent());
   const [choosing, setChoosing] = useState(false);
@@ -51,8 +53,8 @@ export function ConsentBanner() {
   const listed = (['count', 'affiliate'] as const).filter((k) => k === 'count' || affiliateOn);
 
   return (
-    <View style={[s.wrap, { paddingBottom: 12 + insets.bottom }]} role="dialog" aria-label="cookies">
-      <View style={s.card}>
+    <View style={[s.wrap, slim && s.wrapSlim, { paddingBottom: (slim ? 0 : 12) + insets.bottom }]} role="dialog" aria-label="cookies">
+      <View style={[s.card, slim && s.cardSlim]}>
         {choosing ? (
           <>
             <Text style={s.title} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -94,7 +96,7 @@ export function ConsentBanner() {
           </>
         ) : (
           <>
-            <Text style={s.text} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            <Text style={[s.text, slim && s.textSlim]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               {asks.affiliate && asks.count ? COPY.both : asks.count ? COPY.count : COPY.affiliate} <InfoLink href="/cookies">more</InfoLink>
             </Text>
             <View style={s.buttons}>
@@ -130,7 +132,10 @@ const makeStyles = (c: Palette) =>
       gap: 12,
       boxShadow: '0 8px 30px rgba(30,27,24,0.18)',
     },
+    wrapSlim: { paddingHorizontal: 0 },
+    cardSlim: { borderRadius: 0, borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: 0, paddingHorizontal: 14, paddingVertical: 10, gap: 8, boxShadow: '0 -4px 18px rgba(30,27,24,0.12)' },
     text: { fontFamily: Fonts.sans, fontSize: 14, lineHeight: 20, color: c.text },
+    textSlim: { fontSize: 12.5, lineHeight: 17 },
     title: { fontFamily: Fonts.sansBold, fontSize: 16, color: c.text },
     menu: { maxHeight: '55vh' as unknown as number },
     menuInner: { gap: 16, paddingVertical: 4 },

@@ -418,6 +418,8 @@ type WardrobeValue = {
   toggle: (product: Product, category?: string) => void;
   /** Put a piece in a wardrobe as well as any it's already in (saving it if needed). */
   addTo: (product: Product, wardrobe: string) => void;
+  /** Picks (or changes) the size of a saved piece, so "buy all" can put it in the cart. */
+  setSize: (id: string, size: string) => void;
   /**
    * Take a piece out of one wardrobe only, leaving it in the others. With
    * `dropIfLast`, a piece that was only in this wardrobe is unsaved instead
@@ -588,6 +590,18 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
     });
   }, [setState]);
 
+  const setSize = useCallback((id: string, size: string) => {
+    setState((s) => {
+      const existing = s.items.find((it) => it.id === id);
+      if (!existing || existing.size === size) return s;
+      const now = Date.now();
+      return {
+        ...s,
+        items: s.items.map((it) => (it.id === id ? { ...it, size, rev: it.rev + 1, updatedAt: now, deviceId: deviceId() } : it)),
+      };
+    });
+  }, [setState]);
+
   const takeOut = useCallback((id: string, wardrobe: string, opts?: { dropIfLast?: boolean }) => {
     const item = stateRef.current.items.find((it) => it.id === id);
     if (!item || !item.wardrobes.some((w) => sameCategory(w, wardrobe))) return;
@@ -732,6 +746,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       isIn: (id, wardrobe) => items.some((it) => it.id === id && inWardrobe(it, wardrobe)),
       toggle,
       addTo,
+      setSize,
       takeOut,
       remove,
       addCategory,
@@ -746,7 +761,7 @@ export function WardrobeProvider({ children }: { children: ReactNode }) {
       syncSnapshot,
       replaceFromSync,
     };
-  }, [state, loaded, undo, toggle, addTo, takeOut, remove, addCategory, renameCategory, removeCategory, undoLast, clearUndo, syncSnapshot, replaceFromSync]);
+  }, [state, loaded, undo, toggle, addTo, setSize, takeOut, remove, addCategory, renameCategory, removeCategory, undoLast, clearUndo, syncSnapshot, replaceFromSync]);
 
   return <WardrobeContext.Provider value={value}>{children}</WardrobeContext.Provider>;
 }

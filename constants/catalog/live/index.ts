@@ -33,8 +33,8 @@
 
 import { isClothingOrShoes } from '@/constants/catalog/categories';
 
-import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture, loadShopCapture, onPartialCapture, rawCaptureVersion } from './catalogData';
-import { SHOPIFY_STORES, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
+import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture, loadShopCapture, loadStarterCapture, onPartialCapture, rawCaptureVersion } from './catalogData';
+import { SHOPIFY_STORES, cleanTitle, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
 
 export type IndexEntry = {
   /** `cur:<domain>:<shopifyId>` — stable across captures and live reads. */
@@ -96,7 +96,7 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
 
   const handle = handleFromUrl(r.url);
   // Some shops put markup in their titles ("<b>DREAM</b> Iris Top"): show the words only.
-  const title = r.name?.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const title = r.name ? cleanTitle(r.name) : undefined;
   // The nightly files leave out `image` when it's just the first of `images`.
   const cover = typeof r.image === 'string' ? r.image : r.images?.[0];
   if (!handle || !title || typeof cover !== 'string' || !cover.startsWith('http')) return undefined;
@@ -247,14 +247,14 @@ onPartialCapture(notifyStatus);
  * only before it can return anything. Rejects if the list couldn't be
  * loaded, after recording the failure so screens can show it.
  */
-export async function ensureIndexLoaded(): Promise<void> {
+export async function ensureIndexLoaded(opts: { background?: boolean } = {}): Promise<void> {
   if (lastAttemptFailed) {
     // A retry: back to "loading" while we try again.
     lastAttemptFailed = false;
     notifyStatus();
   }
   try {
-    await loadRawCapture();
+    await loadRawCapture(opts);
   } catch (e) {
     lastAttemptFailed = true;
     notifyStatus();
@@ -263,6 +263,65 @@ export async function ensureIndexLoaded(): Promise<void> {
   if (cache && cacheIsReal) return; // another caller already finished the rebuild
   indexEntries(); // forces the real rebuild now that the raw data is in hand
   notifyStatus();
+}
+
+/**
+ * What app startup waits for. On the website that's only the small starter
+ * file — enough for the home page's first screen — and the rest of the list
+ * follows in the background once the page has settled
+ * (`scheduleFullIndexLoad`), or straight away if something needs it first
+ * (`requestFullIndex`). Native, and a website whose starter file can't be
+ * read, load the whole list as before.
+ */
+export async function ensureIndexStarted(): Promise<void> {
+  if (!fullWanted && !isRawCaptureLoaded() && (await loadStarterCapture())) {
+    scheduleFullIndexLoad();
+    return;
+  }
+  await ensureIndexLoaded();
+}
+
+let fullWanted = false;
+
+/** From now on, startup (and a retry of it) loads the whole list rather than only the starter. */
+export function wantFullIndex(): void {
+  fullWanted = true;
+}
+
+/** How long after the page has loaded the rest of the list starts, so the first screen's photos go first. */
+export const BACKGROUND_LOAD_DELAY_MS = 2500;
+let scheduled = false;
+
+/**
+ * Starts the rest of the list once the first screen is done: after the
+ * page's own load event, a short pause, and an idle moment. Fetched gently
+ * (a few low-priority files at a time); `requestFullIndex` hurries it.
+ */
+export function scheduleFullIndexLoad(): void {
+  if (scheduled || isRawCaptureLoaded() || typeof window === 'undefined') return;
+  scheduled = true;
+  const start = () => {
+    void ensureIndexLoaded({ background: true }).catch(() => {});
+  };
+  const whenIdle = () => {
+    const idle = (window as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    if (idle) idle(start, { timeout: 2000 });
+    else start();
+  };
+  const afterLoad = () => setTimeout(whenIdle, BACKGROUND_LOAD_DELAY_MS);
+  if (typeof document === 'undefined' || document.readyState === 'complete') afterLoad();
+  else window.addEventListener('load', afterLoad, { once: true });
+}
+
+/**
+ * Something on screen needs the whole list now (a search, a shop page, a
+ * story's pieces): load it at full speed, or hurry the background load.
+ * Never throws; a failure shows as `indexLoadStatus() === 'failed'`.
+ */
+export function requestFullIndex(): Promise<void> {
+  fullWanted = true;
+  if (isRawCaptureLoaded()) return Promise.resolve();
+  return ensureIndexLoaded().catch(() => {});
 }
 
 /** Test seam: forget a recorded failure. */
