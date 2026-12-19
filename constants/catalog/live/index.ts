@@ -34,7 +34,7 @@
 import { isClothingOrShoes } from '@/constants/catalog/categories';
 
 import { getRawCaptureSync, isRawCaptureLoaded, loadRawCapture, loadShopCapture, loadStarterCapture, onPartialCapture, rawCaptureVersion } from './catalogData';
-import { SHOPIFY_STORES, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
+import { SHOPIFY_STORES, cleanTitle, handleFromUrl, storeBase, type ShopifyStore } from './shopify';
 
 export type IndexEntry = {
   /** `cur:<domain>:<shopifyId>` — stable across captures and live reads. */
@@ -96,7 +96,7 @@ export function toEntry(r: RawCapture): IndexEntry | undefined {
 
   const handle = handleFromUrl(r.url);
   // Some shops put markup in their titles ("<b>DREAM</b> Iris Top"): show the words only.
-  const title = r.name?.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  const title = r.name ? cleanTitle(r.name) : undefined;
   // The nightly files leave out `image` when it's just the first of `images`.
   const cover = typeof r.image === 'string' ? r.image : r.images?.[0];
   if (!handle || !title || typeof cover !== 'string' || !cover.startsWith('http')) return undefined;

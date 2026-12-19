@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandMark } from '@/components/BrandMark';
 import { ErrorScreen } from '@/components/ErrorScreen';
-import { BackIcon, BagIcon, CheckIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
+import { BackIcon, BagIcon, CheckIcon, ExternalIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Skeleton } from '@/components/motion/Skeleton';
 import { Gallery, SwipeGallery, thumbsWidth } from '@/components/product/Gallery';
 import { PieceRail } from '@/components/product/PieceRail';
@@ -17,6 +17,8 @@ import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
 import { LOGO_BAR_H } from '@/components/web/LogoBar';
 import { track } from '@/constants/analytics';
+import { returnsFor } from '@/constants/shopReturns';
+import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
 import { fitCues } from '@/constants/fit/descriptionCues';
@@ -159,6 +161,22 @@ export default function ListingScreen() {
   // in the shop's cart. With no size picked it saves the piece alone.
   const toggleSave = () => listing && saveToWardrobe(pickedSize ? { ...listing, size: pickedSize } : listing);
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  // Buy opens this piece on the shop's own site, in the size picked here when
+  // there is one, and the shopper pays the shop there. Shroo takes no money.
+  const returns = listing ? returnsFor(listing.storeId) : undefined;
+  const pickedVariant = pickedSize ? listing?.variantIdsBySize?.[pickedSize] : undefined;
+  const buyUrl = listing && isValidHttpUrl(listing.productUrl)
+    ? pickedVariant
+      ? `${listing.productUrl}${listing.productUrl.includes('?') ? '&' : '?'}variant=${pickedVariant}`
+      : listing.productUrl
+    : undefined;
+  const buy = () =>
+    listing &&
+    openExternal(buyUrl, {
+      label: listing.title,
+      track: { kind: 'buy', shop: listing.brand, valueMinor: listing.priceMinor },
+    });
 
   // The buy bar slides in once the buy button itself has scrolled away
   // (`buyEdge`: how far down the page that is — measured, not guessed).
@@ -440,7 +458,7 @@ export default function ListingScreen() {
             </View>
             <Text style={s.sizeNote}>
               {pickedSize
-                ? `${shortSize(pickedSize)} is saved with it, and goes straight into ${listing.brand}’s checkout when you buy.`
+                ? `${shortSize(pickedSize)} is picked for you when you buy, and saved with it in your wardrobe.`
                 : suggestedSize
                   ? 'the red dot is your size. crossed-out sizes are sold out.'
                   : sortedSizes.some((o) => o.state === 'sold-out')
@@ -460,10 +478,21 @@ export default function ListingScreen() {
           onLayout={(e) => {
             buyEdge.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height + 90;
           }}>
+          {buyUrl && (
+            <Button
+              label={`buy from ${listing.brand}`}
+              onPress={buy}
+              size="lg"
+              full
+              trailing={(color) => <ExternalIcon size={18} color={color} weight={2} />}
+              accessibilityLabel={`buy from ${listing.brand}`}
+              accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`}
+            />
+          )}
           <Button
             label={saved ? 'in your wardrobe' : 'add to wardrobe'}
             onPress={toggleSave}
-            variant={saved ? 'outline' : undefined}
+            variant="outline"
             size="lg"
             full
             icon={(color) => (
@@ -484,7 +513,24 @@ export default function ListingScreen() {
         </View>
         <View style={s.promise}>
           <BagIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>delivery and returns are {listing.brand}’s, shown at their checkout</Text>
+          <Text style={s.promiseText}>
+            {listing.brand} posts it to you. delivery cost shows at their checkout.
+          </Text>
+        </View>
+        <View style={s.promise}>
+          <CheckIcon size={18} color={Brand.red} />
+          <Text style={s.promiseText}>
+            {returns ? (
+              <>
+                returns: {returns.line}.{' '}
+                <Text style={s.promiseLink} accessibilityRole="link" onPress={() => openExternal(returns.source, { label: `${listing.brand}’s returns policy` })}>
+                  their policy
+                </Text>
+              </>
+            ) : (
+              `returns and refunds are with ${listing.brand}, under their own policy.`
+            )}
+          </Text>
         </View>
         {affiliateOn && <Text style={s.promiseText}>shroo may earn a small commission if you buy. you pay the same.</Text>}
       </View>
@@ -542,8 +588,8 @@ export default function ListingScreen() {
         )}
         <Accordion title="buying through shroo">
           <Text style={s.paragraph}>
-            add pieces from any shop to your wardrobe, then buy them all from there. each shop’s own checkout opens with your sizes in, and you pay
-            each shop directly, shroo never sees the payment. delivery, returns and your order all stay with {listing.brand}.
+            buy opens this piece on {listing.brand}’s own site, and you pay them there. to buy from several shops at once, add pieces to your
+            wardrobe and check out from there. shroo never sees the payment. delivery, returns and your order all stay with {listing.brand}.
           </Text>
         </Accordion>
         <View style={s.foldsEnd} />
@@ -613,11 +659,20 @@ export default function ListingScreen() {
           <Button
             label={saved ? 'in your wardrobe' : 'add to wardrobe'}
             onPress={toggleSave}
-            variant={saved ? 'outline' : undefined}
+            variant="outline"
             icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
             accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
             style={s.centered}
           />
+          {buyUrl && (
+            <Button
+              label={`buy from ${listing.brand}`}
+              onPress={buy}
+              trailing={(color) => <ExternalIcon size={16} color={color} weight={2} />}
+              accessibilityLabel={`buy from ${listing.brand}`}
+              style={s.centered}
+            />
+          )}
         </BuyBar>
       ) : (
         <SafeAreaView style={s.footer} edges={['bottom']}>
@@ -633,15 +688,36 @@ export default function ListingScreen() {
               )}
             </View>
           ) : null}
+          <Pressable
+            onPress={toggleSave}
+            accessibilityRole="button"
+            accessibilityState={{ selected: saved }}
+            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
+            style={({ pressed }) => [s.saveRound, saved && s.saveRoundOn, pressed && s.pressed]}>
+            <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
+              <WardrobeIcon size={22} color={Brand.red} filled={saved} />
+            </View>
+          </Pressable>
           <View style={{ flex: 1 }}>
-            <Button
-              label={saved ? 'in your wardrobe' : 'add to wardrobe'}
-              onPress={toggleSave}
-              variant={saved ? 'outline' : undefined}
-              full
-              icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
-              accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-            />
+            {buyUrl ? (
+              <Button
+                label={`buy from ${listing.brand}`}
+                onPress={buy}
+                full
+                trailing={(color) => <ExternalIcon size={16} color={color} weight={2} />}
+                accessibilityLabel={`buy from ${listing.brand}`}
+                accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`}
+              />
+            ) : (
+              <Button
+                label={saved ? 'in your wardrobe' : 'add to wardrobe'}
+                onPress={toggleSave}
+                variant={saved ? 'outline' : undefined}
+                full
+                icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
+                accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
+              />
+            )}
           </View>
         </SafeAreaView>
       )}
@@ -702,6 +778,9 @@ const makeStyles = (c: Palette) =>
     grow: { flex: 1 },
     centered: { alignSelf: 'center' },
     pressed: { transform: [{ scale: 0.95 }] },
+    saveRound: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
+    saveRoundOn: { backgroundColor: c.accentSoft },
+    promiseLink: { color: Brand.red, textDecorationLine: 'underline' },
     underline: { textDecorationLine: 'underline' },
     strike: { textDecorationLine: 'line-through' },
 
