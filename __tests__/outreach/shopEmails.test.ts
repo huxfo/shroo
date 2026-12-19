@@ -63,8 +63,8 @@ test('the email names the shop, links its page and escapes its name', () => {
   expect(e.text).toContain('https://shroo.uk/shops/busby-and-fox');
   expect(e.from).toBe('Sam from shroo <contact@shroo.uk>');
   expect(e.replyTo).toBe('contact@shroo.uk');
-  expect(e.html).toContain('quick call');
-  expect(e.text).toContain('quick call');
+  expect(e.html).toContain('Google Meet call');
+  expect(e.text).toContain('Google Meet call');
 });
 
 test('a batch sends each shop once, and a failed one is retried next time', async () => {
