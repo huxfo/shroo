@@ -117,6 +117,7 @@ export function shopListedEmail(shop: { id: string; name: string }): Omit<Email,
     </td></tr></table>
     ${p(`<b>Rather not?</b> Just reply “take us off” and you’ll be gone within a day, no questions asked.`)}
     ${p(`Prices and stock are checked live with your shop each time someone opens a piece, so Shroo never shows a price you don’t charge. Orders from Shroo show “shroo” as their source in your Shopify, so you can see what it sends you. If you run an affiliate programme I’m happy to join it, but it’s not a condition of being listed.`)}
+    ${p(`<b>Rather talk it through?</b> I’d be glad to have a quick call. Just reply with a time that suits you and the best number to reach you on.`)}
     ${p('Thanks for what you do.')}
     ${p('Sam<br><span style="color:#7E7870;">Shroo · <a href="https://shroo.uk/" style="color:#7E7870;">shroo.uk</a> · <a href="mailto:contact@shroo.uk" style="color:#7E7870;">contact@shroo.uk</a></span>')}
   </td></tr>
@@ -138,6 +139,8 @@ ${shop.name} is already on Shroo. I listed your pieces from your public shop fee
 - Rather not? Just reply "take us off" and you'll be gone within a day, no questions asked.
 
 Prices and stock are checked live with your shop each time someone opens a piece, so Shroo never shows a price you don't charge. Orders from Shroo show "shroo" as their source in your Shopify, so you can see what it sends you. If you run an affiliate programme I'm happy to join it, but it's not a condition of being listed.
+
+Rather talk it through? I'd be glad to have a quick call. Just reply with a time that suits you and the best number to reach you on.
 
 Thanks for what you do.
 
