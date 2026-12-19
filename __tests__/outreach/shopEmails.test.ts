@@ -61,8 +61,8 @@ test('the email names the shop, links its page and escapes its name', () => {
   expect(e.html).toContain('Hi Busby &amp; Fox team,');
   expect(e.html).toContain('https://shroo.uk/shops/busby-and-fox');
   expect(e.text).toContain('https://shroo.uk/shops/busby-and-fox');
-  expect(e.from).toBe('Sam from shroo <contact@shroo.uk>');
-  expect(e.replyTo).toBe('contact@shroo.uk');
+  expect(e.from).toBe('Sam from shroo <sam@shroo.uk>');
+  expect(e.replyTo).toBe('sam@shroo.uk');
   expect(e.html).toContain('Google Meet call');
   expect(e.text).toContain('Google Meet call');
 });
@@ -75,8 +75,8 @@ test('a batch sends each shop once, and a failed one is retried next time', asyn
   const first = await sendBatch(env, db, 1, noWait);
   expect(first.sent).toHaveLength(batch1.length - 1);
   expect(first.failed).toEqual([batch1[1].name]);
-  expect(mails[0].from).toBe('Sam from shroo <contact@shroo.uk>');
-  expect(mails[0].reply_to).toBe('contact@shroo.uk');
+  expect(mails[0].from).toBe('Sam from shroo <sam@shroo.uk>');
+  expect(mails[0].reply_to).toBe('sam@shroo.uk');
 
   failFor = null;
   mails = [];

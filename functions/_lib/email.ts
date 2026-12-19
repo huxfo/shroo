@@ -83,8 +83,11 @@ export function signInCodeEmail(code: string, isFirstTime: boolean): Omit<Email,
   return { subject: `Your shroo code: ${code}`, html, text };
 }
 
-/** The shop emails come from Sam by name; replies go to contact@shroo.uk, which reaches him. */
-export const SHOP_EMAIL_FROM = 'Sam from shroo <contact@shroo.uk>';
+/**
+ * The shop emails come from Sam by name, from sam@shroo.uk, and replies go
+ * there too. sam@shroo.uk needs a Cloudflare Email Routing rule to Sam's inbox.
+ */
+export const SHOP_EMAIL_FROM = 'Sam from shroo <sam@shroo.uk>';
 
 /**
  * The "you're listed" email to a shop already on Shroo: same look as the
@@ -119,7 +122,7 @@ export function shopListedEmail(shop: { id: string; name: string }): Omit<Email,
     ${p(`Prices and stock are checked live with your shop each time someone opens a piece, so Shroo never shows a price you don’t charge. Orders from Shroo show “shroo” as their source in your Shopify, so you can see what it sends you. If you run an affiliate programme I’m happy to join it, but it’s not a condition of being listed.`)}
     ${p(`<b>Rather talk it through?</b> I’d be glad to have a quick Google Meet call. Just reply with a time that suits you and I’ll send you a link.`)}
     ${p('Thanks for what you do.')}
-    ${p('Sam<br><span style="color:#7E7870;">Shroo · <a href="https://shroo.uk/" style="color:#7E7870;">shroo.uk</a> · <a href="mailto:contact@shroo.uk" style="color:#7E7870;">contact@shroo.uk</a></span>')}
+    ${p('Sam<br><span style="color:#7E7870;">Shroo · <a href="https://shroo.uk/" style="color:#7E7870;">shroo.uk</a> · <a href="mailto:sam@shroo.uk" style="color:#7E7870;">sam@shroo.uk</a></span>')}
   </td></tr>
   <tr><td style="padding:20px 4px 0 4px;font-size:12px;line-height:18px;color:#8A847C;">
     Shroo · Manchester, UK · <a href="https://shroo.uk/" style="color:#8A847C;">shroo.uk</a> · <a href="https://shroo.uk/privacy" style="color:#8A847C;">Privacy</a>
@@ -145,6 +148,6 @@ Rather talk it through? I'd be glad to have a quick Google Meet call. Just reply
 Thanks for what you do.
 
 Sam
-Shroo · shroo.uk · contact@shroo.uk`;
-  return { subject, html, text, from: SHOP_EMAIL_FROM, replyTo: 'contact@shroo.uk' };
+Shroo · shroo.uk · sam@shroo.uk`;
+  return { subject, html, text, from: SHOP_EMAIL_FROM, replyTo: 'sam@shroo.uk' };
 }

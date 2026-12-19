@@ -74,7 +74,7 @@ function overview(sent: Map<string, number>, now: number, message = ''): string 
   const when = (t: number) => new Date(t).toLocaleString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const parts = [message ? `<div class="note">${message}</div>` : ''];
   parts.push(
-    `<p>The "you're listed" email, from <b>Sam from shroo &lt;contact@shroo.uk&gt;</b>. Replies go to contact@shroo.uk. Each shop is emailed once at most. Sent today: ${sentToday(sent, now)} of ${DAILY_SHOP_EMAIL_CAP} (Resend's free plan allows 100 a day, the rest is kept for sign-in codes).</p>`,
+    `<p>The "you're listed" email, from <b>Sam from shroo &lt;sam@shroo.uk&gt;</b>. Replies go to sam@shroo.uk. Each shop is emailed once at most. Sent today: ${sentToday(sent, now)} of ${DAILY_SHOP_EMAIL_CAP} (Resend's free plan allows 100 a day, the rest is kept for sign-in codes).</p>`,
     `<form method="post" class="note"><b>Send one test to yourself first</b><br><span class="muted">Goes to the address you type, with "[test]" in the subject. Doesn't count as sent to the shop.</span><br><br>
 <input type="hidden" name="action" value="test"><input type="email" name="to" placeholder="your email" required> <button type="submit">send test</button></form>`,
   );
