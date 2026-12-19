@@ -88,6 +88,12 @@ export const SCHEMA = [
     expires_at INTEGER NOT NULL
   )`,
   `CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id)`,
+  // "You're listed" emails sent to shops from /api/admin/shop-emails: one row per shop, so none gets two.
+  `CREATE TABLE IF NOT EXISTS shop_emails_sent (
+    shop_id TEXT PRIMARY KEY,
+    email TEXT NOT NULL,
+    sent_at INTEGER NOT NULL
+  )`,
   // Anonymous daily counters for the stats page (`functions/_lib/stats.ts`).
   ...STATS_SCHEMA,
 ];
