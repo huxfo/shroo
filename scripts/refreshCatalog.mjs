@@ -76,13 +76,16 @@ export function toEntry(p, store) {
   const prices = variants.map((v) => Number(v.price)).filter((n) => n > 0);
   const compare = variants.map((v) => Number(v.compare_at_price)).filter((n) => n > 0);
   const price = prices.length ? Math.min(...prices) : undefined;
+  // No price above £0: a free gift, an event or a placeholder, not a piece to buy.
+  if (price === undefined) return null;
   const was = compare.length && price !== undefined && Math.max(...compare) > price ? Math.max(...compare) : undefined;
   // 'women', 'men', 'unisex' (tagged for both), or nothing — see constants/catalog/live/gender.ts.
   const gender = genderFromTags(p.product_type, p.tags);
   return {
     id: `${store.domain}:${p.id}`,
     brand: store.brand,
-    name: p.title.trim(),
+    // Words only: some shops put markup in titles ("<b>DREAM</b> Amelie Dress").
+    name: p.title.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(),
     url: `${storeBase(store)}/products/${p.handle}`,
     images,
     type: p.product_type || null,

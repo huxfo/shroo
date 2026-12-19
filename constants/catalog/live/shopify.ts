@@ -112,6 +112,15 @@ function toOptions(raw: unknown): RawOption[] {
     .filter((o) => o.name);
 }
 
+/**
+ * A shop's product name as words only: some shops put markup in their titles
+ * ("<b>DREAM</b> Amelie Open Back Midi Dress"), which would otherwise show
+ * on screen as code.
+ */
+export function cleanTitle(raw: unknown): string {
+  return String(raw ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 /** A `products.json` entry — prices are decimal strings, images are objects. */
 export function toRawFromList(p: any): RawProduct | undefined {
   if (!p || typeof p.handle !== 'string' || typeof p.title !== 'string') return undefined;
@@ -138,7 +147,7 @@ export function toRawFromList(p: any): RawProduct | undefined {
   return {
     shopifyId: Number(p.id),
     handle: p.handle,
-    title: String(p.title).trim(),
+    title: cleanTitle(p.title),
     productType: typeof p.product_type === 'string' && p.product_type.trim() ? p.product_type.trim() : undefined,
     descriptionHtml: typeof p.body_html === 'string' ? p.body_html : undefined,
     options: toOptions(p.options),
@@ -173,7 +182,7 @@ export function toRawFromDetail(p: any): RawProduct | undefined {
   return {
     shopifyId: Number(p.id),
     handle: p.handle,
-    title: String(p.title).trim(),
+    title: cleanTitle(p.title),
     productType: typeof p.type === 'string' && p.type.trim() ? p.type.trim() : undefined,
     descriptionHtml: typeof p.description === 'string' ? p.description : undefined,
     options: toOptions(p.options),
@@ -356,11 +365,13 @@ export function materialOf(raw: RawProduct): string | undefined {
  * question to even ask.
  */
 export function priceOf(raw: RawProduct): { priceMinor: number; wasPriceMinor?: number } | undefined {
-  const pool = raw.variants.filter((v) => v.available);
-  const from = (pool.length ? pool : raw.variants).map((v) => v.price);
+  // A £0 variant is a free gift or a placeholder, never something to sell.
+  const paid = raw.variants.filter((v) => v.price > 0);
+  const pool = paid.filter((v) => v.available);
+  const from = (pool.length ? pool : paid).map((v) => v.price);
   if (from.length === 0) return undefined;
   const priceMinor = Math.min(...from);
-  const compares = (pool.length ? pool : raw.variants)
+  const compares = (pool.length ? pool : paid)
     .map((v) => v.compareAtPrice)
     .filter((n): n is number => n !== undefined && n > priceMinor);
   return { priceMinor, wasPriceMinor: compares.length ? Math.max(...compares) : undefined };
