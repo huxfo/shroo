@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CloseIcon } from '@/components/icons/ShrooIcons';
-import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
+import { WordLink } from '@/components/grid/Grid';
+import { Dur, Ease, enter } from '@/constants/motion';
+import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
@@ -44,14 +44,9 @@ export function Sheet({ title, note, onClose, children }: { title: string; note?
                 </Text>
               )}
             </View>
-            <Pressable
-              hitSlop={10}
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="close"
-              style={({ hovered }) => [s.close, transition('background-color', Dur.fast), hovered && s.closeHover]}>
-              <CloseIcon size={18} color={Brand.red} weight={2.2} />
-            </Pressable>
+            <WordLink role="button" onPress={onClose}>
+              close
+            </WordLink>
           </View>
           {children}
         </View>
@@ -65,13 +60,11 @@ const makeStyles = (c: Palette) =>
     backdrop: { flex: 1, backgroundColor: c.scrim },
     backdropWide: { alignItems: 'center', justifyContent: 'center', padding: 24 },
     backdropNarrow: { justifyContent: 'flex-end' },
-    card: { backgroundColor: c.card, paddingTop: 22, paddingHorizontal: 22, boxShadow: '0 24px 60px rgba(30,27,24,0.26)' },
-    cardWide: { width: '100%', maxWidth: 440, maxHeight: '84%', borderRadius: 22, paddingBottom: 22 },
-    cardNarrow: { maxHeight: '86%', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
-    head: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 14 },
-    headWords: { flex: 1, gap: 4 },
-    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text },
-    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
-    close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft, ...web({ cursor: 'pointer' }) },
-    closeHover: { backgroundColor: c.bgSunk },
+    card: { backgroundColor: c.card, paddingTop: 20, paddingHorizontal: 20 },
+    cardWide: { width: '100%', maxWidth: 440, maxHeight: '84%', paddingBottom: 20 },
+    cardNarrow: { maxHeight: '86%' },
+    head: { flexDirection: 'row', alignItems: 'flex-start', gap: 20, marginBottom: 20, borderTopWidth: 2, borderTopColor: c.text, paddingTop: 10 },
+    headWords: { flex: 1 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { GUTTER } from '@/components/grid/Grid';
 import { SearchBody } from '@/components/search/SearchBody';
 import { useClose } from '@/components/ui/SheetPage';
 import type { Palette } from '@/constants/theme';
@@ -30,7 +31,7 @@ export default function SearchScreen() {
   return (
     <SafeAreaView style={s.screen} edges={Platform.OS === 'web' ? [] : ['top', 'bottom']}>
       <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <View style={[s.inner, { paddingHorizontal: wide ? 48 : 16 }]}>
+        <View style={s.inner}>
           <SearchBody wide={wide} showDetails onClose={close} onRan={() => router.replace('/')} />
         </View>
       </KeyboardAvoidingView>
@@ -42,5 +43,5 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
     flex: { flex: 1 },
-    inner: { flex: 1, minHeight: 0, width: '100%', maxWidth: 1112, alignSelf: 'center' },
+    inner: { flex: 1, minHeight: 0, paddingHorizontal: GUTTER },
   });

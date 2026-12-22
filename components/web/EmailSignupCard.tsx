@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon } from '@/components/icons/ShrooIcons';
+import { Words } from '@/components/grid/Grid';
+import { Section } from '@/components/grid/Page';
 import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
@@ -19,7 +20,7 @@ import { SUBSCRIBER_CONSENT } from '@/functions/_lib/forms';
  * home page's last band and the pre-launch page; `source` records which, so
  * Sam can see what's working.
  */
-export function EmailSignupCard({ source, title = 'hear about new shops first', intro }: { source: string; title?: string; intro?: string }) {
+export function EmailSignupCard({ source, title = 'hear about new shops first' }: { source: string; title?: string }) {
   const s = useThemedStyles(makeStyles);
   const [email, setEmail] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -43,21 +44,19 @@ export function EmailSignupCard({ source, title = 'hear about new shops first', 
 
   if (status === 'done') {
     return (
-      <View style={[s.card, s.done]} accessible accessibilityRole="text" accessibilityLabel="you're on the list. we'll email you when there's something worth telling you.">
-        <View style={s.tick}>
-          <CheckIcon size={20} color={Brand.offWhite} weight={2.6} />
+      <Section title={title}>
+        <View accessible accessibilityRole="text" accessibilityLabel="you're on the list. we'll email you when there's something worth telling you.">
+          <Words bold>you’re on the list{firstName.trim() ? `, ${firstName.trim()}` : ''}.</Words>
+          <Words>we’ll email you when there’s something worth telling you.</Words>
         </View>
-        <Text style={s.doneText}>you’re on the list{firstName.trim() ? `, ${firstName.trim()}` : ''}. we’ll email you when there’s something worth telling you.</Text>
-      </View>
+      </Section>
     );
   }
 
   const fieldError = (f: string) => (error?.field === f ? error.text : undefined);
 
   return (
-    <View style={s.card}>
-      <Text style={s.title}>{title}</Text>
-      {!!intro && <Text style={s.intro}>{intro}</Text>}
+    <Section title={title}>
       <TextField
         label="email"
         value={email}
@@ -82,24 +81,17 @@ export function EmailSignupCard({ source, title = 'hear about new shops first', 
           {error.text}
         </Text>
       )}
-      <Button label={status === 'busy' ? 'sending…' : 'sign me up'} onPress={submit} disabled={status === 'busy'} arrow accessibilityLabel="sign up for emails" />
-      <Text style={s.fine}>
+      <Button size="lg" full label={status === 'busy' ? 'sending…' : 'sign me up'} onPress={submit} disabled={status === 'busy'} accessibilityLabel="sign up for emails" />
+      <Words>
         we only use this to email you about shroo, never sell it, and you can leave whenever you like. <InfoLink href="/privacy">how we look after it</InfoLink>
-      </Text>
-    </View>
+      </Words>
+    </Section>
   );
 }
 
-const makeStyles = (c: Palette) =>
+const makeStyles = (_: Palette) =>
   StyleSheet.create({
-    card: { gap: 16, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', width: '100%', maxWidth: 640 },
-    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    intro: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: -6 },
-    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-    half: { flex: 1, minWidth: 200 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+    half: { flex: 1, minWidth: 160 },
     error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: Brand.red },
-    fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
-    done: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    doneText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, lineHeight: 20 },
   });

@@ -3,27 +3,24 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
-import { ArrowIcon, ExternalIcon, LockIcon, PlayIcon, PlusIcon, TrashIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
-import { CountUp } from '@/components/motion/CountUp';
+import { ExternalIcon, PlayIcon, TrashIcon } from '@/components/icons/ShrooIcons';
+import { Col, GUTTER, Row, WordLink, Words } from '@/components/grid/Grid';
+import { PageHead, Sections } from '@/components/grid/Page';
 import { HoverZoom } from '@/components/motion/HoverZoom';
-import { Reveal } from '@/components/motion/Reveal';
 import { ProductImage } from '@/components/ProductImage';
-import { AccountLink } from '@/components/profile/AccountLink';
-import { FitCard } from '@/components/profile/FitCard';
 import { SiteFooter } from '@/components/SiteFooter';
 import { TileVideo } from '@/components/TileVideo';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
-import { Kicker } from '@/components/ui/Kicker';
 import { openExternal } from '@/constants/links';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
+import { useAccount } from '@/contexts/AuthContext';
 import { useProfile, type ProfilePost } from '@/contexts/ProfileContext';
+import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useGridColumns, useIsWideWeb } from '@/hooks/useResponsive';
-
-const PAGE_MAX = 1240;
 
 function h(s: string): number {
   let x = 0;
@@ -34,10 +31,10 @@ function h(s: string): number {
 /**
  * Your profile — three things about you, then the clothes you own.
  *
- *   - **your fit** (`FitCard`): the sizes that filter the shop. First and
- *     biggest, because it's the one thing here that changes what you see.
+ *   - **your sizes**: the ones that filter the shop, first because they're the
+ *     one thing here that changes what you see.
  *   - **your wardrobe**: how much you've saved, and the way to it.
- *   - **account** (`AccountLink`): exporting and erasing your data.
+ *   - **account**: signing in, exporting and erasing your data.
  *
  * Below them, "what you own": a private record of pieces you've actually
  * bought, as a wall of photos. A piece opens at its shop; the bin on it asks
@@ -51,13 +48,21 @@ export default function PersonalProfile() {
   const { width: windowW } = useWindowDimensions();
   const { posts, removePost } = useProfile();
   const { items, categories } = useWardrobe();
+  const { sizes } = useStylePreferences();
+  const account = useAccount();
+  const signedIn = account.status === 'authenticated';
+  const facts = [
+    (sizes.letter || sizes.uk) && `clothes ${[sizes.letter, sizes.uk && `uk ${sizes.uk}`].filter(Boolean).join(', ')}`,
+    sizes.jeansWaist && `jeans ${sizes.jeansLeg ? `${sizes.jeansWaist}/${sizes.jeansLeg}` : `waist ${sizes.jeansWaist}`}`,
+    sizes.shoe && `shoes uk ${sizes.shoe}`,
+  ].filter((f): f is string => !!f);
   // The one piece whose bin has been pressed, waiting on "remove?".
   const [asking, setAsking] = useState<string | null>(null);
 
-  const pad = wide ? 48 : 20;
+  const pad = GUTTER;
   const cols = useGridColumns(2, 5);
-  const gap = wide ? 16 : 10;
-  const inner = Math.min(windowW, PAGE_MAX) - pad * 2;
+  const gap = GUTTER;
+  const inner = windowW - pad * 2;
   const colW = (inner - gap * (cols - 1)) / cols;
 
   const columns: ProfilePost[][] = Array.from({ length: cols }, () => []);
@@ -65,80 +70,51 @@ export default function PersonalProfile() {
 
   const add = () => router.push('/profile-add');
 
+  // Three things about you, a third of the page each.
+  const about = [
+    <Col key="sizes" span={2} rule>
+      <WordLink bold onPress={() => router.push('/style')}>
+        your sizes
+      </WordLink>
+      {facts.length ? facts.map((f) => <Words key={f}>{f}</Words>) : <Words>tap the sizes you usually wear. every piece then shows whether yours is in stock.</Words>}
+    </Col>,
+    <Col key="wardrobe" span={2} rule>
+      <WordLink bold onPress={() => router.push('/wardrobe')}>
+        your wardrobe
+      </WordLink>
+      <Words>
+        {items.length === 0
+          ? 'nothing saved yet, tap save on anything you like.'
+          : `${items.length} ${items.length === 1 ? 'piece' : 'pieces'} saved${categories.length ? ` across ${categories.length} ${categories.length === 1 ? 'wardrobe' : 'wardrobes'}` : ''}.`}
+      </Words>
+    </Col>,
+    <Col key="account" span={2} rule>
+      <WordLink bold onPress={() => router.push('/account')} hint="opens account settings">
+        {signedIn ? (account.email ?? 'account') : account.configured ? 'sign in' : 'account and data'}
+      </WordLink>
+      <Words>{signedIn ? 'your wardrobes are saved to your profile, on any device.' : account.configured ? 'keep your wardrobes on any device. we email you a code, no password.' : 'export a copy of everything you’ve saved, or erase it from this device.'}</Words>
+    </Col>,
+  ];
+
   return (
     <ScrollView style={s.screen} showsVerticalScrollIndicator={false}>
-      <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 56 : 28 }]}>
-        <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
-          <Kicker>your profile</Kicker>
-          <Display size={TextSize.large} color={Brand.red} style={s.title}>
-            your closet
-          </Display>
-          <View style={s.statRow}>
-            <LockIcon size={15} color={c.textDim} weight={2} />
-            <Text style={s.stat}>
-              {posts.length} {posts.length === 1 ? 'piece' : 'pieces'} · only on this device
-            </Text>
-          </View>
-        </View>
-
-        {/* Fit comes first — it's the thing that actually changes what you see
-            in the feed, so it shouldn't be a line buried under account chrome. */}
-        <View style={[s.dash, wide && s.dashWide, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 140)]}>
-          <FitCard style={wide && s.dashFit} />
-          <Pressable
-            style={({ hovered, pressed }) => [s.card, wide && s.dashSide, transition('transform, box-shadow', Dur.base, Ease.out), hovered && s.cardHover, pressed && s.cardPressed]}
-            onPress={() => router.push('/wardrobe')}
-            accessibilityRole="button"
-            accessibilityLabel={`your wardrobe, ${items.length} ${items.length === 1 ? 'thing' : 'things'} saved. opens your wardrobes`}>
-            {({ hovered }) => (
-              <>
-                <View style={s.labelRow}>
-                  <WardrobeIcon size={17} color={Brand.red} weight={2} />
-                  <Text style={s.label} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                    your wardrobe
-                  </Text>
-                  <View style={[transition('transform', Dur.base, Ease.out), hovered && s.arrowGo]}>
-                    <ArrowIcon size={16} color={Brand.red} weight={2.2} />
-                  </View>
-                </View>
-                <CountUp value={items.length} ms={900} style={s.bigNumber} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
-                <Text style={s.cardSub}>
-                  {items.length === 0
-                    ? 'nothing saved yet, tap the hanger on anything you like.'
-                    : `${items.length === 1 ? 'thing' : 'things'} saved${categories.length ? ` across ${categories.length} ${categories.length === 1 ? 'wardrobe' : 'wardrobes'}` : ''}.`}
-                </Text>
-              </>
-            )}
-          </Pressable>
-          <AccountLink style={wide && s.dashSide} />
-        </View>
-
+      <PageHead title="your closet" intro={posts.length ? `${posts.length} ${posts.length === 1 ? 'piece' : 'pieces'} you own, only on this device.` : signedIn ? 'saved to your profile.' : 'only on this device.'} />
+      <Sections>{wide ? <Row>{about}</Row> : about.map((x) => <Row key={x.key}>{x}</Row>)}</Sections>
+      <View style={[s.page, { paddingHorizontal: pad }]}>
         {/* Hidden until it's finished (Sam, 9 Dec 2026): only shows once something's been added. */}
         {posts.length > 0 && (
         <View style={s.section}>
           <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
             <View style={s.sectionWords}>
-              <Kicker>bought and kept</Kicker>
               <Display size={TextSize.medium} color={c.text} style={s.sectionTitle}>
                 what you own
               </Display>
             </View>
             {posts.length > 0 && (
-              <Button label="add a piece" onPress={add} full={!wide} icon={(color) => <PlusIcon size={17} color={color} weight={2.2} />} accessibilityLabel="add a piece" />
+              <Button label="add a piece" onPress={add} full={!wide} accessibilityLabel="add a piece" />
             )}
           </View>
 
-          {posts.length === 0 ? (
-            <Reveal style={s.empty}>
-              <View style={s.emptyMark}>
-                <WardrobeIcon size={28} color={Brand.red} />
-              </View>
-              <Text style={s.emptyText}>
-                keep a private record of what you’ve bought and where, photo or a quick outfit video, plus the link back to the shop. just for you.
-              </Text>
-              <Button label="add a piece" onPress={add} icon={(color) => <PlusIcon size={17} color={color} weight={2.2} />} style={s.centre} accessibilityLabel="add a piece" />
-            </Reveal>
-          ) : (
             <View style={[s.masonry, { gap }]}>
               {columns.map((col, ci) => (
                 <View key={ci} style={{ width: colW, gap }}>
@@ -214,7 +190,6 @@ export default function PersonalProfile() {
                 </View>
               ))}
             </View>
-          )}
         </View>
         )}
       </View>
@@ -226,38 +201,17 @@ export default function PersonalProfile() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
-    page: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', paddingBottom: 72 },
-    title: { marginTop: 10 },
-    statRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 12 },
-    stat: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-
-    dash: { marginTop: 28, gap: 16 },
-    dashWide: { flexDirection: 'row', alignItems: 'stretch', marginTop: 40, gap: 20 },
-    dashFit: { flex: 1.5 },
-    dashSide: { flex: 1 },
-    card: { padding: 24, borderRadius: 22, backgroundColor: c.card, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', ...web({ cursor: 'pointer' }) },
-    cardHover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
-    cardPressed: { transform: [{ scale: 0.99 }] },
-    labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
-    arrowGo: { transform: [{ translateX: 4 }] },
-    // The count, in the logo's own face.
-    bigNumber: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 59, color: Brand.red, marginTop: 10 },
-    cardSub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 2 },
-
+    page: { width: '100%' },
     section: { marginTop: 56 },
     sectionHead: { gap: 16 },
     sectionHeadWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     sectionWords: { flexShrink: 1 },
     sectionTitle: { marginTop: 8 },
 
-    empty: { alignItems: 'center', gap: 16, marginTop: 24, paddingVertical: 52, paddingHorizontal: 24, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
-    emptyMark: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 20, maxWidth: 460 },
     centre: { alignSelf: 'center' },
 
     masonry: { flexDirection: 'row', marginTop: 24 },
-    post: { borderRadius: 8, overflow: 'hidden', backgroundColor: c.card },
+    post: { overflow: 'hidden', backgroundColor: c.card },
     postScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
     postInfo: { position: 'absolute', left: 12, right: 12, bottom: 11, gap: 3 },
     postLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -265,12 +219,12 @@ const makeStyles = (c: Palette) =>
     postGo: { opacity: 0, transform: [{ translateX: -4 }] },
     postGoOn: { opacity: 1, transform: [{ translateX: 0 }] },
     postNote: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.85, lineHeight: 19 },
-    vBadge: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite },
-    bin: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
+    vBadge: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite },
+    bin: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
     binHover: { backgroundColor: c.accentSoft, transform: [{ scale: 1.08 }] },
     binPressed: { transform: [{ scale: 0.92 }] },
     ask: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(200,36,43,0.94)' },
     askText: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.offWhite, textAlign: 'center' },
-    keep: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhite, textTransform: 'uppercase', paddingVertical: 4 },
+    keep: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite, paddingVertical: 4 },
     keepHover: { textDecorationLine: 'underline' },
   });

@@ -1,5 +1,5 @@
 /**
- * "Your size" — the gauge beside each piece, and the rule the shop pages use
+ * "Your size" — the words beside each piece, and the rule the shop pages use
  * to drop pieces you can't buy in your size.
  *
  * What it measures, and nothing more: the shop's own live size list and its
@@ -45,15 +45,13 @@ export type YourSize = {
   why: string;
 };
 
-/** Words for the gauge, kept here so every place says the same thing. */
+/** The words, kept here so every place says the same thing. */
 export const YOUR_SIZE_LABEL: Record<YourSizeLevel, string> = {
   yes: 'your size',
   close: 'near your size',
   no: 'not in your size',
 };
 
-/** How full the gauge is for each answer. */
-export const YOUR_SIZE_FILL: Record<YourSizeLevel, number> = { yes: 1, close: 0.5, no: 0 };
 
 export const HONEST_NOTE = 'from the shop’s own size list and stock, not a promise it fits.';
 

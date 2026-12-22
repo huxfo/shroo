@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "shroo",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#F4F1EC",
+    "backgroundColor": "#FFFFFF",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.shroo.app"

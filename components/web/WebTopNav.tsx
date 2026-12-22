@@ -21,7 +21,6 @@ export function WebTopNav({ state, navigation }: MaterialTopTabBarProps) {
         if (homeRouteName) navigation.navigate(homeRouteName);
       }}
       onWardrobe={() => navigation.navigate('wardrobe')}
-      onProfile={() => navigation.navigate('profile')}
     />
   );
 }

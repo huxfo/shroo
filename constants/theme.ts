@@ -1,9 +1,10 @@
 import { Platform } from 'react-native';
 
 /**
- * Shroo's palette is two colours, straight from the logo: the logo's tomato red
- * `#C8242B` for the app chrome (top bar, tabs, buttons) and a clean off-white
- * `#F4F1EC` for everything you scroll. No yellow anywhere.
+ * Shroo's palette is black on white, and the logo's red `#C8242B`. Red is a
+ * signal, not decoration: the logo, what's selected, and the button that buys
+ * (Sam, Dec 2026, after The Vignelli Canon). Greys only stand in for photos
+ * and quiet notes.
  */
 export type Palette = {
   bg: string;
@@ -25,18 +26,18 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  bg: '#F4F1EC', // clean off-white — the scroll surface
-  bgSunk: '#EAE6DE',
+  bg: '#FFFFFF',
+  bgSunk: '#F3F2F0', // behind a photo while it loads,
   card: '#FFFFFF',
-  card2: '#F4F1EC',
+  card2: '#FFFFFF',
   text: '#1E1B18',
-  textDim: '#6B645D', // 5.2:1 on bg
-  textFaint: '#7E7466', // 4.1:1 on bg / 4.6:1 on card — was #A39B90 (2.4:1, failed AA)
+  textDim: '#6B645D', // 5.8:1 on bg
+  textFaint: '#7E7466', // 4.6:1 on bg
   line: 'rgba(30,27,24,0.10)',
   lineStrong: 'rgba(30,27,24,0.28)',
   primary: '#C8242B', // exact logo red
-  onPrimary: '#FBF3E7',
-  accentSoft: '#F5E1DF', // pale red wash (was the yellow accent)
+  onPrimary: '#FFFFFF',
+  accentSoft: '#F3F2F0',
   accent: '#C8242B',
   positive: '#2E7D57',
   brandMark: '#C8242B',
@@ -89,17 +90,17 @@ export const Colors = {
 } as const;
 
 /**
- * Shroo's own colours, straight from the logo — the red and the off-white.
+ * Shroo's own colours: the logo's red, white and ink.
  * Fixed in every theme (they're the brand, not UI tokens). Used where the
  * site sets its tone: the logo bar, the shop strips and buttons, the
  * Manchester section, the footer, selected chips.
  */
 export const Brand = {
   red: '#C8242B',
-  offWhite: '#F7F3EC',
-  /** Off-white at lower contrast, for secondary text on red. */
-  offWhiteDim: 'rgba(247,243,236,0.8)',
-  ink: '#141210',
+  offWhite: '#FFFFFF',
+  /** White at lower contrast, for secondary text on red. */
+  offWhiteDim: 'rgba(255,255,255,0.86)',
+  ink: '#1E1B18',
 } as const;
 
 /**

@@ -55,8 +55,7 @@ const makeStyles = (c: Palette) =>
     tag: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 0.5,
-      textTransform: 'uppercase',
+      
       color: c.textDim,
     },
   });

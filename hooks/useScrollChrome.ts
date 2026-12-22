@@ -15,13 +15,14 @@ const SETTLE_AT = 24;
  *   - `progress`, 0–1: how far through the page you are — drawn as the red
  *     line growing along the bottom of the bar;
  *   - `scrolled`: whether you've left the top — the bar tucks its logo in and
- *     picks up a shadow.
+ *     picks up a shadow;
+ *   - `top`: how many px that is (left out when the page underneath changes).
  *
  * Both are written straight onto the DOM (`apply`), once per frame, with no
  * React state: a scroll must never cost a re-render of the header. `resetKey`
  * (the path) puts everything back when the page underneath changes.
  */
-export function useScrollChrome(bar: RefObject<View | null>, apply: (progress: number, scrolled: boolean) => void, resetKey: string) {
+export function useScrollChrome(bar: RefObject<View | null>, apply: (progress: number, scrolled: boolean, top?: number) => void, resetKey: string) {
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node = bar.current as unknown as HTMLElement | null;
@@ -34,7 +35,7 @@ export function useScrollChrome(bar: RefObject<View | null>, apply: (progress: n
       frame = 0;
       if (!target) return;
       const room = target.scrollHeight - target.clientHeight;
-      apply(room > 0 ? Math.min(1, Math.max(0, target.scrollTop / room)) : 0, target.scrollTop > SETTLE_AT);
+      apply(room > 0 ? Math.min(1, Math.max(0, target.scrollTop / room)) : 0, target.scrollTop > SETTLE_AT, target.scrollTop);
     };
     const onScroll = (e: Event) => {
       const t = e.target;

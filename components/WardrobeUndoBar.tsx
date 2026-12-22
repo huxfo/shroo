@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CloseIcon, UndoIcon } from '@/components/icons/ShrooIcons';
-import { Dur, Ease, enter, play, transition, web } from '@/constants/motion';
+import { Ink, WordLink } from '@/components/grid/Grid';
+import { Dur, Ease, enter, play, web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { UNDO_MS, useWardrobe } from '@/contexts/WardrobeContext';
 
@@ -35,15 +35,16 @@ export function WardrobeUndoBar({ raised }: { raised?: boolean }) {
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel={`undo: ${pendingUndo.label}`}
-          style={({ hovered, pressed }) => [s.undo, transition('transform', Dur.fast, Ease.out), hovered && s.undoHover, pressed && s.undoPressed]}>
-          <UndoIcon size={15} color={Brand.red} weight={2.4} />
+          style={({ hovered, pressed }) => [s.undo, hovered && s.undoHover, pressed && s.undoPressed]}>
           <Text style={s.undoText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             undo
           </Text>
         </Pressable>
-        <Pressable onPress={clearUndo} hitSlop={12} style={s.dismiss} accessibilityRole="button" accessibilityLabel="dismiss">
-          <CloseIcon size={16} color={Brand.offWhite} weight={2.2} />
-        </Pressable>
+        <Ink.Provider value={Brand.offWhite}>
+          <WordLink role="button" onPress={clearUndo} label="dismiss" style={s.dismiss}>
+            close
+          </WordLink>
+        </Ink.Provider>
         <View style={s.track} pointerEvents="none">
           <View style={[s.line, play(DRAIN, UNDO_MS, 'linear')]} />
         </View>
@@ -57,23 +58,20 @@ const s = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 20,
     width: '100%',
     maxWidth: 520,
     height: 54,
-    paddingLeft: 22,
-    paddingRight: 8,
-    borderRadius: 27,
+    paddingHorizontal: 20,
     backgroundColor: Brand.red,
     overflow: 'hidden',
-    boxShadow: '0 12px 30px rgba(200,36,43,0.32)',
   },
   label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite },
-  undo: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
-  undoHover: { transform: [{ scale: 1.05 }] },
-  undoPressed: { transform: [{ scale: 0.95 }] },
-  undoText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: Brand.red, textTransform: 'uppercase' },
-  dismiss: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
+  undo: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 16, backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
+  undoHover: { opacity: 0.85 },
+  undoPressed: { opacity: 0.7 },
+  undoText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
+  dismiss: { minHeight: 38, justifyContent: 'center', alignSelf: 'center' },
   track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3 },
   line: { flex: 1, backgroundColor: Brand.offWhite, opacity: 0.7, ...web({ transformOrigin: 'left center' }) },
 });

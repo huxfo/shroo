@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, PlayIcon, PlusIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
+import { Col, Row } from '@/components/grid/Grid';
 import { ProductImage } from '@/components/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
@@ -70,7 +71,9 @@ export default function ProfileAddScreen() {
 
   if (items.length === 0) {
     return (
-      <SheetPage kicker="your profile" title="post a piece" width={980}>
+      <SheetPage title="post a piece">
+      <Row>
+        <Col>
         <Reveal style={s.empty}>
           <View style={s.emptyDisc}>
             <WardrobeIcon size={30} color={Brand.red} />
@@ -79,8 +82,10 @@ export default function ProfileAddScreen() {
             nothing to post yet
           </Text>
           <Text style={s.emptyText}>save a few things to your wardrobe first, then come back and post the ones you actually bought.</Text>
-          <Button label="go to the shop" onPress={() => router.replace('/shop/all')} arrow role="link" style={s.emptyGo} />
+          <Button label="go to the shop" onPress={() => router.replace('/shop/all')} role="link" style={s.emptyGo} />
         </Reveal>
+        </Col>
+      </Row>
       </SheetPage>
     );
   }
@@ -92,7 +97,6 @@ export default function ProfileAddScreen() {
       disabled={!picked}
       size="lg"
       full
-      icon={(color) => <CheckIcon size={18} color={color} weight={2.4} />}
       accessibilityLabel="post it"
       accessibilityHint={picked ? undefined : 'pick a piece first'}
     />
@@ -172,7 +176,9 @@ export default function ProfileAddScreen() {
   );
 
   return (
-    <SheetPage kicker="your profile" title="post a piece" intro="the things you actually bought and wear, picked from what you’ve saved.">
+    <SheetPage title="post a piece" intro="the things you actually bought and wear, picked from what you’ve saved.">
+      <Row>
+        <Col>
       {wide ? (
         <View style={s.columns}>
           {steps}
@@ -209,6 +215,8 @@ export default function ProfileAddScreen() {
       ) : (
         steps
       )}
+        </Col>
+      </Row>
     </SheetPage>
   );
 }
@@ -243,60 +251,58 @@ const makeStyles = (c: Palette) =>
     columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32, marginTop: 36 },
     steps: { flex: 1, gap: 20, marginTop: 0 },
     aside: { width: 360 },
-    card: { gap: 20, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    card: { gap: 20, backgroundColor: c.card, padding: 24 },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
 
     step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    stepDisc: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+    stepDisc: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     stepDiscDone: { backgroundColor: Brand.red },
     stepN: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.red },
     stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
-    stepOptional: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textFaint },
+    stepOptional: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    pick: { borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: c.bgSunk, ...web({ cursor: 'pointer' }) },
+    pick: { overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: c.bgSunk, ...web({ cursor: 'pointer' }) },
     pickWide: { width: 132, height: 176 },
     pickPhone: { width: '30.6%', aspectRatio: 3 / 4 },
-    pickHover: { transform: [{ translateY: -3 }], boxShadow: '0 12px 26px rgba(30,27,24,0.14)' },
+    pickHover: { transform: [{ translateY: -3 }] },
     pickPressed: { transform: [{ scale: 0.97 }] },
-    pickOn: { borderColor: Brand.red, boxShadow: '0 10px 26px rgba(187,38,43,0.22)' },
+    pickOn: { borderColor: Brand.red },
     pickDim: { opacity: 0.4, ...web({ cursor: 'default' }) },
     pickImg: { width: '100%', height: '100%' },
-    tick: { position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.red },
+    tick: { position: 'absolute', top: 8, right: 8, width: 24, height: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.red },
     already: {
       position: 'absolute',
       left: 6,
       bottom: 6,
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 0.5,
-      textTransform: 'uppercase',
+      
       color: c.text,
       backgroundColor: c.card,
-      borderRadius: 999,
       paddingHorizontal: 8,
       paddingVertical: 3,
       overflow: 'hidden',
     },
 
-    video: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, paddingVertical: 8, paddingLeft: 8, paddingRight: 18, ...web({ cursor: 'pointer' }) },
+    video: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderColor: c.lineStrong, paddingVertical: 8, paddingLeft: 8, paddingRight: 18, ...web({ cursor: 'pointer' }) },
     videoHover: { borderColor: Brand.red },
     videoOn: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    videoDisc: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+    videoDisc: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     videoDiscOn: { backgroundColor: Brand.red },
     videoText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
 
-    preview: { borderRadius: 16, overflow: 'hidden', backgroundColor: c.bgSunk },
+    preview: { overflow: 'hidden', backgroundColor: c.bgSunk },
     previewImg: { width: '100%', aspectRatio: 5 / 6 },
     previewBlank: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
     previewHint: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center' },
     previewWords: { gap: 3 },
-    previewBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textDim },
+    previewBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     previewTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text },
     previewNote: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 6 },
 
-    empty: { alignItems: 'center', marginTop: 40, backgroundColor: c.card, borderRadius: 22, paddingVertical: 56, paddingHorizontal: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    emptyDisc: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
+    empty: { alignItems: 'center', marginTop: 40, backgroundColor: c.card, paddingVertical: 56, paddingHorizontal: 28 },
+    emptyDisc: { width: 72, height: 72, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     emptyTitle: { fontFamily: Fonts.logo, fontSize: TextSize.medium, color: c.text, marginTop: 20, textAlign: 'center' },
     emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, textAlign: 'center', maxWidth: 440, marginTop: 10 },
     emptyGo: { marginTop: 24 },

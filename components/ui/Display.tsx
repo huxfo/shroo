@@ -4,14 +4,14 @@ import { headingLevel } from '@/constants/a11y';
 import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type TextSizeValue } from '@/constants/theme';
 
 /**
- * Noot — the face the logo is drawn in — only has plain capitals, digits and
+ * Noot — the face the logo is drawn in — only has plain letters, digits and
  * everyday punctuation. Anything else would drop to the fallback face
- * mid-word, so headings are put into what it can draw: capitals, straight
- * quotes, a hyphen where a middle dot was.
+ * mid-word, so headings are put into what it can draw: straight quotes, a
+ * hyphen where a middle dot was. Lower case, like everything Shroo writes.
  */
 export function nootSafe(text: string): string {
   return text
-    .toUpperCase()
+    .toLowerCase()
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
     .replace(/\s*·\s*/g, ' - ')
@@ -21,7 +21,7 @@ export function nootSafe(text: string): string {
 
 /** The blank either side of a phone page, both together. */
 const PHONE_MARGINS = 40;
-/** Noot's capitals are about this wide, as a share of their size. */
+/** Noot's letters are about this wide, as a share of their size. */
 const CAP_WIDTH = 0.6;
 
 /** Whether a large heading fits a window: no word wider than the page, and no more words than its lines hold. */
@@ -101,7 +101,18 @@ export function Display({
       accessibilityRole={header ? 'header' : undefined}
       {...(header && header !== 1 ? headingLevel(header === true ? 2 : header) : {})}
       maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-      {nootSafe(children)}
+      {nootSafe(children)
+        .split(/(')/)
+        .map((part, i) =>
+          part === "'" ? (
+            // Noot draws its apostrophe for capitals, well above lower case letters: bring it down to them.
+            <Text key={i} style={{ position: 'relative', top: Math.round(size * 0.18), marginHorizontal: -Math.round(size * 0.06) }}>
+              {part}
+            </Text>
+          ) : (
+            part
+          ),
+        )}
     </Text>
   );
 }

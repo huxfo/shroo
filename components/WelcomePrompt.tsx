@@ -2,11 +2,12 @@ import { usePathname, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { WordLink } from '@/components/grid/Grid';
 import { ShrooLogo } from '@/components/ShrooLogo';
 import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
-import { Dur, Ease, enter, web } from '@/constants/motion';
+import { Dur, enter, web } from '@/constants/motion';
 import { isValidEmail } from '@/constants/signup';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { lookedRound, markWelcomeSeen, setPendingSignIn, setWelcomeOpen, shouldShowWelcome, WELCOME_AFTER_MS, welcomeSeen } from '@/constants/welcomePrompt';
@@ -92,7 +93,7 @@ export function WelcomePrompt() {
   return (
     <View style={s.wrap} role="dialog" aria-modal aria-label="sign in">
       <Pressable style={[s.backdrop, enter({ opacity: 0 }, Dur.base)]} onPress={guest} accessibilityLabel="view as guest" tabIndex={-1} />
-      <View style={[s.card, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.98)' }, Dur.slow, 0, Ease.spring)]}>
+      <View style={[s.card, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.slow)]}>
         <View style={s.logo}>
           <ShrooLogo height={30} color={Brand.red} />
         </View>
@@ -117,12 +118,10 @@ export function WelcomePrompt() {
           accessibilityLabel="email"
         />
         <ConsentBox label={SUBSCRIBER_CONSENT} checked={joinEmails} onChange={setJoinEmails} />
-        <Button label="sign in" onPress={signIn} full arrow accessibilityLabel="sign in" />
-        <Pressable onPress={guest} style={s.guest} accessibilityRole="button" hitSlop={8}>
-          <Text style={s.guestText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            view as guest
-          </Text>
-        </Pressable>
+        <Button label="sign in" onPress={signIn} full accessibilityLabel="sign in" />
+        <WordLink role="button" bold onPress={guest} style={s.guest}>
+          view as guest
+        </WordLink>
       </View>
     </View>
   );
@@ -132,20 +131,17 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     // Above the cookie banner (50) and the question card (40), which both wait while this is up.
     wrap: { position: 'fixed' as 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 60, alignItems: 'center', justifyContent: 'center', padding: 18 },
-    backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(30,27,24,0.45)', ...web({ cursor: 'default', backdropFilter: 'blur(2px)' }) },
+    backdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(30,27,24,0.45)', ...web({ cursor: 'default' }) },
     card: {
       width: '100%',
       maxWidth: 380,
-      backgroundColor: c.card,
-      borderRadius: 22,
-      paddingTop: 28,
-      paddingBottom: 14,
-      paddingHorizontal: 22,
-      gap: 14,
-      boxShadow: '0 18px 60px rgba(30,27,24,0.28)',
+      backgroundColor: c.bg,
+      paddingTop: 20,
+      paddingBottom: 10,
+      paddingHorizontal: 20,
+      gap: 20,
     },
-    logo: { alignItems: 'center', marginBottom: 2 },
-    line: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text, textAlign: 'center' },
-    guest: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 12, ...web({ cursor: 'pointer' }) },
-    guestText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textDecorationLine: 'underline' },
+    logo: { alignItems: 'flex-start' },
+    line: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    guest: { minHeight: 44, justifyContent: 'center' },
   });

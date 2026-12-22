@@ -1,9 +1,9 @@
 import { usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArrowIcon, CloseIcon } from '@/components/icons/ShrooIcons';
+import { WordLink } from '@/components/grid/Grid';
 import { Honeypot } from '@/components/web/Honeypot';
 import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { bannerAsks, useAffiliateConsent, useCountConsent } from '@/constants/consent';
@@ -107,14 +107,15 @@ export function AskPrompt() {
   return (
     <View style={[s.wrap, small && s.wrapSmall, { paddingBottom: (small ? 10 : 16) + insets.bottom }]} pointerEvents="box-none">
       <View style={[s.card, small && s.cardSmall, enter({ opacity: 0, transform: 'translate3d(0, 16px, 0)' }, Dur.slow, 0, Ease.spring)]} role="dialog" aria-label="a quick question">
-        <Pressable
+        <WordLink
+          role="button"
           onPress={() => {
             if (status !== 'done') markClosed(question.id);
             setStatus('gone');
           }}
-          hitSlop={10} style={[s.close, small && s.closeSmall]} accessibilityRole="button" accessibilityLabel="close">
-          <CloseIcon size={small ? 13 : 15} color={c.textFaint} weight={2.2} />
-        </Pressable>
+          style={s.close}>
+          close
+        </WordLink>
         {status === 'done' ? (
           <Text style={[s.thanks, small && s.textSmall]} accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             thank you.
@@ -139,11 +140,11 @@ export function AskPrompt() {
                 numberOfLines={question.long ? 2 : 1}
                 returnKeyType={question.long ? 'default' : 'send'}
                 accessibilityLabel={question.text}
-                style={[s.input, small && s.inputSmall, question.long && s.inputLong]}
+                style={[s.input, question.long && s.inputLong]}
               />
-              <Pressable onPress={send} disabled={status === 'busy'} style={[s.send, small && s.sendSmall, status === 'busy' && s.sendBusy]} accessibilityRole="button" accessibilityLabel="send">
-                <ArrowIcon size={small ? 15 : 17} color={Brand.offWhite} weight={2.4} />
-              </Pressable>
+              <WordLink role="button" bold on disabled={status === 'busy'} onPress={send} style={s.send}>
+                send
+              </WordLink>
             </View>
             <Honeypot value={trap} onChange={setTrap} />
             {!!error && <Text style={s.error}>{error}</Text>}
@@ -161,44 +162,32 @@ const makeStyles = (c: Palette) =>
       width: '100%',
       maxWidth: 310,
       backgroundColor: c.card,
-      borderRadius: 18,
-      borderWidth: 1,
-      borderColor: c.line,
-      paddingTop: 14,
-      paddingBottom: 12,
-      paddingHorizontal: 14,
+      borderWidth: 2,
+      borderColor: c.text,
+      padding: 18,
       gap: 10,
-      boxShadow: '0 8px 30px rgba(30,27,24,0.18)',
     },
-    close: { position: 'absolute', top: 8, right: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', zIndex: 1, ...web({ cursor: 'pointer' }) },
-    question: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, color: c.text, paddingRight: 26 },
+    close: { position: 'absolute', top: 18, right: 18, zIndex: 1 },
+    question: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, color: c.text, paddingRight: 60 },
     thanks: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text, paddingVertical: 4 },
-    row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+    row: { flexDirection: 'row', gap: 20, alignItems: 'center', borderBottomWidth: 1, borderBottomColor: c.text },
     input: {
       flex: 1,
-      minHeight: 42,
-      paddingHorizontal: 14,
-      borderRadius: 21,
-      backgroundColor: c.card2,
-      borderWidth: 1,
-      borderColor: c.line,
+      minWidth: 0,
+      minHeight: 44,
+      padding: 0,
       fontFamily: Fonts.sans,
       fontSize: TextSize.small,
       color: c.text,
-      ...web({ outlineColor: Brand.red }),
+      ...web({ outlineStyle: 'none' }),
     },
-    send: { width: 42, height: 42, borderRadius: 21, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
-    sendBusy: { opacity: 0.6 },
+    send: { minHeight: 44, justifyContent: 'center' },
     // The longer "how's shroo doing?" comment: a few lines to write in.
     rowLong: { alignItems: 'flex-end' },
-    inputLong: { minHeight: 60, paddingVertical: 8, borderRadius: 14, textAlignVertical: 'top' },
+    inputLong: { minHeight: 60, paddingVertical: 8, textAlignVertical: 'top' },
     // Phones: a smaller card, so it takes as little of the screen as it can.
     wrapSmall: { paddingHorizontal: 10 },
-    cardSmall: { maxWidth: 270, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
-    closeSmall: { top: 4, right: 4, width: 28, height: 28 },
+    cardSmall: { maxWidth: 270, padding: 14 },
     textSmall: { fontSize: TextSize.small, lineHeight: 18 },
-    // 16px stops iPhones zooming the page when the box is tapped.
-    inputSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, fontSize: TextSize.small },
-    sendSmall: { width: 36, height: 36, borderRadius: 18 },
     error: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
   });

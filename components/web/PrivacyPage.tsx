@@ -1,9 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
-
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
 import { OPERATOR } from '@/constants/legal';
-import { Fonts, TextSize, type Palette } from '@/constants/theme';
-import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
  * Plain-English, and specific rather than boilerplate: every claim here is
@@ -19,7 +15,6 @@ const LAST_UPDATED = '15 December 2026';
 const VIA_SERVER = true;
 
 export function PrivacyPage() {
-  const s = useThemedStyles(makeStyles);
 
   return (
     <InfoShell
@@ -152,14 +147,9 @@ export function PrivacyPage() {
         <P>if this changes, for example a new third party gets added, we’ll update this page and the date at the top.</P>
       </InfoSection>
 
-      <Text style={s.disclaimer}>
-        this is a plain description of what the app and this site do.
-      </Text>
+      <InfoSection title="about this page">
+        <P>this is a plain description of what the app and this site do.</P>
+      </InfoSection>
     </InfoShell>
   );
 }
-
-const makeStyles = (c: Palette) =>
-  StyleSheet.create({
-    disclaimer: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint, borderTopWidth: 1, borderTopColor: c.lineStrong, paddingTop: 20 },
-  });

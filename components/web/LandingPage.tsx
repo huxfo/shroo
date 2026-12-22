@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Display } from '@/components/ui/Display';
-import { Kicker } from '@/components/ui/Kicker';
 import { EmailSignupCard } from '@/components/web/EmailSignupCard';
 import { WebPageShell } from '@/components/web/WebPageShell';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
@@ -36,8 +35,7 @@ export function LandingPage() {
   return (
     <WebPageShell showBack={false}>
       <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
-        <Kicker>shroo</Kicker>
-        <Display size={TextSize.large} color={Brand.red} style={s.pitch}>
+        <Display size={TextSize.large} color={Brand.ink} header={1}>
           independent shops, one place
         </Display>
         <Text style={s.explain}>
@@ -55,7 +53,6 @@ export function LandingPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    pitch: { marginTop: 10 },
     explain: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 18 },
 
     signup: { marginTop: 32 },
