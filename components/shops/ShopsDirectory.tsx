@@ -9,7 +9,7 @@ import { Kicker } from '@/components/ui/Kicker';
 import { headingLevel } from '@/constants/a11y';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { profileFor } from '@/constants/shopProfiles';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 
@@ -31,7 +31,7 @@ export function ShopsDirectory() {
     <ScrollView style={s.screen} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={[s.page, { paddingHorizontal: wide ? 48 : 20, paddingTop: wide ? 56 : 28 }]}>
         <Kicker>the shops</Kicker>
-        <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
+        <Display size={TextSize.large} color={Brand.red} style={s.title}>
           who’s on shroo
         </Display>
         <Text style={[s.intro, wide && s.introWide]}>
@@ -82,19 +82,19 @@ const makeStyles = (c: Palette) =>
     scroll: { flexGrow: 1 },
     page: { width: '100%', maxWidth: 1240, alignSelf: 'center', paddingBottom: 72 },
     title: { marginTop: 6 },
-    intro: { fontFamily: Fonts.sans, fontSize: 17, lineHeight: 26, color: c.text, marginTop: 14, maxWidth: 640 },
-    introWide: { fontSize: 20, lineHeight: 30 },
+    intro: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.text, marginTop: 14, maxWidth: 640 },
+    introWide: { fontSize: TextSize.small, lineHeight: 21 },
     group: { marginTop: 44 },
-    groupTitle: { fontFamily: Fonts.sansBold, fontSize: 13, letterSpacing: 1.4, textTransform: 'uppercase', color: c.textDim, marginBottom: 14 },
+    groupTitle: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textDim, marginBottom: 14 },
     grid: { gap: 14 },
     gridWide: { flexDirection: 'row', flexWrap: 'wrap' },
     cell: { width: '100%' },
     cellWide: { width: '32%', minWidth: 260, flexGrow: 1 },
     card: { backgroundColor: c.card, borderRadius: 18, padding: 20, minHeight: 170, borderWidth: 1, borderColor: c.line },
-    city: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: Brand.red },
-    name: { fontFamily: Fonts.sansBold, fontSize: 22, color: c.text, marginTop: 6 },
-    blurb: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 22, color: c.textDim, marginTop: 8, flexGrow: 1 },
+    city: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.5, textTransform: 'uppercase', color: Brand.red },
+    name: { fontFamily: Fonts.sansBold, fontSize: TextSize.medium, color: c.text, marginTop: 6 },
+    blurb: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 8, flexGrow: 1 },
     more: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-    moreText: { fontFamily: Fonts.sansBold, fontSize: 14, color: Brand.red },
-    note: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 22, color: c.textDim, marginTop: 44, maxWidth: 640 },
+    moreText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
+    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 44, maxWidth: 640 },
   });

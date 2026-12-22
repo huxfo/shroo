@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Marquee } from '@/components/motion/Marquee';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /** With "reduce motion" on, how long each message stays before the next. */
@@ -59,8 +59,8 @@ const s = StyleSheet.create({
   strip: { backgroundColor: Brand.red, overflow: 'hidden', height: 36, justifyContent: 'center' },
   stripNarrow: { height: 32 },
   item: { flexDirection: 'row', alignItems: 'center' },
-  text: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 2.2, color: Brand.offWhite, textTransform: 'uppercase' },
-  textNarrow: { fontSize: 10.5, letterSpacing: 1.8 },
+  text: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.9, color: Brand.offWhite, textTransform: 'uppercase' },
+  textNarrow: { fontSize: TextSize.small, letterSpacing: 0.7 },
   center: { textAlign: 'center', paddingHorizontal: 16 },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: Brand.offWhite, opacity: 0.7, marginHorizontal: 22 },
   dotNarrow: { marginHorizontal: 16 },

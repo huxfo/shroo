@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HoverZoom } from '@/components/motion/HoverZoom';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { shopifySized } from '@/constants/imageProxy';
 
@@ -84,7 +84,7 @@ export function Showcase({
           ) : null}
           <Text style={s.kicker}>{kicker}</Text>
           <Text style={s.brand}>{piece.brand.toUpperCase()}</Text>
-          <Text style={[s.name, { fontSize: wide ? 46 : 28, lineHeight: wide ? 48 : 30 }]}>{piece.name}</Text>
+          <Text style={[s.name, { fontSize: TextSize.medium, lineHeight: wide ? 29 : 30 }]}>{piece.name}</Text>
           {piece.price ? (
             <View style={s.priceRow}>
               <Text style={[s.price, piece.wasPrice && s.priceSale]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -107,15 +107,15 @@ const makeStyles = (c: Palette) =>
     fill: { width: '100%', height: '100%' },
     text: { maxWidth: 520 },
     plate: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18 },
-    plateNum: { fontFamily: Fonts.display, fontSize: 15, color: Brand.red },
+    plateNum: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.red },
     plateRule: { width: 44, height: 2, backgroundColor: Brand.red },
-    plateOf: { fontFamily: Fonts.sansBold, fontSize: 12, color: c.textFaint },
-    kicker: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 3, color: c.textFaint, marginBottom: 14 },
-    brand: { fontFamily: Fonts.sansBold, fontSize: 13, letterSpacing: 2, color: Brand.red },
+    plateOf: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
+    kicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: c.textFaint, marginBottom: 14 },
+    brand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: Brand.red },
     name: { fontFamily: Fonts.display, color: c.text, letterSpacing: -0.5, marginTop: 10 },
     priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 14 },
-    price: { fontFamily: Fonts.sansBold, fontSize: 22, color: c.text },
+    price: { fontFamily: Fonts.sansBold, fontSize: TextSize.medium, color: c.text },
     priceSale: { color: Brand.red },
-    was: { fontFamily: Fonts.sans, fontSize: 15, color: c.textFaint, textDecorationLine: 'line-through' },
+    was: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
     cta: { marginTop: 26 },
   });

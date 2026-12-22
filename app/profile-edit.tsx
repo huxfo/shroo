@@ -5,7 +5,7 @@ import { CheckIcon } from '@/components/icons/ShrooIcons';
 import { Button } from '@/components/ui/Button';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
 import { TextField } from '@/components/ui/TextField';
-import { Fonts, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -62,5 +62,5 @@ export default function ProfileEditScreen() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     card: { gap: 24, marginTop: 32, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    at: { fontFamily: Fonts.sansSemi, fontSize: 16, color: c.textFaint },
+    at: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
   });

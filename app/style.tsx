@@ -11,7 +11,7 @@ import { Kicker } from '@/components/ui/Kicker';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
 import { HONEST_NOTE, YOUR_SIZE_LABEL, type EverydaySizes, type YourSizeLevel } from '@/constants/fit/yourSize';
 import { web } from '@/constants/motion';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
@@ -174,7 +174,7 @@ function Section({ s, wide, order, title, note, children }: { s: Styles; wide: b
   const { c } = useTheme();
   return (
     <Reveal delay={order * 70} style={[s.card, !wide && s.cardPhone]}>
-      <Display size={wide ? 34 : 26} color={c.text}>
+      <Display size={TextSize.medium} color={c.text}>
         {title}
       </Display>
       <Text style={s.cardNote}>{note}</Text>
@@ -186,7 +186,7 @@ function Section({ s, wide, order, title, note, children }: { s: Styles; wide: b
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     saved: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
-    savedText: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim },
+    savedText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
 
     columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32, marginTop: 44 },
     aside: { width: 340, ...web({ position: 'sticky', top: 24 }) },
@@ -197,17 +197,17 @@ const makeStyles = (c: Palette) =>
     legend: { gap: 14, marginTop: 16 },
     legendRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     legendWords: { flex: 1 },
-    legendLabel: { fontFamily: Fonts.sansBold, fontSize: 14, color: Brand.red },
+    legendLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
     legendLabelNo: { color: c.textDim },
-    legendMeaning: { fontFamily: Fonts.sans, fontSize: 13, lineHeight: 18, color: c.textDim, marginTop: 1 },
+    legendMeaning: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 19, color: c.textDim, marginTop: 1 },
     guideRule: { height: 1.5, backgroundColor: Brand.red, marginTop: 18, marginBottom: 14 },
-    honest: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: c.textFaint },
+    honest: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textFaint },
 
     card: { backgroundColor: c.card, borderRadius: 22, padding: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     cardPhone: { padding: 18 },
-    cardNote: { fontFamily: Fonts.sans, fontSize: 14, lineHeight: 21, color: c.textDim, marginTop: 6, maxWidth: 560 },
+    cardNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 6, maxWidth: 560 },
 
-    subLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.textDim, marginTop: 22, marginBottom: 10 },
+    subLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginTop: 22, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     gapTop: { marginTop: 18 },
 

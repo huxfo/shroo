@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AlertIcon, OfflineIcon, RefreshIcon, SearchIcon } from '@/components/icons/ShrooIcons';
 import { devErrorDetail } from '@/constants/errorReporting';
 import { Dur, transition, web } from '@/constants/motion';
-import { Fonts } from '@/constants/theme';
+import { Fonts, TextSize } from '@/constants/theme';
 
 /**
  * The one branded "something's wrong" surface — used by the global error
@@ -148,11 +148,11 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 10,
   },
-  title: { fontFamily: FONTS.display, fontSize: 30, lineHeight: 34, letterSpacing: -0.5, color: C.text, textAlign: 'center', maxWidth: 520 },
+  title: { fontFamily: FONTS.display, fontSize: TextSize.medium, lineHeight: 32, letterSpacing: -0.5, color: C.text, textAlign: 'center', maxWidth: 520 },
   message: {
     fontFamily: FONTS.sansMed,
-    fontSize: 15.5,
-    lineHeight: 23,
+    fontSize: TextSize.small,
+    lineHeight: 21,
     color: C.textDim,
     textAlign: 'center',
     maxWidth: 400,
@@ -173,7 +173,7 @@ const s = StyleSheet.create({
   },
   primaryBtnHover: { transform: [{ translateY: -2 }], boxShadow: '0 10px 24px rgba(187,38,43,0.28)' },
   btnPressed: { transform: [{ scale: 0.97 }] },
-  primaryBtnText: { fontFamily: FONTS.sansBold, fontSize: 13.5, letterSpacing: 1.6, textTransform: 'uppercase', color: C.onPrimary },
+  primaryBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: C.onPrimary },
   ghostBtn: {
     minWidth: 200,
     height: 48,
@@ -186,7 +186,7 @@ const s = StyleSheet.create({
     ...web({ cursor: 'pointer' }),
   },
   ghostBtnHover: { borderColor: C.primary, backgroundColor: C.accentSoft },
-  ghostBtnText: { fontFamily: FONTS.sansBold, fontSize: 12.5, letterSpacing: 1.4, textTransform: 'uppercase', color: C.text },
+  ghostBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: C.text },
   devBox: {
     marginTop: 20,
     padding: 14,
@@ -198,11 +198,11 @@ const s = StyleSheet.create({
     gap: 4,
   },
   devLabel: {
-    fontFamily: FONTS.sansSemi,
-    fontSize: 9,
+    fontFamily: FONTS.sansMed,
+    fontSize: TextSize.small,
     letterSpacing: 1,
     textTransform: 'uppercase',
     color: C.textFaint,
   },
-  devText: { fontFamily: 'Courier', fontSize: 11.5, color: C.textDim, lineHeight: 16 },
+  devText: { fontFamily: 'Courier', fontSize: TextSize.small, color: C.textDim, lineHeight: 19 },
 });

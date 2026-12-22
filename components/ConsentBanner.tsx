@@ -7,7 +7,7 @@ import { InfoLink } from '@/components/web/InfoShell';
 import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { bannerAsks, setAffiliateConsent, setCountConsent, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 import { useWelcomeOpen } from '@/constants/welcomePrompt';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 const COPY = {
@@ -134,18 +134,18 @@ const makeStyles = (c: Palette) =>
     },
     wrapSlim: { paddingHorizontal: 0 },
     cardSlim: { borderRadius: 0, borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: 0, paddingHorizontal: 14, paddingVertical: 10, gap: 8, boxShadow: '0 -4px 18px rgba(30,27,24,0.12)' },
-    text: { fontFamily: Fonts.sans, fontSize: 14, lineHeight: 20, color: c.text },
-    textSlim: { fontSize: 12.5, lineHeight: 17 },
-    title: { fontFamily: Fonts.sansBold, fontSize: 16, color: c.text },
+    text: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    textSlim: { fontSize: TextSize.small, lineHeight: 19 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     menu: { maxHeight: '55vh' as unknown as number },
     menuInner: { gap: 16, paddingVertical: 4 },
     option: { gap: 4 },
-    optionTitle: { fontFamily: Fonts.sansBold, fontSize: 14, lineHeight: 21, color: c.text },
-    optionText: { fontFamily: Fonts.sans, fontSize: 13, lineHeight: 19, color: c.textDim },
+    optionTitle: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: c.text },
+    optionText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
     optionIndent: { marginLeft: 34 },
     buttons: { flexDirection: 'row', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' },
     btn: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     btnQuiet: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Brand.red },
-    btnText: { fontFamily: Fonts.sansBold, fontSize: 14, color: '#FFFFFF' },
+    btnText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: '#FFFFFF' },
     btnTextQuiet: { color: Brand.red },
   });

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 
 import { InfoIcon } from '@/components/icons/ShrooIcons';
 import { type AuditedField, type DataStatus, distinctStatuses } from '@/constants/dataQuality';
-import { Fonts, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -51,10 +51,10 @@ const makeStyles = (c: Palette) =>
     wrap: { flexDirection: 'row', gap: 7, marginTop: 16 },
     icon: { marginTop: 1 },
     lines: { flex: 1, gap: 5 },
-    line: { fontFamily: Fonts.sans, fontSize: 11, color: c.textFaint, lineHeight: 16 },
+    line: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint, lineHeight: 20 },
     tag: {
-      fontFamily: Fonts.sansBold,
-      fontSize: 9,
+      fontFamily: Fonts.sansMedium,
+      fontSize: TextSize.small,
       letterSpacing: 0.5,
       textTransform: 'uppercase',
       color: c.textDim,

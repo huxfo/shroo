@@ -8,7 +8,7 @@ import { ShrooLogo } from '@/components/ShrooLogo';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
 import { TAGLINE } from '@/constants/positioning';
@@ -82,7 +82,7 @@ export function SiteFooter() {
       <View style={[s.inner, { paddingHorizontal: pad, paddingTop: wide ? 72 : 44 }]}>
         <View style={[s.top, wide && s.topWide]}>
           <Reveal style={[s.pitch, wide && s.pitchWide]}>
-            <Display size={wide ? 58 : 36} color={Brand.offWhite} header={false}>
+            <Display size={wide ? TextSize.large : TextSize.medium} color={Brand.offWhite} header={false}>
               {'independent shops.\none place.'}
             </Display>
             <Button label="shop everything" onPress={() => router.push('/shop/all')} variant="onRed" arrow role="link" style={s.pitchButton} />
@@ -155,17 +155,17 @@ const s = StyleSheet.create({
   topWide: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 64 },
   pitch: { alignItems: 'flex-start' },
   pitchWide: { maxWidth: 460 },
-  pitchText: { fontFamily: Fonts.sansMedium, fontSize: 15, lineHeight: 22, color: Brand.offWhite, opacity: 0.92, marginTop: 14, maxWidth: 380 },
+  pitchText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: Brand.offWhite, opacity: 0.92, marginTop: 14, maxWidth: 380 },
   pitchButton: { marginTop: 22 },
 
   columns: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, rowGap: 30 },
   columnsWide: { columnGap: 72, flexWrap: 'nowrap' },
   column: { minWidth: 130, gap: 12 },
-  heading: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: Brand.offWhite, opacity: 0.75, letterSpacing: 2.4, textTransform: 'uppercase', marginBottom: 4 },
+  heading: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.75, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
   linkRow: { flexDirection: 'row', alignItems: 'center' },
   linkArrow: { position: 'absolute', left: 0, opacity: 0, transform: [{ translateX: -8 }] },
   linkArrowOn: { opacity: 1, transform: [{ translateX: 0 }] },
-  link: { fontFamily: Fonts.sansSemi, fontSize: 15, color: Brand.offWhite },
+  link: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite },
   linkOn: { transform: [{ translateX: 20 }] },
 
   // Room above for the letters to rise into as the pointer runs along them.
@@ -174,9 +174,9 @@ const s = StyleSheet.create({
 
   bottom: { marginTop: 28, paddingTop: 18, borderTopWidth: 1, borderColor: 'rgba(247,243,236,0.35)', gap: 14 },
   bottomWide: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  copy: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: Brand.offWhite, opacity: 0.85 },
+  copy: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.85 },
   topLink: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
-  topText: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, color: Brand.offWhite, textTransform: 'uppercase' },
+  topText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: Brand.offWhite, textTransform: 'uppercase' },
   topDisc: { width: 38, height: 38, borderRadius: 19, borderWidth: 1.5, borderColor: Brand.offWhite, alignItems: 'center', justifyContent: 'center' },
   topDiscHover: { backgroundColor: Brand.offWhite, transform: [{ translateY: -3 }] },
   topDiscPressed: { transform: [{ scale: 0.92 }] },

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { listRetailers, searchProducts, type Product } from '@/constants/catalog';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { KINDS, TRENDING_SEARCHES } from '@/constants/shopping';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useSearch } from '@/contexts/SearchContext';
 import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -442,16 +442,16 @@ const makeStyles = (c: Palette) =>
       flex: 1,
       minWidth: 0,
       fontFamily: Fonts.display,
-      fontSize: 22,
+      fontSize: TextSize.small,
       letterSpacing: -0.3,
       color: c.text,
       paddingVertical: 6,
       ...web({ outlineStyle: 'none' }),
     },
-    inputWide: { fontSize: 40, letterSpacing: -1 },
+    inputWide: { fontSize: TextSize.medium, letterSpacing: -1 },
     clear: { paddingHorizontal: 10, height: 30, borderRadius: 999, justifyContent: 'center', borderWidth: 1, borderColor: c.lineStrong, ...transition('border-color, background-color') },
     clearHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    clearText: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.text },
+    clearText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     close: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg, ...transition('transform, background-color') },
     closeHover: { backgroundColor: c.bgSunk, transform: [{ rotate: '90deg' }] },
     rule: {
@@ -476,15 +476,15 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1.5,
       borderColor: c.lineStrong,
       backgroundColor: c.bg,
-      fontFamily: Fonts.sansSemi,
-      fontSize: 15,
+      fontFamily: Fonts.sansMedium,
+      fontSize: TextSize.small,
       color: c.text,
       ...web({ outlineStyle: 'none' }),
     },
     tagAdd: { width: 44, height: 44, borderRadius: 22, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32, borderRadius: 999, backgroundColor: c.accentSoft, ...transition('opacity') },
     tagHover: { opacity: 0.75 },
-    tagText: { fontFamily: Fonts.sansMedium, fontSize: 13, color: Brand.red },
+    tagText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
 
     scroll: { flex: 1, minHeight: 0 },
     scrollContent: { paddingTop: 6, paddingBottom: 18 },
@@ -495,37 +495,37 @@ const makeStyles = (c: Palette) =>
     columnNarrow: { flex: 0.85 },
 
     headingRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-    heading: { fontFamily: Fonts.sansSemi, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: c.textFaint, marginTop: 18, marginBottom: 6 },
-    headingLink: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
+    heading: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase', color: c.textFaint, marginTop: 18, marginBottom: 6 },
+    headingLink: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     headingLinkHover: { color: Brand.red, textDecorationLine: 'underline' },
 
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 42, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 10, ...transition('background-color', Dur.fast) },
     rowHover: { backgroundColor: c.bg },
-    rowText: { flexShrink: 1, fontFamily: Fonts.sansMedium, fontSize: 15.5, color: c.text },
-    rowTextStrong: { fontFamily: Fonts.sansSemi, color: Brand.red },
-    rowNote: { flexShrink: 2, fontFamily: Fonts.sans, fontSize: 12.5, color: c.textFaint },
+    rowText: { flexShrink: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    rowTextStrong: { fontFamily: Fonts.sansBold, color: Brand.red },
+    rowNote: { flexShrink: 2, fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint },
     // Slides in from the left as the row is hovered — the "go" cue.
     arrow: { marginLeft: 'auto', opacity: 0, transform: [{ translateX: -8 }], ...transition('opacity, transform') },
     arrowOn: { opacity: 1, transform: [{ translateX: 0 }] },
 
     trend: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 46, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 10, ...transition('background-color', Dur.fast) },
-    trendNum: { width: 26, fontFamily: Fonts.logo, fontSize: 15, color: Brand.red },
-    trendText: { fontFamily: Fonts.display, fontSize: 19, letterSpacing: -0.2, color: c.text, ...transition('color, transform') },
-    trendTextWide: { fontSize: 22 },
+    trendNum: { width: 26, fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.red },
+    trendText: { fontFamily: Fonts.display, fontSize: TextSize.small, letterSpacing: -0.2, color: c.text, ...transition('color, transform') },
+    trendTextWide: { fontSize: TextSize.small },
     trendTextHover: { color: Brand.red, transform: [{ translateX: 4 }] },
 
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     jump: { paddingHorizontal: 14, height: 34, justifyContent: 'center', borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.card, ...transition('border-color, background-color, transform') },
     jumpStrong: { borderColor: Brand.red },
     jumpHover: { borderColor: Brand.red, backgroundColor: c.accentSoft, transform: [{ translateY: -1 }] },
-    jumpText: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.text },
-    jumpTextStrong: { fontFamily: Fonts.sansSemi, color: Brand.red },
+    jumpText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    jumpTextStrong: { fontFamily: Fonts.sansBold, color: Brand.red },
     jumpTextHover: { color: Brand.red },
 
     fit: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, paddingLeft: 8, paddingRight: 16, minHeight: 52, borderRadius: 999, borderWidth: 1.5, borderColor: c.line, ...transition('border-color, background-color') },
     fitHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
     fitDisc: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
-    fitText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 14, color: c.text },
+    fitText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
 
     pieces: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
     piece: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 6, borderRadius: 12, ...transition('background-color', Dur.fast) },
@@ -533,8 +533,8 @@ const makeStyles = (c: Palette) =>
     pieceHover: { backgroundColor: c.bg },
     pieceImage: { width: 54, height: 68 },
     pieceText: { flex: 1, minWidth: 0 },
-    pieceBrand: { fontFamily: Fonts.sansSemi, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: Brand.red },
-    pieceTitle: { fontFamily: Fonts.sansMedium, fontSize: 13.5, lineHeight: 17, color: c.text, marginTop: 2 },
+    pieceBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, textTransform: 'uppercase', color: Brand.red },
+    pieceTitle: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 2 },
 
     foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
     footNote: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
@@ -551,5 +551,5 @@ const makeStyles = (c: Palette) =>
         animationIterationCount: 'infinite',
       }),
     },
-    footText: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim },
+    footText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
   });

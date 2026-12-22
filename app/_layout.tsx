@@ -1,4 +1,4 @@
-import { Jost_500Medium, Jost_600SemiBold, Jost_700Bold, useFonts } from '@expo-google-fonts/jost';
+import { Jost_500Medium, Jost_700Bold, useFonts } from '@expo-google-fonts/jost';
 import { Redirect, Stack, usePathname, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -39,13 +39,13 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Noot — the face the Shroo logo is set in (SIL OFL, `public/fonts/Noot-OFL.txt`).
 const NOOT = { Noot: require('../assets/fonts/Noot-Regular.ttf') };
-const ANDROID_FONTS = { Jost_500Medium, Jost_600SemiBold, Jost_700Bold, ...NOOT };
+const ANDROID_FONTS = { Jost_500Medium, Jost_700Bold, ...NOOT };
 
 export default function RootLayout() {
   // Futura for all text — see `Fonts` in `constants/theme.ts`. iOS uses its
   // built-in Futura and the website declares its own faces in `+html.tsx`, so
   // only Android loads Jost, the free Futura-style fallback. Noot, the logo's
-  // face (`Fonts.logo`), is loaded by both apps; the website declares it too.
+  // face (`Fonts.display`), is loaded by both apps; the website declares it too.
   const [loaded, error] = useFonts(Platform.OS === 'android' ? ANDROID_FONTS : Platform.OS === 'ios' ? NOOT : {});
 
   // A font that fails to load is not fatal — the OS falls back to a system face.
@@ -153,6 +153,17 @@ function ThemedNavigator() {
       link.href = `/tab-icon-${big ? 192 : link.getAttribute('sizes')?.startsWith('16') ? 32 : 64}.png?v=${TAB_ICON_VERSION}`;
       link.type = 'image/png';
     });
+  }, []);
+
+  // iPhones zoom the page in when you tap a box whose text is under 16px, and
+  // Shroo's reading size is 14 (`TextSize`). A maximum scale stops that jump;
+  // iOS still lets people pinch to zoom. Elsewhere it would block pinching, so
+  // it's only set on Apple touch devices.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    if (ios && viewport && !viewport.content.includes('maximum-scale')) viewport.content += ', maximum-scale=1';
   }, []);
 
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked

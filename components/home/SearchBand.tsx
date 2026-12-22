@@ -6,7 +6,7 @@ import { Reveal } from '@/components/motion/Reveal';
 import { Display } from '@/components/ui/Display';
 import { Dur, Ease, transition, web } from '@/constants/motion';
 import { TRENDING_SEARCHES } from '@/constants/shopping';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -31,7 +31,7 @@ export function SearchBand({ wide, pad, shops, onSearch }: { wide: boolean; pad:
         <Text style={s.kicker} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           {shops > 0 ? `${shops} INDEPENDENT SHOPS · ONE SEARCH` : 'INDEPENDENT SHOPS · ONE SEARCH'}
         </Text>
-        <Display size={wide ? 64 : 34} color={c.text} align="center" style={s.title} header={1}>
+        <Display size={wide ? TextSize.large : TextSize.medium} color={c.text} align="center" style={s.title} header={1}>
           {wide ? 'what are you looking for?' : 'what are you\nlooking for?'}
         </Display>
 
@@ -86,7 +86,7 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     band: { backgroundColor: c.bg, alignItems: 'center' },
     inner: { width: '100%', maxWidth: 880, alignItems: 'center' },
-    kicker: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 3, color: Brand.red },
+    kicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: Brand.red },
     title: { marginTop: 10 },
 
     field: {
@@ -104,17 +104,17 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.card,
     },
     fieldFocused: { borderColor: Brand.red, boxShadow: '0 10px 30px rgba(187,38,43,0.16)' },
-    input: { flex: 1, minWidth: 0, height: '100%', fontFamily: Fonts.sansMedium, fontSize: 17, color: c.text },
+    input: { flex: 1, minWidth: 0, height: '100%', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     go: { height: 48, paddingHorizontal: 26, borderRadius: 999, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
     goHover: { transform: [{ scale: 1.04 }] },
     goPressed: { transform: [{ scale: 0.96 }], opacity: 0.9 },
-    goText: { fontFamily: Fonts.sansBold, fontSize: 15, color: Brand.offWhite },
+    goText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite },
 
     chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 20 },
-    chipsLabel: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 2, color: c.textFaint, textTransform: 'uppercase', marginRight: 4 },
+    chipsLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 4 },
     chip: { height: 36, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.card, justifyContent: 'center' },
     chipHover: { borderColor: Brand.red, transform: [{ translateY: -2 }] },
     chipPressed: { transform: [{ scale: 0.96 }] },
-    chipText: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     chipTextHover: { color: Brand.red },
   });

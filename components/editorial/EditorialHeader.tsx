@@ -22,7 +22,7 @@ import { Kicker } from '@/components/ui/Kicker';
 import type { Product } from '@/constants/catalog';
 import type { Story } from '@/constants/editorial/stories';
 import { Dur, stagger, transition } from '@/constants/motion';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { headingLevel } from '@/constants/a11y';
 import { valuesTicker } from '@/constants/positioning';
@@ -134,7 +134,7 @@ export function EditorialHeader({
       <View style={[s.section, { paddingHorizontal: pad }]}>
         {title && (
           <Reveal style={s.sectionHead}>
-            <Display size={wide ? 46 : 30} color={c.text}>
+            <Display size={TextSize.medium} color={c.text}>
               {title}
             </Display>
             <View style={s.sectionRule} />
@@ -196,7 +196,7 @@ export function EditorialHeader({
         <Shade opacity={0.66} from={0.3} rgb="10,6,14" />
         <Reveal>
           <Kicker color={Brand.offWhite}>stories · style · manchester</Kicker>
-          <Display size={wide ? 104 : 44} color="#FFFFFF" style={s.cultureTitle}>
+          <Display size={TextSize.large} color="#FFFFFF" style={s.cultureTitle}>
             explore our culture
           </Display>
         </Reveal>
@@ -205,7 +205,7 @@ export function EditorialHeader({
         // On a phone the magazine just starts, with a plain heading — no film.
         <View style={[s.phoneHead, { paddingHorizontal: pad }]}>
           <Kicker>from the shops</Kicker>
-          <Display size={30} color={c.text}>
+          <Display size={TextSize.medium} color={c.text}>
             stories
           </Display>
         </View>
@@ -225,7 +225,7 @@ export function EditorialHeader({
                   {cover.manchester ? 'MANCHESTER · ' : 'COVER STORY · '}
                   {cover.brand.toUpperCase()}
                 </Text>
-                <Text style={[s.coverHeadline, { fontSize: wide ? 72 : 36, lineHeight: wide ? 72 : 37 }, wide && { maxWidth: 1100 }]}>{cover.title.toUpperCase()}</Text>
+                <Text style={[s.coverHeadline, { fontSize: wide ? TextSize.large : TextSize.medium, lineHeight: wide ? 56 : 29 }, wide && { maxWidth: 1100 }]}>{cover.title.toUpperCase()}</Text>
                 {cover.excerpt ? (
                   <Text style={[s.coverDek, wide && { maxWidth: 640 }]} numberOfLines={3}>
                     {cover.excerpt}
@@ -260,7 +260,7 @@ export function EditorialHeader({
           {/* The section's title, as a slow ticker running the width of the wall. */}
           <View accessibilityRole="header" {...headingLevel(2)} accessibilityLabel="made in Manchester">
             <Marquee speed={wide ? 60 : 40} style={s.mcrMarquee}>
-              <Display size={wide ? 148 : 66} color={Brand.offWhite} header={false}>
+              <Display size={TextSize.large} color={Brand.offWhite} header={false} fit={false}>
                 made in manchester
               </Display>
               <View style={[s.mcrStar, wide && s.mcrStarWide]} />
@@ -379,36 +379,36 @@ const makeStyles = (c: Palette) =>
     culture: { justifyContent: 'flex-end', backgroundColor: Brand.red, overflow: 'hidden' },
     cultureTitle: { marginTop: 6 },
     coverText: { position: 'absolute' },
-    kicker: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 3, color: '#fff', marginBottom: 10 },
+    kicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: '#fff', marginBottom: 10 },
     coverHeadline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1 },
-    coverDek: { fontFamily: Fonts.sansMedium, fontSize: 14, lineHeight: 20, color: '#fff', marginTop: 12 },
+    coverDek: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: '#fff', marginTop: 12 },
     readOnRow: { marginTop: 14 },
-    readOn: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 2, color: '#fff' },
+    readOn: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: '#fff' },
 
     section: { paddingTop: 56, paddingBottom: 8 },
-    num: { fontFamily: Fonts.display, fontSize: 28, color: Brand.red, marginTop: 12 },
-    headline: { fontFamily: Fonts.display, fontSize: 20, lineHeight: 23, color: c.text, marginTop: 2 },
-    excerpt: { fontFamily: Fonts.sans, fontSize: 13.5, lineHeight: 19, color: c.textDim, marginTop: 6 },
-    meta: { fontFamily: Fonts.sansBold, fontSize: 11, color: c.text, marginTop: 8, textTransform: 'uppercase', letterSpacing: 1.5 },
+    num: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: Brand.red, marginTop: 12 },
+    headline: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 2 },
+    excerpt: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 6 },
+    meta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, marginTop: 8, textTransform: 'uppercase', letterSpacing: 0.6 },
     metaRow: { marginTop: 8 },
     metaLink: { marginTop: 0 },
 
     mcr: { backgroundColor: Brand.red, paddingTop: 52, paddingBottom: 56, marginTop: 64, overflow: 'hidden' },
-    mcrKicker: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 3, color: Brand.offWhiteDim },
+    mcrKicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: Brand.offWhiteDim },
     mcrMarquee: { marginTop: 4 },
     mcrStar: { width: 14, height: 14, borderRadius: 7, backgroundColor: Brand.offWhite, marginHorizontal: 22 },
     mcrStarWide: { width: 26, height: 26, borderRadius: 13, marginHorizontal: 44 },
-    mcrDek: { fontFamily: Fonts.sansMedium, fontSize: 15, color: Brand.offWhiteDim, marginTop: 6 },
+    mcrDek: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhiteDim, marginTop: 6 },
     mcrBrands: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 32 },
     mcrPhoto: { width: '100%', aspectRatio: 3 / 4 },
-    mcrBrand: { fontFamily: Fonts.display, fontSize: 18, color: Brand.offWhite, marginTop: 10 },
+    mcrBrand: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.offWhite, marginTop: 10 },
     mcrShopRow: { marginTop: 3 },
-    mcrShop: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 1.5, color: Brand.offWhiteDim, textTransform: 'uppercase' },
+    mcrShop: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhiteDim, textTransform: 'uppercase' },
     mcrStories: { marginTop: 40 },
 
     sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 18, marginBottom: 22 },
     sectionRule: { flex: 1, height: 2, backgroundColor: Brand.red },
     journalCard: { flexDirection: 'row', gap: 14, paddingBottom: 16, borderBottomWidth: 1, borderColor: c.lineStrong },
     journalImg: { width: 104, height: 104 },
-    journalHeadline: { fontFamily: Fonts.display, fontSize: 16, lineHeight: 19, color: c.text, marginTop: 4 },
+    journalHeadline: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 4 },
   });

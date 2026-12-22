@@ -9,7 +9,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, type Palette } from '@/constants/theme';
+import { Brand, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -66,7 +66,7 @@ export function PieceRail({
       <Reveal style={[s.head, { paddingHorizontal: pad }]}>
         <View style={s.headText}>
           {kicker ? <Kicker>{kicker}</Kicker> : null}
-          <Display size={wide ? 46 : 28} color={c.text} style={kicker ? s.titleGap : undefined}>
+          <Display size={TextSize.medium} color={c.text} style={kicker ? s.titleGap : undefined}>
             {title}
           </Display>
         </View>

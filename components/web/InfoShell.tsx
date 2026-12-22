@@ -8,7 +8,7 @@ import { SITE_SECTIONS, SiteFooter } from '@/components/SiteFooter';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
@@ -42,7 +42,7 @@ export function InfoShell({ title, intro, note, children }: { title: string; int
       <View style={[s.page, { paddingHorizontal: wide ? 48 : 20, paddingTop: wide ? 56 : 28 }]}>
         <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
           <Kicker>{kicker}</Kicker>
-          <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
+          <Display size={TextSize.large} color={Brand.red} style={s.title}>
             {title}
           </Display>
           {!!intro && <Text style={[s.intro, wide && s.introWide]}>{intro}</Text>}
@@ -153,33 +153,33 @@ const makeStyles = (c: Palette) =>
     scroll: { flexGrow: 1 },
     page: { width: '100%', maxWidth: 1240, alignSelf: 'center', paddingBottom: 88 },
     title: { marginTop: 10 },
-    intro: { fontFamily: Fonts.sansMedium, fontSize: 16, lineHeight: 24, color: c.textDim, marginTop: 14 },
-    introWide: { fontSize: 19, lineHeight: 29, maxWidth: 760, marginTop: 18 },
-    note: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textFaint, marginTop: 10 },
+    intro: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 14 },
+    introWide: { fontSize: TextSize.small, lineHeight: 21, maxWidth: 760, marginTop: 18 },
+    note: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, marginTop: 10 },
 
     pills: { marginTop: 22, marginHorizontal: -20, flexGrow: 0 },
     pillsRow: { gap: 8, paddingHorizontal: 20 },
     pill: { height: 38, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
     pillOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    pillText: { fontFamily: Fonts.sansSemi, fontSize: 13.5, color: c.text },
-    pillTextOn: { color: Brand.offWhite },
+    pillText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    pillTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
 
     columns: { marginTop: 28 },
     columnsWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 72, marginTop: 56 },
     aside: { width: 232, gap: 30 },
     group: { gap: 2 },
-    groupTitle: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.textFaint, marginBottom: 8 },
+    groupTitle: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textFaint, marginBottom: 8 },
     navRow: { flexDirection: 'row', alignItems: 'center', minHeight: 36, ...web({ cursor: 'pointer' }) },
     // A short red bar that grows in beside the page you're on (or pointing at).
     navMark: { position: 'absolute', left: 0, width: 18, height: 2.5, borderRadius: 2, backgroundColor: Brand.red, opacity: 0, transform: [{ scaleX: 0 }], ...web({ transformOrigin: 'left center' }) },
     navMarkOn: { opacity: 1, transform: [{ scaleX: 1 }] },
-    navText: { fontFamily: Fonts.sansSemi, fontSize: 16, color: c.text },
-    navTextOn: { color: Brand.red, transform: [{ translateX: 28 }] },
+    navText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    navTextOn: { fontFamily: Fonts.sansBold, color: Brand.red, transform: [{ translateX: 28 }] },
     main: { flex: 1, minWidth: 0, maxWidth: 760, gap: 40 },
 
     section: { gap: 12 },
-    h2: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: Brand.red, marginBottom: 2 },
-    p: { fontFamily: Fonts.sansMedium, fontSize: 16.5, lineHeight: 27, color: c.text },
+    h2: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red, marginBottom: 2 },
+    p: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text },
     link: { fontFamily: Fonts.sansBold, color: Brand.red, textDecorationLine: 'underline', ...web({ cursor: 'pointer' }) },
 
     card: { backgroundColor: c.card, borderRadius: 22, padding: 24, gap: 10, borderWidth: 1.5, borderColor: 'transparent', boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },

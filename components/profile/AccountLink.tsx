@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { ArrowIcon, LockIcon, ProfileIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useAccount } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -58,10 +58,10 @@ const makeStyles = (c: Palette) =>
     hover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
     pressed: { transform: [{ scale: 0.99 }] },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2.4, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     arrowGo: { transform: [{ translateX: 4 }] },
-    title: { fontFamily: Fonts.display, fontSize: 22, color: c.text, marginTop: 14 },
-    sub: { fontFamily: Fonts.sansMedium, fontSize: 13.5, lineHeight: 19, color: c.textDim, marginTop: 6 },
+    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text, marginTop: 14 },
+    sub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 6 },
     private: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 'auto', paddingTop: 16 },
-    privateText: { fontFamily: Fonts.sansSemi, fontSize: 12, color: c.textDim },
+    privateText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
   });

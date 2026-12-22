@@ -8,7 +8,7 @@ import { SearchBody } from '@/components/search/SearchBody';
 import { LOGO_BAR_H, LogoBar } from '@/components/web/LogoBar';
 import { Dur, Ease, enter, Moves, play, stagger, transition, web } from '@/constants/motion';
 import { kindGroupsFor } from '@/constants/shopping';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useSearch } from '@/contexts/SearchContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
@@ -545,29 +545,29 @@ const makeStyles = (c: Palette) =>
     iconBtnText: { paddingLeft: 13, paddingRight: 16 },
     iconBtnHover: { backgroundColor: c.accentSoft },
     iconBtnPressed: { transform: [{ scale: 0.94 }] },
-    iconBtnLabel: { fontFamily: Fonts.sansSemi, fontSize: 15, letterSpacing: 0.2, ...transition('color') },
+    iconBtnLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.2, ...transition('color') },
     // "A search is showing" — on the magnifier.
     dot: { position: 'absolute', top: -2, right: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: Brand.red, borderWidth: 2, borderColor: c.bg },
     badge: {
       position: 'absolute',
-      top: -8,
-      right: -10,
-      minWidth: 19,
-      height: 19,
+      top: -11,
+      right: -14,
+      minWidth: 23,
+      height: 23,
       paddingHorizontal: 5,
-      borderRadius: 10,
+      borderRadius: 12,
       backgroundColor: Brand.red,
       borderWidth: 2,
       borderColor: c.bg,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    badgeText: { fontFamily: Fonts.sansBold, fontSize: 10, lineHeight: 13, color: Brand.offWhite },
+    badgeText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 18, color: Brand.offWhite },
 
     deptLinks: { flexDirection: 'row', alignItems: 'center', gap: 24, marginLeft: 16 },
     barLink: { height: 44, justifyContent: 'center' },
-    barLinkText: { fontFamily: Fonts.sansSemi, fontSize: 15, letterSpacing: 0.2, color: c.text, ...transition('color') },
-    barLinkTextOn: { color: Brand.red },
+    barLinkText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.2, color: c.text, ...transition('color') },
+    barLinkTextOn: { fontFamily: Fonts.sansBold, color: Brand.red },
     barLinkRule: { position: 'absolute', left: 0, right: 0, bottom: 7, height: 2, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], transformOrigin: 'left', ...transition('transform', Dur.slow) },
     barLinkRuleOn: { transform: [{ scaleX: 1 }] },
 
@@ -589,10 +589,10 @@ const makeStyles = (c: Palette) =>
     fieldHover: { borderColor: Brand.red, backgroundColor: c.card, boxShadow: '0 0 0 4px rgba(200, 36, 43, 0.10)' },
     fieldOn: { borderColor: Brand.red, backgroundColor: c.accentSoft, paddingRight: 38 },
     fieldPressed: { transform: [{ scale: 0.98 }] },
-    fieldText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 14.5, color: c.textDim },
-    fieldTextOn: { fontFamily: Fonts.sansSemi, color: Brand.red },
+    fieldText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    fieldTextOn: { fontFamily: Fonts.sansBold, color: Brand.red },
     // The "/" keycap: the shortcut, shown where it works.
-    key: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: c.lineStrong, textAlign: 'center', fontFamily: Fonts.sansSemi, fontSize: 12, lineHeight: 20, color: c.textFaint },
+    key: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: c.lineStrong, textAlign: 'center', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     fieldClear: { position: 'absolute', right: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', ...transition('background-color') },
     fieldClearHover: { backgroundColor: c.card },
 
@@ -610,9 +610,9 @@ const makeStyles = (c: Palette) =>
 
     menuWide: { width: '100%', maxWidth: 1240, alignSelf: 'center', flexDirection: 'row', gap: 44, paddingHorizontal: 32, paddingTop: 30, paddingBottom: 34 },
     rail: { width: 250 },
-    eyebrow: { fontFamily: Fonts.sansSemi, fontSize: 11, letterSpacing: 1.8, textTransform: 'uppercase', color: c.textFaint },
+    eyebrow: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase', color: c.textFaint },
     dept: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
-    deptText: { fontFamily: Fonts.logo, fontSize: 58, lineHeight: 62, letterSpacing: -2.5, paddingTop: 6, color: c.lineStrong, ...transition('color') },
+    deptText: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 60, letterSpacing: -2.5, paddingTop: 6, color: c.lineStrong, ...transition('color') },
     deptTextOn: { color: Brand.red },
     deptArrow: { opacity: 0, transform: [{ translateX: -12 }], ...transition('opacity, transform') },
     deptArrowOn: { opacity: 1, transform: [{ translateX: 0 }] },
@@ -620,14 +620,14 @@ const makeStyles = (c: Palette) =>
 
     quick: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 38, paddingHorizontal: 10, marginHorizontal: -10, borderRadius: 10, ...transition('background-color', Dur.fast) },
     quickHover: { backgroundColor: c.accentSoft },
-    quickText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 14.5, color: c.text, ...transition('color, transform') },
+    quickText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, ...transition('color, transform') },
     quickTextHover: { color: Brand.red, transform: [{ translateX: 3 }] },
-    quickNote: { minWidth: 22, paddingHorizontal: 6, textAlign: 'center', fontFamily: Fonts.sansSemi, fontSize: 12, lineHeight: 20, borderRadius: 10, overflow: 'hidden', color: Brand.red, backgroundColor: c.accentSoft },
+    quickNote: { minWidth: 22, paddingHorizontal: 6, textAlign: 'center', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, borderRadius: 10, overflow: 'hidden', color: Brand.red, backgroundColor: c.accentSoft },
 
     middle: { flex: 1, minWidth: 0 },
     middleHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong },
     shopAll: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    shopAllText: { fontFamily: Fonts.sansSemi, fontSize: 14.5, color: Brand.red },
+    shopAllText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
     // An arrow that leans forward when its link is hovered.
     nudge: { ...transition('transform') },
     nudgeOn: { transform: [{ translateX: 5 }] },
@@ -636,24 +636,24 @@ const makeStyles = (c: Palette) =>
     groupsCompact: { flexDirection: 'column', flexWrap: 'nowrap', rowGap: 18, paddingTop: 16 },
     group: { width: '33.33%', paddingRight: 16 },
     groupCompact: { width: '100%', paddingRight: 0 },
-    groupLabel: { fontFamily: Fonts.display, fontSize: 17, letterSpacing: -0.2, color: Brand.ink, marginBottom: 6 },
+    groupLabel: { fontFamily: Fonts.display, fontSize: TextSize.small, letterSpacing: -0.2, color: Brand.ink, marginBottom: 6 },
     kind: { paddingVertical: 5, alignSelf: 'flex-start' },
     kindsCompact: { flexDirection: 'row', flexWrap: 'wrap' },
     // Phones: two columns of sections, so the list stays short.
     kindCompact: { width: '50%', paddingVertical: 7 },
-    kindText: { fontFamily: Fonts.sansMedium, fontSize: 15, color: c.textDim, ...transition('color, transform') },
+    kindText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, ...transition('color, transform') },
     kindTextHover: { color: Brand.red, transform: [{ translateX: 4 }] },
 
     promo: { width: 270, alignSelf: 'stretch', justifyContent: 'center', gap: 14, padding: 22, borderRadius: 16, backgroundColor: Brand.red, overflow: 'hidden', ...transition('transform', Dur.slow) },
     promoHover: { transform: [{ translateY: -3 }] },
-    promoText: { fontFamily: Fonts.sansMedium, fontSize: 15, lineHeight: 21, color: Brand.offWhite },
+    promoText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite },
     promoCta: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', height: 38, paddingHorizontal: 16, borderRadius: 999, backgroundColor: Brand.offWhite, marginTop: 4 },
-    promoCtaText: { fontFamily: Fonts.sansSemi, fontSize: 14, color: Brand.red },
+    promoCtaText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
 
     menuPhone: { paddingHorizontal: 18, paddingBottom: 18 },
     tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong, marginBottom: 14 },
     tab: { flex: 1, alignItems: 'center', paddingTop: 16, paddingBottom: 12 },
-    tabText: { fontFamily: Fonts.logo, fontSize: 30, lineHeight: 32, letterSpacing: -1, paddingTop: 4, color: c.lineStrong, ...transition('color') },
+    tabText: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 30, letterSpacing: -1, paddingTop: 4, color: c.lineStrong, ...transition('color') },
     tabTextOn: { color: Brand.red },
     tabRule: { position: 'absolute', left: 0, right: 0, bottom: -1, height: 3, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], ...transition('transform', Dur.slow) },
     tabRuleOn: { transform: [{ scaleX: 1 }] },

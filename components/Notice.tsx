@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AlertIcon, CloseIcon } from '@/components/icons/ShrooIcons';
 import { Dur, enter, transition, web } from '@/constants/motion';
 import { onNotice, type NoticeMessage } from '@/constants/notice';
-import { Brand, Fonts } from '@/constants/theme';
+import { Brand, Fonts, TextSize } from '@/constants/theme';
 
 /** How long a message stays up before it clears itself. */
 const STAY_MS = 9000;
@@ -64,8 +64,8 @@ const s = StyleSheet.create({
     boxShadow: '0 18px 44px rgba(120,20,24,0.34)',
   },
   words: { flex: 1, gap: 3 },
-  title: { fontFamily: Fonts.sansBold, fontSize: 15, lineHeight: 21, color: Brand.offWhite },
-  message: { fontFamily: Fonts.sansMedium, fontSize: 13.5, lineHeight: 20, color: Brand.offWhite, opacity: 0.92 },
+  title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite },
+  message: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: Brand.offWhite, opacity: 0.92 },
   close: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
   closeHover: { backgroundColor: 'rgba(255,255,255,0.18)' },
 });

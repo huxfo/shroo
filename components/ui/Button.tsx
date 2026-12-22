@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { ArrowIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 type Variant = 'primary' | 'outline' | 'quiet' | 'onRed';
@@ -54,7 +54,6 @@ export function Button({
 }) {
   const s = useThemedStyles(makeStyles);
   const height = size === 'lg' ? 58 : size === 'sm' ? 38 : 48;
-  const fontSize = size === 'lg' ? 15 : size === 'sm' ? 12 : 13.5;
   return (
     <Pressable
       onPress={onPress}
@@ -77,7 +76,7 @@ export function Button({
         return (
           <>
             {icon?.(color)}
-            <Text style={[s.label, { fontSize, color }, transition('color', Dur.base)]} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            <Text style={[s.label, { color }, transition('color', Dur.base)]} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               {label}
             </Text>
             {trailing?.(color)}
@@ -112,7 +111,7 @@ const makeStyles = (c: Palette) =>
       ...transition('transform, background-color, border-color, box-shadow, opacity', Dur.base, Ease.out),
       ...web({ cursor: 'pointer', userSelect: 'none' }),
     },
-    label: { fontFamily: Fonts.sansBold, letterSpacing: 1.2, textTransform: 'uppercase' },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase' },
     arrowGo: { transform: [{ translateX: 5 }] },
     pressed: { transform: [{ scale: 0.97 }] },
     disabled: { opacity: 0.45, ...web({ cursor: 'not-allowed' }) },

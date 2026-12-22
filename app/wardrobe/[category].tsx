@@ -15,7 +15,7 @@ import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { kindOf, PIECE_KINDS } from '@/constants/pieceKinds';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import {
   describeTotal,
@@ -109,7 +109,7 @@ export default function CategoryScreen() {
                   </>
                 )}
               </Pressable>
-              <Display size={wide ? 88 : 46} color={Brand.red} lines={2} style={s.title}>
+              <Display size={TextSize.large} color={Brand.red} lines={2} style={s.title}>
                 {cat}
               </Display>
               <Text style={s.meta}>
@@ -164,7 +164,7 @@ export default function CategoryScreen() {
                 <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
                   <View>
                     <Kicker>{things}</Kicker>
-                    <Display size={wide ? 42 : 28} color={c.text} style={s.sectionTitle}>
+                    <Display size={TextSize.medium} color={c.text} style={s.sectionTitle}>
                       every piece
                     </Display>
                   </View>
@@ -319,10 +319,10 @@ const makeStyles = (c: Palette) =>
     headWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     headWords: { flexShrink: 1 },
     crumb: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
-    crumbText: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2.4, color: Brand.red, textTransform: 'uppercase' },
+    crumbText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     crumbHover: { textDecorationLine: 'underline' },
     title: { marginTop: 10 },
-    meta: { fontFamily: Fonts.sansSemi, fontSize: 15, color: c.text, marginTop: 12 },
+    meta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, marginTop: 12 },
     manage: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 16 },
 
     section: { marginTop: 56 },
@@ -334,8 +334,8 @@ const makeStyles = (c: Palette) =>
     sortChip: { height: 38, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     sortChipHover: { borderColor: Brand.red },
     sortChipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    sortText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
-    sortTextOn: { color: Brand.offWhite },
+    sortText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    sortTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap' },
     move: {
@@ -354,34 +354,34 @@ const makeStyles = (c: Palette) =>
     },
     moveHover: { backgroundColor: '#FFFFFF', transform: [{ scale: 1.06 }] },
     movePressed: { transform: [{ scale: 0.94 }] },
-    moveText: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.3, color: Brand.red, textTransform: 'uppercase' },
+    moveText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: Brand.red, textTransform: 'uppercase' },
 
     empty: { marginTop: 48, alignItems: 'center', gap: 18, paddingVertical: 56, paddingHorizontal: 28, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
     emptyMark: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontFamily: Fonts.sansMedium, fontSize: 15.5, color: c.textDim, textAlign: 'center', lineHeight: 23, maxWidth: 420 },
+    emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 21, maxWidth: 420 },
 
     totalBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, borderTopWidth: 1.5, borderTopColor: Brand.red, backgroundColor: c.bg },
     totalBarText: { flex: 1 },
-    totalBarCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim },
-    totalBarAmount: { fontFamily: Fonts.display, fontSize: 18, color: c.text, marginTop: 1 },
+    totalBarCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    totalBarAmount: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text, marginTop: 1 },
 
     deleteChoices: { gap: 8 },
     kind: { marginTop: 8, marginBottom: 36 },
     kindHead: { flexDirection: 'row', alignItems: 'baseline', gap: 10, paddingBottom: 12, marginBottom: 18, borderBottomWidth: 1, borderBottomColor: c.line },
-    kindLabel: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.8, color: Brand.red, textTransform: 'uppercase' },
-    kindCount: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
+    kindLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: Brand.red, textTransform: 'uppercase' },
+    kindCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     choices: { flexDirection: 'row', gap: 10, marginTop: 6 },
     choice: { flex: 1, alignSelf: 'auto' },
 
     catList: { flexGrow: 0, marginHorizontal: -10 },
     catRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 52, paddingHorizontal: 12, borderRadius: 14, ...web({ cursor: 'pointer' }) },
     catRowHover: { backgroundColor: c.accentSoft },
-    catName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 15, color: c.text },
+    catName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     catCurrent: { color: c.textFaint },
-    catHere: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.4, color: c.textFaint, textTransform: 'uppercase' },
+    catHere: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textFaint, textTransform: 'uppercase' },
     catGo: { transform: [{ translateX: 4 }] },
 
     newRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
     newRowFirst: { marginTop: 0, paddingTop: 0, borderTopWidth: 0 },
-    newInput: { flex: 1, minWidth: 0, height: 48, borderRadius: 999, paddingHorizontal: 18, backgroundColor: c.bg, borderWidth: 1.5, borderColor: c.lineStrong, fontFamily: Fonts.sansMedium, fontSize: 15, color: c.text },
+    newInput: { flex: 1, minWidth: 0, height: 48, borderRadius: 999, paddingHorizontal: 18, backgroundColor: c.bg, borderWidth: 1.5, borderColor: c.lineStrong, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
   });

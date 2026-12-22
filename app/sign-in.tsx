@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
 import { submitSignup } from '@/constants/signup';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { isSignInDisabled } from '@/constants/webGate';
 import { peekPendingSignIn, takePendingSignIn } from '@/constants/welcomePrompt';
 import { useAccount } from '@/contexts/AuthContext';
@@ -171,6 +171,6 @@ function EmailCodeSignIn() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    small: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 19, color: c.textDim, textAlign: 'center' },
+    small: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, textAlign: 'center' },
     smallLink: { fontFamily: Fonts.sansBold, color: Brand.red, textDecorationLine: 'underline' },
   });

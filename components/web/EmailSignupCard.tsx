@@ -8,7 +8,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Honeypot } from '@/components/web/Honeypot';
 import { InfoLink } from '@/components/web/InfoShell';
 import { submitSignup } from '@/constants/signup';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { SUBSCRIBER_CONSENT } from '@/functions/_lib/forms';
 
@@ -93,13 +93,13 @@ export function EmailSignupCard({ source, title = 'hear about new shops first', 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     card: { gap: 16, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', width: '100%', maxWidth: 640 },
-    title: { fontFamily: Fonts.display, fontSize: 24, color: c.text },
-    intro: { fontFamily: Fonts.sansMedium, fontSize: 15, lineHeight: 23, color: c.textDim, marginTop: -6 },
+    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
+    intro: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: -6 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     half: { flex: 1, minWidth: 200 },
-    error: { fontFamily: Fonts.sansSemi, fontSize: 13.5, lineHeight: 20, color: Brand.red },
-    fine: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 20, color: c.textFaint },
+    error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: Brand.red },
+    fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     done: { flexDirection: 'row', alignItems: 'center', gap: 14 },
     tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    doneText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 15.5, color: c.text, lineHeight: 22 },
+    doneText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, lineHeight: 20 },
   });

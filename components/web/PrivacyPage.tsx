@@ -2,7 +2,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
 import { OPERATOR } from '@/constants/legal';
-import { Fonts, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -161,5 +161,5 @@ export function PrivacyPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    disclaimer: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 20, color: c.textFaint, borderTopWidth: 1, borderTopColor: c.lineStrong, paddingTop: 20 },
+    disclaimer: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint, borderTopWidth: 1, borderTopColor: c.lineStrong, paddingTop: 20 },
   });

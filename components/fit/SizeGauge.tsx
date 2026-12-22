@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { YOUR_SIZE_FILL, YOUR_SIZE_LABEL, type YourSizeLevel } from '@/constants/fit/yourSize';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -52,7 +52,7 @@ export function SizeGauge({ level, compact = false }: { level: YourSizeLevel; co
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-    text: { fontFamily: Fonts.sansBold, fontSize: 11.5, color: Brand.red },
-    textCompact: { fontSize: 10.5 },
+    text: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
+    textCompact: { fontSize: TextSize.small },
     textNo: { color: c.textDim },
   });

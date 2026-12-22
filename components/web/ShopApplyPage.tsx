@@ -9,7 +9,7 @@ import { TextField } from '@/components/ui/TextField';
 import { Honeypot } from '@/components/web/Honeypot';
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
 import { submitShopApplication } from '@/constants/signup';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { PRICE_RANGES, SHOP_CONTACT_CONSENT, SHOP_LISTING_CONSENT, SIZE_OPTIONS, YES_NO, YES_NO_UNSURE } from '@/functions/_lib/forms';
 
@@ -156,17 +156,17 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     card: { gap: 18, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', marginTop: 8, marginBottom: 32 },
-    cardTitle: { fontFamily: Fonts.display, fontSize: 22, color: c.text },
+    cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
     gapTop: { marginTop: 10 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     half: { flex: 1, minWidth: 220 },
-    choiceLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.textDim, marginBottom: 10 },
+    choiceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    fine: { fontFamily: Fonts.sansMedium, fontSize: 13, lineHeight: 20, color: c.textFaint },
-    error: { fontFamily: Fonts.sansSemi, fontSize: 14, lineHeight: 20, color: Brand.red },
+    fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
+    error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.red },
     done: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
     doneBody: { flex: 1, gap: 6 },
     tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    doneTitle: { fontFamily: Fonts.display, fontSize: 22, color: c.text },
-    doneText: { fontFamily: Fonts.sansMedium, fontSize: 15, lineHeight: 22, color: c.textDim },
+    doneTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
+    doneText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
   });

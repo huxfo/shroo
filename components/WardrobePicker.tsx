@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { normalizeCategory, SUGGESTED_CATEGORIES, UNSORTED, useWardrobe } from '@/contexts/WardrobeContext';
 
@@ -193,9 +193,9 @@ const makeStyles = (c: Palette) =>
     rowHover: { backgroundColor: c.accentSoft },
     mark: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
     markNew: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: Brand.red },
-    rowName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 15.5, color: c.text },
-    rowCount: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim },
-    lead: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim, marginBottom: 6 },
+    rowName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
+    rowCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    lead: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 6 },
     box: { width: 26, height: 26, marginHorizontal: 5, borderRadius: 8, borderWidth: 1.75, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
     boxOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 16 },
@@ -213,13 +213,13 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1.5,
       borderColor: c.lineStrong,
       fontFamily: Fonts.sansMedium,
-      fontSize: 15,
+      fontSize: TextSize.small,
       color: c.text,
       backgroundColor: c.bg,
     },
-    hint: { fontFamily: Fonts.sans, fontSize: 12.5, color: c.textDim },
+    hint: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, ...web({ cursor: 'pointer' }) },
     chipHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    chipText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
   });

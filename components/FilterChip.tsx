@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -75,9 +75,9 @@ const makeStyles = (c: Palette) =>
     chipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     chipHover: { borderColor: Brand.red },
     chipPressed: { transform: [{ scale: 0.96 }] },
-    chipText: { fontFamily: Fonts.sansSemi, fontSize: 13.5, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     chipTextHover: { color: Brand.red },
-    chipTextOn: { color: Brand.offWhite },
-    count: { fontFamily: Fonts.sansMedium, fontSize: 11.5, color: c.textFaint },
+    chipTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
+    count: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
     countOn: { color: Brand.offWhite, opacity: 0.8 },
   });

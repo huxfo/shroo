@@ -1,7 +1,7 @@
-import { Text, type StyleProp, type TextStyle } from 'react-native';
+import { Text, useWindowDimensions, type StyleProp, type TextStyle } from 'react-native';
 
 import { headingLevel } from '@/constants/a11y';
-import { Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type TextSizeValue } from '@/constants/theme';
 
 /**
  * Noot — the face the logo is drawn in — only has plain capitals, digits and
@@ -19,9 +19,31 @@ export function nootSafe(text: string): string {
     .replace(/…/g, '...');
 }
 
+/** The blank either side of a phone page, both together. */
+const PHONE_MARGINS = 40;
+/** Noot's capitals are about this wide, as a share of their size. */
+const CAP_WIDTH = 0.6;
+
+/** Whether a large heading fits a window: no word wider than the page, and no more words than its lines hold. */
+export function fitsLarge(text: string, windowWidth: number, lines?: number): boolean {
+  if (windowWidth <= 0) return true; // the pre-rendered page doesn't know its window yet
+  const perLine = Math.floor((windowWidth - PHONE_MARGINS) / (TextSize.large * CAP_WIDTH));
+  let used = 1;
+  let room = perLine;
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (word.length > perLine) return false;
+    if (word.length > room) {
+      used += 1;
+      room = perLine;
+    }
+    room -= word.length + 1;
+  }
+  return lines === undefined || used <= lines;
+}
+
 /**
  * A big heading in the logo's own face. The site's display voice: page
- * titles, section titles, the large numerals — anything that should feel
+ * titles and section titles — anything that should feel
  * like it came off the same sign as the SHROO above it.
  *
  * Noot sits high on its line, so the text is nudged down by a tenth of its
@@ -30,20 +52,23 @@ export function nootSafe(text: string): string {
  */
 export function Display({
   children,
-  size,
+  size: asked,
   color,
   align = 'left',
   lines,
+  fit = true,
   header = true,
   leading = 0.92,
   style,
 }: {
   children: string;
-  size: number;
+  size: TextSizeValue;
   color: string;
   align?: 'left' | 'center' | 'right';
   /** Clip to this many lines. */
   lines?: number;
+  /** Step a large heading down to medium where it can't fit a phone's width. Off inside a ticker, which has all the room it wants. */
+  fit?: boolean;
   /**
    * Announced as a heading to screen readers (off for decoration and
    * numerals). A section heading by default (`<h2>` on the web); pass `1` for
@@ -54,6 +79,8 @@ export function Display({
   leading?: number;
   style?: StyleProp<TextStyle>;
 }) {
+  const { width } = useWindowDimensions();
+  const size = fit && asked === TextSize.large && !fitsLarge(children, width, lines) ? TextSize.medium : asked;
   return (
     <Text
       style={[

@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon, MailIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 
@@ -75,8 +75,8 @@ const makeStyles = (c: Palette) =>
     card: { backgroundColor: c.card, borderRadius: 22, padding: 24, alignItems: 'flex-start', boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     cardWide: { padding: 36 },
     disc: { width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-    label: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.textFaint },
-    address: { fontFamily: Fonts.display, fontSize: 30, lineHeight: 38, color: c.text, marginTop: 6 },
-    addressWide: { fontSize: 46, lineHeight: 56 },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textFaint },
+    address: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text, marginTop: 6 },
+    addressWide: { fontSize: TextSize.medium, lineHeight: 33 },
     buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 24 },
   });

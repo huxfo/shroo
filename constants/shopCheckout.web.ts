@@ -4,7 +4,7 @@ import { track } from '@/constants/analytics';
 import { reportError } from '@/constants/errorReporting';
 import { openExternal } from '@/constants/links';
 import { tell } from '@/constants/notice';
-import { Brand, Fonts } from '@/constants/theme';
+import { Brand, Fonts, TextSize } from '@/constants/theme';
 import { shrooCheckoutUrl, type ShopCheckoutOptions } from '@/constants/shopCheckoutShops';
 
 /**
@@ -68,20 +68,20 @@ export function shrooOverlay(
   } as Partial<CSSStyleDeclaration>);
 
   const title = document.createElement('div');
-  Object.assign(title.style, { fontFamily: Fonts.display, fontSize: '24px', lineHeight: '28px', color: Brand.red, marginBottom: '8px' });
+  Object.assign(title.style, { fontFamily: Fonts.display, fontSize: `${TextSize.medium}px`, lineHeight: '32px', color: Brand.red, marginBottom: '8px' });
   const line = document.createElement('div');
-  Object.assign(line.style, { fontSize: '15px', lineHeight: '21px', opacity: '0.8', marginBottom: '22px' });
+  Object.assign(line.style, { fontSize: `${TextSize.small}px`, lineHeight: '21px', opacity: '0.8', marginBottom: '22px' });
 
   const primary = document.createElement('button');
   Object.assign(primary.style, {
     display: 'block', width: '100%', border: '0', borderRadius: '999px', padding: '15px 20px', background: Brand.red, color: Brand.offWhite,
-    fontFamily: Fonts.display, fontSize: '15px', letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
+    fontFamily: Fonts.display, fontSize: `${TextSize.small}px`, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer',
   } as Partial<CSSStyleDeclaration>);
   const cancel = document.createElement('button');
   cancel.textContent = 'cancel';
   Object.assign(cancel.style, {
     display: 'block', margin: '12px auto 0', border: '0', background: 'none', color: Brand.ink, opacity: '0.6',
-    fontFamily: Fonts.sans, fontSize: '14px', textDecoration: 'underline', cursor: 'pointer', padding: '6px 10px',
+    fontFamily: Fonts.sans, fontSize: `${TextSize.small}px`, textDecoration: 'underline', cursor: 'pointer', padding: '6px 10px',
   } as Partial<CSSStyleDeclaration>);
   cancel.onclick = () => el.close();
 
