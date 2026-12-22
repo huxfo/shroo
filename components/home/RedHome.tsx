@@ -6,7 +6,6 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { Col, GUTTER, LINE, Row, sectionGap, WordLink, Words } from '@/components/grid/Grid';
 import { PHOTO_ASPECT, ROW_GAP, SearchTile } from '@/components/SearchTile';
 import { SiteFooter } from '@/components/SiteFooter';
-import { ShrooLogo } from '@/components/ShrooLogo';
 import { Display } from '@/components/ui/Display';
 import type { Product } from '@/constants/catalog';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
@@ -15,32 +14,27 @@ import { web } from '@/constants/motion';
 import { TAGLINE } from '@/constants/positioning';
 import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { tidyName, tidyPrice } from '@/constants/tidy';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
-/** The empty red above the logo. */
-const FIELD = { wide: 256, phone: 170 };
-/** The wordmark's width over its height. */
-const LOGO_ASPECT = 1165 / 321;
+/** Roughly how far down the page the red band ends (the header turns white there). */
+export const heroHeight = (wide: boolean) => (wide ? 220 : 340);
 
-/** How far down the page the red field ends (the header turns white there). */
-export const heroHeight = (width: number, wide: boolean) => (wide ? FIELD.wide : FIELD.phone) + (width - GUTTER * 2) / LOGO_ASPECT + GUTTER;
-
-/** How many pieces "just in" shows: one large, four small. */
-export const JUST_IN = 5;
+/** How many pieces "just in" shows: two rows across a wide page, the first six on a phone. */
+export const JUST_IN = 12;
+const JUST_IN_PHONE = 6;
 
 const SHOPS = SHOPIFY_STORES.map((st) => ({ id: st.retailerId, name: st.brand })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
-/** The big photo under the logo. */
+/** The big photo, further down. */
 export type Cover = { id: string; image: string; alt: string; title: string; brand: string; price?: string | null };
 
 /**
- * The home page (Sam's pick of the mock-ups, Dec 2026): a red field with the
- * logo as wide as the page, one photo edge to edge, search, five pieces that
- * have just come in, and the name of every shop. Nothing moves and nothing
- * explains itself. The space around things is part of the design, so think
- * twice before filling it.
+ * The home page. The first screen has a stranger's three answers on it before
+ * any scrolling (Sam, Dec 2026: a giant logo alone pushes people away): what
+ * Shroo is, a field to search it, and clothes with their prices. After that,
+ * one photo edge to edge and the name of every shop.
  *
- * It's on screen before the catalogue is: only the row of new pieces waits.
+ * It's on screen before the catalogue is: only the pieces wait.
  */
 export function RedHome({
   wide,
@@ -68,45 +62,21 @@ export function RedHome({
   const s = useThemedStyles(makeStyles);
   const gap = { marginTop: sectionGap(wide) };
   const everything = <WordLink onPress={() => router.push('/shop/all')}>shop everything</WordLink>;
-  const tile = (i: number, large = false) =>
+  const across = wide ? 6 : 2;
+  const tile = (i: number) =>
     fresh[i] ? (
-      <SearchTile item={fresh[i]} large={large} saved={savedIds.has(fresh[i].id)} onPress={() => onOpen(fresh[i].id)} onToggleSave={() => onSave(fresh[i])} />
+      <SearchTile item={fresh[i]} saved={savedIds.has(fresh[i].id)} onPress={() => onOpen(fresh[i].id)} onToggleSave={() => onSave(fresh[i])} />
     ) : (
       <View style={s.blank} />
     );
 
   return (
     <ScrollView style={s.screen} showsVerticalScrollIndicator={false}>
-      <View style={s.field}>
-        <View style={wide ? s.empty : s.emptyPhone}>
-          {!wide && (
-            <Row ink={Brand.offWhite} style={s.tagline}>
-              <Col rule>
-                <Words bold>{TAGLINE}</Words>
-              </Col>
-            </Row>
-          )}
-        </View>
-        <ShrooLogo fill color={Brand.offWhite} />
-      </View>
-
-      <Pressable onPress={() => onOpen(cover.id)} accessibilityRole="link" accessibilityLabel={`${cover.title}, ${cover.brand}${cover.price ? `, ${cover.price}` : ''}`}>
-        <Image source={{ uri: shopifySized(cover.image, wide ? 2400 : 1100) }} style={[s.cover, wide && s.coverWide]} contentFit="cover" contentPosition={{ left: '50%', top: '14%' }} priority="high" accessibilityLabel={cover.alt} alt={cover.alt} />
-        {/* On a wide page the words stand in the last column, under nothing else: the photo keeps the rest. */}
-        <Row style={s.caption}>
-          {wide && <Col span={5} />}
-          <Col>
-            <Words bold>{tidyName(cover.title)}</Words>
-            <Words>{cover.price ? `${cover.brand}, ${tidyPrice(cover.price)}` : cover.brand}</Words>
-          </Col>
-        </Row>
-      </Pressable>
-
-      <View style={[gap, !wide && s.stack]}>
+      <View style={[s.field, wide && s.fieldWide]}>
         {wide ? (
-          <Row>
-            <Col span={3} rule>
-              <Question />
+          <Row ink={Brand.offWhite}>
+            <Col span={3}>
+              <Headline words={TAGLINE.replace(' in one place', '\nin one place')} />
             </Col>
             <Col span={3} rule>
               <SearchLine onSearch={onSearch} />
@@ -114,12 +84,12 @@ export function RedHome({
           </Row>
         ) : (
           <>
-            <Row>
-              <Col rule>
-                <Question />
+            <Row ink={Brand.offWhite}>
+              <Col>
+                <Headline words={TAGLINE} />
               </Col>
             </Row>
-            <Row>
+            <Row ink={Brand.offWhite}>
               <Col rule>
                 <SearchLine onSearch={onSearch} />
               </Col>
@@ -128,7 +98,7 @@ export function RedHome({
         )}
       </View>
 
-      <View style={gap}>
+      <View style={wide ? s.firstWide : s.first}>
         {state === 'failed' ? (
           <Row>
             <Col rule>
@@ -141,56 +111,38 @@ export function RedHome({
           </Row>
         ) : (
           <View accessibilityLabel={state === 'loading' ? 'loading the catalogue' : undefined} accessibilityRole={state === 'loading' ? 'progressbar' : undefined}>
-            {wide ? (
-              // One piece at half the page and four small ones, a column of white between them:
-              // the first pair hangs from the rule, the second stands on the big one's foot.
-              <Row>
-                <Col span={3} rule>
-                  {tile(0, true)}
+            <View style={s.pieces}>
+              <Row style={s.head}>
+                <Col span={across - 1} rule>
+                  <Words bold header={2}>
+                    just in
+                  </Words>
                 </Col>
-                <Col rule style={s.apart}>
-                  <View>
-                    <Words bold header={2}>
-                      just in
-                    </Words>
-                    {everything}
-                  </View>
-                </Col>
-                <Col span={2} rule style={[s.apart, s.pieces]}>
-                  {[1, 3].map((i) => (
-                    <Row key={i} flush>
-                      <Col>{tile(i)}</Col>
-                      <Col>{tile(i + 1)}</Col>
-                    </Row>
-                  ))}
-                </Col>
+                <Col rule>{everything}</Col>
               </Row>
-            ) : (
-              <View style={s.pieces}>
-                <Row style={s.phoneHead}>
-                  <Col rule>
-                    <Display size={TextSize.large} color={Brand.ink}>
-                      just in
-                    </Display>
-                  </Col>
+              {Array.from({ length: (wide ? JUST_IN : JUST_IN_PHONE) / across }, (_, r) => (
+                <Row key={r}>
+                  {Array.from({ length: across }, (_unused, i) => (
+                    <Col key={i}>{tile(r * across + i)}</Col>
+                  ))}
                 </Row>
-                <Row>
-                  <Col rule>{tile(0)}</Col>
-                </Row>
-                {[1, 3].map((i) => (
-                  <Row key={i}>
-                    <Col rule>{tile(i)}</Col>
-                    <Col rule>{tile(i + 1)}</Col>
-                  </Row>
-                ))}
-                <Row>
-                  <Col>{everything}</Col>
-                </Row>
-              </View>
-            )}
+              ))}
+            </View>
           </View>
         )}
       </View>
+
+      <Pressable style={gap} onPress={() => onOpen(cover.id)} accessibilityRole="link" accessibilityLabel={`${cover.title}, ${cover.brand}${cover.price ? `, ${cover.price}` : ''}`}>
+        <Image source={{ uri: shopifySized(cover.image, wide ? 2400 : 1100) }} style={[s.cover, wide && s.coverWide]} contentFit="cover" contentPosition={{ left: '50%', top: '14%' }} accessibilityLabel={cover.alt} alt={cover.alt} />
+        {/* On a wide page the words stand in the last column, under nothing else: the photo keeps the rest. */}
+        <Row style={s.caption}>
+          {wide && <Col span={5} />}
+          <Col>
+            <Words bold>{tidyName(cover.title)}</Words>
+            <Words>{cover.price ? `${cover.brand}, ${tidyPrice(cover.price)}` : cover.brand}</Words>
+          </Col>
+        </Row>
+      </Pressable>
 
       <View style={[gap, !wide && s.stack]}>
         {wide ? (
@@ -223,10 +175,10 @@ export function RedHome({
   );
 }
 
-function Question() {
+function Headline({ words }: { words: string }) {
   return (
-    <Display size={TextSize.large} color={Brand.ink} header={1} leading={60 / 56} fit={false}>
-      what are you looking for?
+    <Display size={TextSize.large} color={Brand.offWhite} header={1} leading={60 / 56} fit={false}>
+      {words}
     </Display>
   );
 }
@@ -239,9 +191,8 @@ function ShopCount() {
   );
 }
 
-/** One field over every shop at once: the same search as the header's. */
+/** One field over every shop at once: the same search as the header's. White, on the red. */
 function SearchLine({ onSearch }: { onSearch: (query: string) => void }) {
-  const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
   const [draft, setDraft] = useState('');
   const go = () => {
@@ -257,7 +208,7 @@ function SearchLine({ onSearch }: { onSearch: (query: string) => void }) {
           onChangeText={setDraft}
           onSubmitEditing={go}
           placeholder="a linen shirt, black boots"
-          placeholderTextColor={c.textDim}
+          placeholderTextColor="rgba(255,255,255,0.85)"
           returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
@@ -265,9 +216,7 @@ function SearchLine({ onSearch }: { onSearch: (query: string) => void }) {
           accessibilityLabel="search every shop"
         />
         <Pressable onPress={go} accessibilityRole="button" accessibilityLabel="search" style={s.go}>
-          <Words bold red>
-            search
-          </Words>
+          <Words bold>search</Words>
         </Pressable>
       </View>
     </>
@@ -298,21 +247,22 @@ const phone = StyleSheet.create({ name: { paddingVertical: 4 } });
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
-    field: { backgroundColor: Brand.red, paddingHorizontal: GUTTER, paddingBottom: GUTTER },
-    empty: { height: FIELD.wide },
-    emptyPhone: { height: FIELD.phone },
-    tagline: { paddingHorizontal: 0 },
+    field: { backgroundColor: Brand.red, paddingTop: 30, paddingBottom: GUTTER, gap: 30 },
+    // The empty red above the words is what sets them apart from the header.
+    fieldWide: { paddingTop: 60, paddingBottom: 40 },
+    first: { marginTop: GUTTER },
+    firstWide: { marginTop: 40 },
     cover: { width: '100%', aspectRatio: 390 / 560, backgroundColor: c.bgSunk },
     coverWide: { aspectRatio: 1440 / 900 },
     caption: { paddingTop: 10 },
 
-    apart: { justifyContent: 'space-between' },
     stack: { gap: ROW_GAP },
     pieces: { gap: ROW_GAP },
-    phoneHead: { marginBottom: -GUTTER },
+    // Closer to its own pieces than they are to each other.
+    head: { marginBottom: -30 },
     blank: { width: '100%', aspectRatio: PHOTO_ASPECT, backgroundColor: c.bgSunk, marginBottom: 10 + LINE * 3 },
 
-    line: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: c.text },
-    input: { flex: 1, minWidth: 0, height: 58, padding: 0, fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.text },
+    line: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 2, borderBottomColor: Brand.offWhite },
+    input: { flex: 1, minWidth: 0, height: 58, padding: 0, fontFamily: Fonts.sans, fontSize: TextSize.small, color: Brand.offWhite },
     go: { height: 58, justifyContent: 'center', paddingLeft: GUTTER },
   });

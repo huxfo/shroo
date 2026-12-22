@@ -3,12 +3,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Col, GUTTER, Row, WordLink, Words } from '@/components/grid/Grid';
+import { Col, GUTTER, Row, WordLink } from '@/components/grid/Grid';
 import { heroHeight } from '@/components/home/RedHome';
 import { SearchBody } from '@/components/search/SearchBody';
 import { ShrooLogo } from '@/components/ShrooLogo';
 import { Dur, transition } from '@/constants/motion';
-import { TAGLINE } from '@/constants/positioning';
 import { Brand, type Palette } from '@/constants/theme';
 import { useSearch } from '@/contexts/SearchContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
@@ -23,10 +22,8 @@ export type MainTab = 'index' | 'wardrobe' | 'profile';
  * wardrobe, each in its own column of the grid, hanging from a rule. The one
  * you're in is red. The logo stands in the first column and always goes home.
  *
- * The home page opens on a red field with the logo as wide as the page
- * (`RedHome`), so there the header is part of the field: white on red, the
- * tagline where the logo would be. Once the field has scrolled away the
- * header turns white and picks the logo up.
+ * The home page opens on a red band (`RedHome`), so there the header is part
+ * of the band, white on red, until it has scrolled away.
  *
  * **Search** opens a sheet from the top (`SearchBody`), from the word or by
  * pressing "/". Results always show on the home screen, wherever the search
@@ -51,7 +48,7 @@ export function SiteHeader({
   const pathname = usePathname();
   const router = useRouter();
   const wide = useIsWideWeb();
-  const { width: windowW, height: windowH } = useWindowDimensions();
+  const { height: windowH } = useWindowDimensions();
   const { query, submitted, clear } = useSearch();
   const { items } = useWardrobe();
   const saved = items.length;
@@ -68,7 +65,7 @@ export function SiteHeader({
   }
   const red = home && !past;
   const bar = useRef<View>(null);
-  const edge = heroHeight(windowW, wide);
+  const edge = heroHeight(wide);
   const onScroll = useCallback(
     (_progress: number, _scrolled: boolean, top?: number) => {
       if (home && top !== undefined) setPast(top > edge);
@@ -113,7 +110,7 @@ export function SiteHeader({
   ));
   const logo = (
     <Pressable onPress={goHome} accessibilityRole="link" accessibilityLabel="Shroo, home">
-      <ShrooLogo fill color={Brand.red} />
+      <ShrooLogo fill color={red ? Brand.offWhite : Brand.red} />
     </Pressable>
   );
   // The app has no browser button to go back with.
@@ -128,26 +125,16 @@ export function SiteHeader({
       <View ref={bar} style={[s.bar, { paddingTop: insets.top + GUTTER }, red && s.barRed]}>
         {wide ? (
           <Row ink={red ? Brand.offWhite : undefined}>
-            {home ? (
-              <Col span={2} rule={red}>
-                {red ? <Words bold>{TAGLINE}</Words> : <View style={s.smallLogo}>{logo}</View>}
-              </Col>
-            ) : (
-              <>
-                <Col style={s.logo}>{logo}</Col>
-                <Col>{back}</Col>
-              </>
-            )}
+            <Col style={s.logo}>{logo}</Col>
+            <Col>{back}</Col>
             {nav}
           </Row>
         ) : (
           <>
-            {!home && (
-              <View style={s.phoneTop}>
-                <View style={s.phoneLogo}>{logo}</View>
-                {back}
-              </View>
-            )}
+            <View style={s.phoneTop}>
+              <View style={s.phoneLogo}>{logo}</View>
+              {back}
+            </View>
             <Row ink={red ? Brand.offWhite : undefined} style={s.phoneNav}>
               {nav}
             </Row>
@@ -181,7 +168,6 @@ const makeStyles = (c: Palette) =>
     word: { paddingTop: 0 },
     hit: { alignSelf: 'stretch', paddingTop: 10, minHeight: 44 },
     logo: { paddingBottom: GUTTER },
-    smallLogo: { width: 110 },
     phoneTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: GUTTER, paddingBottom: 14 },
     phoneLogo: { width: 110 },
     phoneNav: { gap: 10 },
