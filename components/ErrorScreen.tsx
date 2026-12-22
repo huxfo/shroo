@@ -198,7 +198,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   devLabel: {
-    fontFamily: FONTS.sansSemi,
+    fontFamily: FONTS.sansMed,
     fontSize: TextSize.small,
     letterSpacing: 1,
     textTransform: 'uppercase',

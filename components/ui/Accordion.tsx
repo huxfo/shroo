@@ -49,7 +49,7 @@ const makeStyles = (c: Palette) =>
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 58, ...web({ cursor: 'pointer' }) },
     title: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.text, textTransform: 'uppercase' },
     headQuestion: { minHeight: 68, paddingVertical: 14 },
-    titleQuestion: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 19, letterSpacing: 0, textTransform: 'none' },
+    titleQuestion: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, letterSpacing: 0, textTransform: 'none' },
     titleOn: { color: Brand.red },
     chevron: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
     chevronOpen: { transform: [{ rotate: '180deg' }] },

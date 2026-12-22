@@ -130,8 +130,8 @@ const makeStyles = (c: Palette) =>
     // A red rule that draws itself under the photo on hover.
     rule: { height: 3, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], ...web({ transformOrigin: 'left center' }) },
     ruleOn: { transform: [{ scaleX: 1 }] },
-    brand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
-    title: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, marginTop: 3 },
+    brand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, marginTop: 3 },
     titleHover: { color: Brand.red },
     foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 },
     footCompact: { flexDirection: 'column', alignItems: 'flex-start', gap: 5 },
@@ -141,7 +141,7 @@ const makeStyles = (c: Palette) =>
     was: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
     checking: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, flexShrink: 1 },
     cue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    cueText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
+    cueText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
     cueGo: { transform: [{ translateX: 4 }] },
 
     save: {

@@ -39,7 +39,7 @@ const makeStyles = (c: Palette) =>
     statNarrow: { paddingVertical: 24 },
     ruleLeft: { borderLeftWidth: 1, borderColor: c.lineStrong },
     ruleTop: { borderTopWidth: 1, borderColor: c.lineStrong },
-    // The logo's face: its figures are all one width, so the count doesn't jiggle.
-    value: { fontFamily: Fonts.logo, color: Brand.red, letterSpacing: -3 },
-    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase', marginTop: 4 },
+    // Figures all one width, so the count doesn't jiggle.
+    value: { fontFamily: Fonts.display, fontVariant: ['tabular-nums'], color: Brand.red, letterSpacing: -1.5 },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase', marginTop: 4 },
   });

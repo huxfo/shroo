@@ -161,11 +161,11 @@ const s = StyleSheet.create({
   columns: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28, rowGap: 30 },
   columnsWide: { columnGap: 72, flexWrap: 'nowrap' },
   column: { minWidth: 130, gap: 12 },
-  heading: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.75, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
+  heading: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.75, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 4 },
   linkRow: { flexDirection: 'row', alignItems: 'center' },
   linkArrow: { position: 'absolute', left: 0, opacity: 0, transform: [{ translateX: -8 }] },
   linkArrowOn: { opacity: 1, transform: [{ translateX: 0 }] },
-  link: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.offWhite },
+  link: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite },
   linkOn: { transform: [{ translateX: 20 }] },
 
   // Room above for the letters to rise into as the pointer runs along them.

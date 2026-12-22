@@ -43,7 +43,7 @@ export function fitsLarge(text: string, windowWidth: number, lines?: number): bo
 
 /**
  * A big heading in the logo's own face. The site's display voice: page
- * titles, section titles, the large numerals — anything that should feel
+ * titles and section titles — anything that should feel
  * like it came off the same sign as the SHROO above it.
  *
  * Noot sits high on its line, so the text is nudged down by a tenth of its

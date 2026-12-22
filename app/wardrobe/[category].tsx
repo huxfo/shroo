@@ -319,10 +319,10 @@ const makeStyles = (c: Palette) =>
     headWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     headWords: { flexShrink: 1 },
     crumb: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
-    crumbText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    crumbText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     crumbHover: { textDecorationLine: 'underline' },
     title: { marginTop: 10 },
-    meta: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, marginTop: 12 },
+    meta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, marginTop: 12 },
     manage: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 16 },
 
     section: { marginTop: 56 },
@@ -334,8 +334,8 @@ const makeStyles = (c: Palette) =>
     sortChip: { height: 38, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     sortChipHover: { borderColor: Brand.red },
     sortChipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    sortText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
-    sortTextOn: { color: Brand.offWhite },
+    sortText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
+    sortTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap' },
     move: {
@@ -376,9 +376,9 @@ const makeStyles = (c: Palette) =>
     catList: { flexGrow: 0, marginHorizontal: -10 },
     catRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, height: 52, paddingHorizontal: 12, borderRadius: 14, ...web({ cursor: 'pointer' }) },
     catRowHover: { backgroundColor: c.accentSoft },
-    catName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    catName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     catCurrent: { color: c.textFaint },
-    catHere: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textFaint, textTransform: 'uppercase' },
+    catHere: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textFaint, textTransform: 'uppercase' },
     catGo: { transform: [{ translateX: 4 }] },
 
     newRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },

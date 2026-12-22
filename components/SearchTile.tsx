@@ -149,8 +149,8 @@ const makeStyles = (c: Palette) =>
     // A red rule that draws itself under the photo on hover.
     rule: { height: 3, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], ...web({ transformOrigin: 'left center' }) },
     ruleOn: { transform: [{ scaleX: 1 }] },
-    brand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
-    title: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 3, minHeight: 36 },
+    brand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 3, minHeight: 36 },
     titleHover: { color: Brand.red },
     priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6, flexWrap: 'wrap' },
     gauge: { marginLeft: 'auto', alignSelf: 'center' },

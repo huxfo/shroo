@@ -75,9 +75,9 @@ const makeStyles = (c: Palette) =>
     chipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     chipHover: { borderColor: Brand.red },
     chipPressed: { transform: [{ scale: 0.96 }] },
-    chipText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     chipTextHover: { color: Brand.red },
-    chipTextOn: { color: Brand.offWhite },
+    chipTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
     count: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
     countOn: { color: Brand.offWhite, opacity: 0.8 },
   });

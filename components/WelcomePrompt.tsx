@@ -147,5 +147,5 @@ const makeStyles = (c: Palette) =>
     logo: { alignItems: 'center', marginBottom: 2 },
     line: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text, textAlign: 'center' },
     guest: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 12, ...web({ cursor: 'pointer' }) },
-    guestText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim, textDecorationLine: 'underline' },
+    guestText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textDecorationLine: 'underline' },
   });

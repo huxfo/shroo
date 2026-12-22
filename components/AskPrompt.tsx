@@ -171,8 +171,8 @@ const makeStyles = (c: Palette) =>
       boxShadow: '0 8px 30px rgba(30,27,24,0.18)',
     },
     close: { position: 'absolute', top: 8, right: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', zIndex: 1, ...web({ cursor: 'pointer' }) },
-    question: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 19, color: c.text, paddingRight: 26 },
-    thanks: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 20, color: c.text, paddingVertical: 4 },
+    question: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, color: c.text, paddingRight: 26 },
+    thanks: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text, paddingVertical: 4 },
     row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
     input: {
       flex: 1,

@@ -309,7 +309,7 @@ const makeStyles = (c: Palette) =>
     headWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     headWords: { flexShrink: 1 },
     title: { marginTop: 8 },
-    sub: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, marginTop: 12 },
+    sub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, marginTop: 12 },
     headActions: { flexDirection: 'row', gap: 10 },
     headActionsNarrow: { flexDirection: 'column' },
 
@@ -330,7 +330,7 @@ const makeStyles = (c: Palette) =>
     suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     suggestion: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, ...web({ cursor: 'pointer' }) },
     suggestionHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    suggestionText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    suggestionText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
 
     section: { marginTop: 56 },
     sectionHead: { marginBottom: 24 },

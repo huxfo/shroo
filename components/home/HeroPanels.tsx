@@ -118,7 +118,7 @@ const s = StyleSheet.create({
   tint: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(20,10,10,0.16)' },
   tintOff: { opacity: 0 },
   words: { position: 'absolute', alignItems: 'flex-start' },
-  kicker: { fontFamily: Fonts.sansBold, letterSpacing: 3, color: '#FFFFFF', opacity: 0.9, marginBottom: 2 },
+  kicker: { fontFamily: Fonts.sansMedium, letterSpacing: 3, color: '#FFFFFF', opacity: 0.9, marginBottom: 2 },
   button: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: Brand.offWhite, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999, ...web({ cursor: 'pointer' }) },
   buttonWide: { marginTop: 20, paddingHorizontal: 26, paddingVertical: 15, gap: 10 },
   buttonHover: { backgroundColor: Brand.red },

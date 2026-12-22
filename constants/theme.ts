@@ -114,21 +114,22 @@ export const Brand = {
  *   - Web: `@font-face` families declared in `app/+html.tsx`, each trying the
  *     visitor's local Futura first and downloading Jost from `public/fonts/`
  *     only if it isn't there.
- * Apple's Futura comes in Medium and Bold only, so the old six-step scale
- * collapses to three: Medium for body text, a semibold step (Bold on Apple,
- * Jost SemiBold elsewhere) and Bold. The token names are kept from the old
- * Chango/Fraunces/Inter split so no call site had to change.
+ * Apple's Futura comes in Medium and Bold only, so there are two weights. With
+ * three text sizes, weight is what says "this matters" (Sam, Dec 2026):
+ *   - Bold: names, prices, headings, buttons, what's selected, warnings;
+ *   - Medium: everything else — labels, captions, notes, links in a list.
+ * The token names are kept from the old Chango/Fraunces/Inter split.
  */
 const FUTURA = Platform.select({
-  ios: { medium: 'Futura-Medium', semi: 'Futura-Bold', bold: 'Futura-Bold' },
-  android: { medium: 'Jost_500Medium', semi: 'Jost_600SemiBold', bold: 'Jost_700Bold' },
-  default: { medium: 'ShrooFutura-Medium', semi: 'ShrooFutura-Semi', bold: 'ShrooFutura-Bold' },
+  ios: { medium: 'Futura-Medium', bold: 'Futura-Bold' },
+  android: { medium: 'Jost_500Medium', bold: 'Jost_700Bold' },
+  default: { medium: 'ShrooFutura-Medium', bold: 'ShrooFutura-Bold' },
 });
 
 /**
  * Noot — the cut-paper face the Shroo logo is set in (Amos Jerbi, SIL OFL).
- * Used large and sparingly, for the logo itself and the site's biggest
- * titles and numerals; never for product names, prices or anything to be
+ * Used for the logo itself, page titles and section titles only; never for
+ * numbers, product names, prices or anything to be
  * read at length. It only has the basic Latin letters, digits and plain
  * punctuation (no "£", "·", curly quotes or accents), so the website's
  * family falls back to Futura for anything else.
@@ -144,16 +145,16 @@ export const Fonts = {
   displayBold: FUTURA.bold,
   displayMedium: FUTURA.bold,
   // Medium headings & product names (was Fraunces).
-  serifMedium: FUTURA.semi,
+  serifMedium: FUTURA.bold,
   serifRegular: FUTURA.medium,
   // Everything else (was Inter).
   sans: FUTURA.medium,
   sansMedium: FUTURA.medium,
-  sansSemi: FUTURA.semi,
+  sansSemi: FUTURA.bold,
   sansBold: FUTURA.bold,
   body: FUTURA.medium,
   bodyMedium: FUTURA.medium,
-  bodyBold: FUTURA.semi,
+  bodyBold: FUTURA.bold,
   bodyExtraBold: FUTURA.bold,
 } as const;
 

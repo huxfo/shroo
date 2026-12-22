@@ -350,13 +350,13 @@ const makeStyles = (c: Palette) =>
 
     card: { backgroundColor: c.card, borderRadius: 22, padding: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     cardPhone: { padding: 18 },
-    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
 
     identity: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, marginTop: 20 },
     avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     avatarOff: { backgroundColor: c.accentSoft },
     identityText: { flex: 1, minWidth: 180, gap: 4 },
-    identityValue: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    identityValue: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     identityCaption: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint },
     identityActions: { flexDirection: 'row', gap: 10 },
     identityActionsPhone: { flexDirection: 'column', width: '100%' },
@@ -367,8 +367,8 @@ const makeStyles = (c: Palette) =>
     // What's on this device, counted — so export and erase are about something you can see.
     stats: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 20, borderTopWidth: 1.5, borderTopColor: Brand.red },
     stat: { flexGrow: 1, flexBasis: 140, paddingTop: 18, paddingBottom: 6, paddingRight: 12 },
-    statNumber: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
-    statWord: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 60, color: Brand.red, textTransform: 'uppercase' },
+    statNumber: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
+    statWord: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 60, color: Brand.red, textTransform: 'uppercase' },
     statWordOff: { color: c.textFaint },
     statLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 2 },
 

@@ -193,7 +193,7 @@ const makeStyles = (c: Palette) =>
     rowHover: { backgroundColor: c.accentSoft },
     mark: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
     markNew: { backgroundColor: 'transparent', borderWidth: 1.5, borderStyle: 'dashed', borderColor: Brand.red },
-    rowName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    rowName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     rowCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     lead: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 6 },
     box: { width: 26, height: 26, marginHorizontal: 5, borderRadius: 8, borderWidth: 1.75, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
@@ -221,5 +221,5 @@ const makeStyles = (c: Palette) =>
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, ...web({ cursor: 'pointer' }) },
     chipHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    chipText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
   });

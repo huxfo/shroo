@@ -459,9 +459,7 @@ export default function ShoppingListScreen() {
                   enter({ opacity: 0, transform: 'translate3d(0, 14px, 0)' }, Dur.slow, 120 + stagger(i, 90)),
                 ]}
               >
-                <Display size={TextSize.medium} color={Brand.red} header={false}>
-                  {String(i + 1)}
-                </Display>
+                <Text style={s.stepNum}>{String(i + 1)}</Text>
                 <View style={s.stepWords}>
                   <Text style={s.stepTitle}>{st.title}</Text>
                   <Text style={s.stepBody}>{st.body}</Text>
@@ -735,7 +733,7 @@ const makeStyles = (c: Palette) =>
     headWords: { flexShrink: 1 },
     crumb: { flexDirection: 'row', alignItems: 'center', gap: 7 },
     crumbText: {
-      fontFamily: Fonts.sansBold,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       letterSpacing: 1,
       color: Brand.red,
@@ -770,6 +768,7 @@ const makeStyles = (c: Palette) =>
     stepRuleLeft: { borderLeftWidth: 1, borderColor: c.lineStrong },
     stepRuleTop: { borderTopWidth: 1, borderColor: c.line },
     stepWords: { flex: 1, gap: 3 },
+    stepNum: { fontFamily: Fonts.sansBold, fontSize: TextSize.medium, lineHeight: 32, color: Brand.red },
     stepTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
     stepBody: {
       fontFamily: Fonts.sansMedium,
@@ -840,7 +839,7 @@ const makeStyles = (c: Palette) =>
       marginTop: 8,
     },
     summaryMeta: {
-      fontFamily: Fonts.sansSemi,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       color: c.textDim,
       marginTop: 2,
@@ -854,7 +853,7 @@ const makeStyles = (c: Palette) =>
     },
     checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     checkText: {
-      fontFamily: Fonts.sansBold,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       letterSpacing: 0.7,
       color: c.text,
@@ -884,13 +883,13 @@ const makeStyles = (c: Palette) =>
     wholeDotDone: { backgroundColor: Brand.red, borderColor: Brand.red },
     wholeNumNext: { color: Brand.red },
     wholeNameNext: { fontFamily: Fonts.sansBold },
-    wholeNum: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.textDim },
-    wholeName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    wholeNum: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    wholeName: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     wholeNameDone: { color: c.textDim, textDecorationLine: 'line-through' },
     wholeCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     wholeNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
     wholeAgain: { alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
-    wholeAgainText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red, textDecorationLine: 'underline' },
+    wholeAgainText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red, textDecorationLine: 'underline' },
 
     group: {
       backgroundColor: c.card,
@@ -917,7 +916,7 @@ const makeStyles = (c: Palette) =>
       color: c.text,
     },
     groupMeta: {
-      fontFamily: Fonts.sansBold,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       letterSpacing: 0.6,
       color: c.textDim,
@@ -939,7 +938,7 @@ const makeStyles = (c: Palette) =>
     thumb: { width: 62, height: 80, borderRadius: 6 },
     rowText: { flex: 1, gap: 4 },
     rowTitle: {
-      fontFamily: Fonts.sansSemi,
+      fontFamily: Fonts.sansBold,
       fontSize: TextSize.small,
       lineHeight: 18,
       color: c.text,
@@ -950,7 +949,7 @@ const makeStyles = (c: Palette) =>
     // Lined up under the name, past the photo.
     flagsWide: { marginLeft: 76, marginTop: -16 },
     flag: {
-      fontFamily: Fonts.sansSemi,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       color: c.textDim,
       backgroundColor: c.bgSunk,
@@ -964,7 +963,7 @@ const makeStyles = (c: Palette) =>
     rowPrice: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
     openTag: { flexDirection: 'row', alignItems: 'center', gap: 5 },
     openTagText: {
-      fontFamily: Fonts.sansBold,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       letterSpacing: 0.6,
       color: Brand.red,
@@ -990,7 +989,7 @@ const makeStyles = (c: Palette) =>
 
     buyAll: { paddingHorizontal: 14, marginTop: 10 },
     sizePick: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingBottom: 10 },
-    sizePickLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
+    sizePickLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
     sizeChip: {
       minWidth: 40,
       alignItems: 'center',
@@ -1003,9 +1002,9 @@ const makeStyles = (c: Palette) =>
     },
     sizeChipHover: { borderColor: Brand.red },
     sizeChipOn: { borderColor: Brand.red, backgroundColor: Brand.red },
-    sizeChipTextOn: { color: Brand.offWhite },
+    sizeChipTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
     sizeChipGone: { opacity: 0.4, ...web({ cursor: 'default' }) },
-    sizeChipText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    sizeChipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     sizeChipTextGone: { textDecorationLine: 'line-through' },
     buyAllNote: {
       fontFamily: Fonts.sansMedium,

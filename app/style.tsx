@@ -207,7 +207,7 @@ const makeStyles = (c: Palette) =>
     cardPhone: { padding: 18 },
     cardNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 6, maxWidth: 560 },
 
-    subLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginTop: 22, marginBottom: 10 },
+    subLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginTop: 22, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     gapTop: { marginTop: 18 },
 

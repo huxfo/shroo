@@ -146,9 +146,8 @@ const futuraFace = (family: string, local: string[], jost: string) =>
   `@font-face{font-family:'${family}';src:${local.map((n) => `local('${n}')`).join(',')},url('/fonts/${jost}') format('truetype');font-display:swap;}`;
 const futuraFaces = [
   futuraFace('ShrooFutura-Medium', ['Futura-Medium', 'Futura Medium'], 'Jost-Medium.ttf'),
-  futuraFace('ShrooFutura-Semi', ['Futura-Bold', 'Futura Bold'], 'Jost-SemiBold.ttf'),
   futuraFace('ShrooFutura-Bold', ['Futura-Bold', 'Futura Bold'], 'Jost-Bold.ttf'),
-  // Noot, the face the logo is set in (`Fonts.logo`). `block`, not `swap`:
+  // Noot, the face the logo is set in (`Fonts.display`). `block`, not `swap`:
   // the wordmark is the brand, so it waits a moment for its own face rather
   // than flashing up in another.
   `@font-face{font-family:'Noot';src:url('/fonts/Noot-Regular.ttf') format('truetype');font-display:block;}`,

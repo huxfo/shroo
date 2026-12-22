@@ -68,7 +68,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     boxShadow: '0 12px 30px rgba(200,36,43,0.32)',
   },
-  label: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.offWhite },
+  label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite },
   undo: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
   undoHover: { transform: [{ scale: 1.05 }] },
   undoPressed: { transform: [{ scale: 0.95 }] },

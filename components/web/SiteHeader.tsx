@@ -545,7 +545,7 @@ const makeStyles = (c: Palette) =>
     iconBtnText: { paddingLeft: 13, paddingRight: 16 },
     iconBtnHover: { backgroundColor: c.accentSoft },
     iconBtnPressed: { transform: [{ scale: 0.94 }] },
-    iconBtnLabel: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.2, ...transition('color') },
+    iconBtnLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.2, ...transition('color') },
     // "A search is showing" — on the magnifier.
     dot: { position: 'absolute', top: -2, right: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: Brand.red, borderWidth: 2, borderColor: c.bg },
     badge: {
@@ -566,8 +566,8 @@ const makeStyles = (c: Palette) =>
 
     deptLinks: { flexDirection: 'row', alignItems: 'center', gap: 24, marginLeft: 16 },
     barLink: { height: 44, justifyContent: 'center' },
-    barLinkText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.2, color: c.text, ...transition('color') },
-    barLinkTextOn: { color: Brand.red },
+    barLinkText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.2, color: c.text, ...transition('color') },
+    barLinkTextOn: { fontFamily: Fonts.sansBold, color: Brand.red },
     barLinkRule: { position: 'absolute', left: 0, right: 0, bottom: 7, height: 2, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], transformOrigin: 'left', ...transition('transform', Dur.slow) },
     barLinkRuleOn: { transform: [{ scaleX: 1 }] },
 
@@ -590,9 +590,9 @@ const makeStyles = (c: Palette) =>
     fieldOn: { borderColor: Brand.red, backgroundColor: c.accentSoft, paddingRight: 38 },
     fieldPressed: { transform: [{ scale: 0.98 }] },
     fieldText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    fieldTextOn: { fontFamily: Fonts.sansSemi, color: Brand.red },
+    fieldTextOn: { fontFamily: Fonts.sansBold, color: Brand.red },
     // The "/" keycap: the shortcut, shown where it works.
-    key: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: c.lineStrong, textAlign: 'center', fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
+    key: { width: 22, height: 22, borderRadius: 6, borderWidth: 1, borderColor: c.lineStrong, textAlign: 'center', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     fieldClear: { position: 'absolute', right: 8, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', ...transition('background-color') },
     fieldClearHover: { backgroundColor: c.card },
 
@@ -610,7 +610,7 @@ const makeStyles = (c: Palette) =>
 
     menuWide: { width: '100%', maxWidth: 1240, alignSelf: 'center', flexDirection: 'row', gap: 44, paddingHorizontal: 32, paddingTop: 30, paddingBottom: 34 },
     rail: { width: 250 },
-    eyebrow: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase', color: c.textFaint },
+    eyebrow: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase', color: c.textFaint },
     dept: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
     deptText: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 60, letterSpacing: -2.5, paddingTop: 6, color: c.lineStrong, ...transition('color') },
     deptTextOn: { color: Brand.red },
@@ -622,12 +622,12 @@ const makeStyles = (c: Palette) =>
     quickHover: { backgroundColor: c.accentSoft },
     quickText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, ...transition('color, transform') },
     quickTextHover: { color: Brand.red, transform: [{ translateX: 3 }] },
-    quickNote: { minWidth: 22, paddingHorizontal: 6, textAlign: 'center', fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 21, borderRadius: 10, overflow: 'hidden', color: Brand.red, backgroundColor: c.accentSoft },
+    quickNote: { minWidth: 22, paddingHorizontal: 6, textAlign: 'center', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, borderRadius: 10, overflow: 'hidden', color: Brand.red, backgroundColor: c.accentSoft },
 
     middle: { flex: 1, minWidth: 0 },
     middleHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong },
     shopAll: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    shopAllText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red },
+    shopAllText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
     // An arrow that leans forward when its link is hovered.
     nudge: { ...transition('transform') },
     nudgeOn: { transform: [{ translateX: 5 }] },
@@ -648,7 +648,7 @@ const makeStyles = (c: Palette) =>
     promoHover: { transform: [{ translateY: -3 }] },
     promoText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite },
     promoCta: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', height: 38, paddingHorizontal: 16, borderRadius: 999, backgroundColor: Brand.offWhite, marginTop: 4 },
-    promoCtaText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red },
+    promoCtaText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
 
     menuPhone: { paddingHorizontal: 18, paddingBottom: 18 },
     tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.lineStrong, marginBottom: 14 },

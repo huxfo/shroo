@@ -433,8 +433,8 @@ const makeStyles = (c: Palette) =>
     door: { height: 34, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     doorOn: { backgroundColor: Brand.red },
     doorHover: { backgroundColor: c.accentSoft },
-    doorText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase' },
-    doorTextOn: { color: Brand.offWhite },
+    doorText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase' },
+    doorTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
 
     titleRow: { marginTop: 26, gap: 10 },
     titleRowWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 34, gap: 32 },
@@ -442,19 +442,19 @@ const makeStyles = (c: Palette) =>
     title: { marginTop: 8 },
     tally: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
     tallyWide: { flexDirection: 'column', alignItems: 'flex-end', gap: 2, paddingBottom: 6 },
-    // The logo's face: its figures are all one width, so the count doesn't jiggle as it rolls.
-    tallyValue: { fontFamily: Fonts.logo, color: Brand.red, letterSpacing: -1.5 },
-    tallyLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase' },
+    // Figures all one width, so the count doesn't jiggle as it rolls.
+    tallyValue: { fontFamily: Fonts.display, fontVariant: ['tabular-nums'], color: Brand.red, letterSpacing: -1.5 },
+    tallyLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase' },
 
     fit: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, height: 38, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.accentSoft, borderWidth: 1.5, borderColor: 'transparent', marginTop: 18 },
     fitHover: { borderColor: Brand.red },
-    fitText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    fitText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     fitLink: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red, textDecorationLine: 'underline' },
 
     refine: { marginTop: 30, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: Brand.red },
     refineRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 14, paddingVertical: 14 },
     refineRule: { borderTopWidth: 1, borderColor: c.line },
-    refineLabel: { width: 74, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    refineLabel: { width: 74, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     refineLabelInline: { width: undefined, marginLeft: 18 },
     refineEnd: { flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 'auto' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, flexShrink: 1 },
@@ -471,7 +471,7 @@ const makeStyles = (c: Palette) =>
     emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 6 },
 
     more: { alignItems: 'center', paddingTop: 18, paddingBottom: 44, gap: 14 },
-    seen: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textDim, textTransform: 'uppercase' },
+    seen: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textDim, textTransform: 'uppercase' },
     track: { width: 220, height: 3, borderRadius: 2, backgroundColor: c.bgSunk, overflow: 'hidden', marginBottom: 10 },
     trackFill: { height: 3, backgroundColor: Brand.red },
 

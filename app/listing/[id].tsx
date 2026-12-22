@@ -789,7 +789,7 @@ const makeStyles = (c: Palette) =>
     // As wide as the photos-and-details block beneath it, so the two share a left edge.
     crumbs: { flexDirection: 'row', alignItems: 'center', height: 60, maxWidth: '100%', alignSelf: 'center' },
     trail: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-    trailLink: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textDim, textTransform: 'uppercase' },
+    trailLink: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textDim, textTransform: 'uppercase' },
     trailLinkHover: { color: Brand.red },
     trailSlash: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint },
     trailHere: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase', flexShrink: 1 },
@@ -803,7 +803,7 @@ const makeStyles = (c: Palette) =>
 
     // 1. what it is / what it costs
     brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    brand: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.9, color: c.text, textTransform: 'uppercase' },
+    brand: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.9, color: c.text, textTransform: 'uppercase' },
     share: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 999, ...web({ cursor: 'pointer' }) },
     shareHover: { backgroundColor: c.accentSoft },
     shareText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
@@ -821,7 +821,7 @@ const makeStyles = (c: Palette) =>
     checkedText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     notice: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 8 },
     noticeText: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20 },
-    noticeLink: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red, lineHeight: 20 },
+    noticeLink: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red, lineHeight: 20 },
 
     // 2. size
     sizeBlock: { marginTop: 26, paddingTop: 22, borderTopWidth: 1, borderTopColor: c.lineStrong },
@@ -829,7 +829,7 @@ const makeStyles = (c: Palette) =>
     label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.text, textTransform: 'uppercase' },
     labelValue: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: Brand.red, textTransform: 'uppercase' },
     sizeLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    sizeLinkText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red },
+    sizeLinkText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
     recCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: c.accentSoft, borderWidth: 1.5, borderColor: 'transparent' },
     recCardHover: { borderColor: Brand.red },
     recIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
@@ -853,9 +853,9 @@ const makeStyles = (c: Palette) =>
     chipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     chipOff: { backgroundColor: 'transparent', borderColor: c.line, ...web({ cursor: 'not-allowed' }) },
     chipUnknown: { borderStyle: 'dashed', borderColor: c.lineStrong },
-    chipText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.4, color: c.text },
+    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.4, color: c.text },
     chipTextOff: { fontFamily: Fonts.sansMedium, color: c.textFaint },
-    chipTextOn: { color: Brand.offWhite },
+    chipTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
     chipDot: { position: 'absolute', top: 5, right: 7, width: 7, height: 7, borderRadius: 4, backgroundColor: Brand.red },
     sizeNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20, marginTop: 12 },
     quiet: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20 },
@@ -871,8 +871,8 @@ const makeStyles = (c: Palette) =>
     // 5. key facts
     facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 26 },
     fact: { flexGrow: 1, flexBasis: '45%', backgroundColor: c.card, borderRadius: 10, paddingVertical: 13, paddingHorizontal: 15 },
-    factKey: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: Brand.red, textTransform: 'uppercase' },
-    factVal: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, lineHeight: 19, marginTop: 4 },
+    factKey: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: Brand.red, textTransform: 'uppercase' },
+    factVal: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, lineHeight: 19, marginTop: 4 },
 
     // 6. folded sections
     folds: { marginTop: 28 },
@@ -883,7 +883,7 @@ const makeStyles = (c: Palette) =>
     paragraph: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 21, marginBottom: 10 },
     specRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: c.line },
     specKey: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    specVal: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, flexShrink: 1, textAlign: 'right' },
+    specVal: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, flexShrink: 1, textAlign: 'right' },
 
     // you may also like
     more: { paddingTop: 44, paddingBottom: 48, marginTop: 28, borderTopWidth: 1.5, borderTopColor: Brand.red },
@@ -906,7 +906,7 @@ const makeStyles = (c: Palette) =>
     barInner: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', height: 70, flexDirection: 'row', alignItems: 'center', gap: 14 },
     barThumb: { width: 40, height: 50, backgroundColor: c.card },
     barWords: { flex: 1 },
-    barBrand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase' },
+    barBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase' },
     barTitle: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, marginTop: 2 },
     barPrice: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text, marginRight: 4 },
 
@@ -914,7 +914,7 @@ const makeStyles = (c: Palette) =>
     footer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.lineStrong },
     footerPrice: { marginRight: 2 },
     footerPriceText: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
-    footerSize: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim, marginTop: 1 },
+    footerSize: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 1 },
 
     loading: { padding: 0, gap: 22 },
     loadingWide: { flexDirection: 'row', justifyContent: 'center', gap: 64, paddingTop: 64, paddingHorizontal: 48 },

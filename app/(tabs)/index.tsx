@@ -613,7 +613,7 @@ const makeStyles = (c: Palette) =>
     searchHeadWords: { flexShrink: 1 },
     searchTitle: { marginTop: 6 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderColor: c.line },
-    chipLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
+    chipLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
     chipDivider: { width: 1, height: 20, backgroundColor: c.lineStrong, marginHorizontal: 4 },
     filterEmpty: { alignItems: 'center', gap: 12, paddingVertical: 48 },
     listContent: { paddingHorizontal: EDGE - GAP / 2, paddingTop: GAP },

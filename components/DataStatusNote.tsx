@@ -53,7 +53,7 @@ const makeStyles = (c: Palette) =>
     lines: { flex: 1, gap: 5 },
     line: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint, lineHeight: 20 },
     tag: {
-      fontFamily: Fonts.sansBold,
+      fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
       letterSpacing: 0.5,
       textTransform: 'uppercase',

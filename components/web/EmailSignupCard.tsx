@@ -97,9 +97,9 @@ const makeStyles = (c: Palette) =>
     intro: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: -6 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     half: { flex: 1, minWidth: 200 },
-    error: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 21, color: Brand.red },
+    error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: Brand.red },
     fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     done: { flexDirection: 'row', alignItems: 'center', gap: 14 },
     tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    doneText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, lineHeight: 20 },
+    doneText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, lineHeight: 20 },
   });

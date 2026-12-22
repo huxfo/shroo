@@ -121,7 +121,7 @@ const makeStyles = (c: Palette) =>
     pressed: { transform: [{ scale: 0.99 }] },
 
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     labelOnRed: { color: Brand.offWhite },
     edit: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     editText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
@@ -135,12 +135,12 @@ const makeStyles = (c: Palette) =>
     facts: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, borderTopWidth: 1.5, borderColor: Brand.red },
     fact: { flexGrow: 1, minWidth: 96, paddingVertical: 14, paddingRight: 16, borderBottomWidth: 1, borderColor: c.line },
     factValue: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    factLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 2 },
+    factLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 2 },
 
     tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
     tag: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong },
     tagOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    tagText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    tagText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     tagTextOn: { color: Brand.offWhite },
     note: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 16 },
   });

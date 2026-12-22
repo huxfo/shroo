@@ -86,7 +86,7 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     band: { backgroundColor: c.bg, alignItems: 'center' },
     inner: { width: '100%', maxWidth: 880, alignItems: 'center' },
-    kicker: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1.2, color: Brand.red },
+    kicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: Brand.red },
     title: { marginTop: 10 },
 
     field: {
@@ -111,7 +111,7 @@ const makeStyles = (c: Palette) =>
     goText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite },
 
     chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 20 },
-    chipsLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 4 },
+    chipsLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 4 },
     chip: { height: 36, paddingHorizontal: 15, borderRadius: 999, borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.card, justifyContent: 'center' },
     chipHover: { borderColor: Brand.red, transform: [{ translateY: -2 }] },
     chipPressed: { transform: [{ scale: 0.96 }] },

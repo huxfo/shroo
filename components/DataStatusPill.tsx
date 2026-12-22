@@ -64,7 +64,7 @@ const makeStyles = (c: Palette) =>
     quiet: { borderWidth: 1, borderColor: c.lineStrong, backgroundColor: 'transparent' },
     estimate: { backgroundColor: c.accentSoft },
     warn: { backgroundColor: c.accentSoft, borderWidth: 1, borderColor: c.primary },
-    text: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase' },
+    text: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, textTransform: 'uppercase' },
     textQuiet: { color: c.textFaint },
     textLoud: { color: c.primary },
   });

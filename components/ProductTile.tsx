@@ -241,7 +241,7 @@ const makeStyles = (c: Palette) =>
       borderRadius: 999,
       backgroundColor: 'rgba(255,255,255,0.95)',
     },
-    priceNow: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    priceNow: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     priceNowSale: { color: c.primary },
     priceWas: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
     priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
@@ -265,9 +265,9 @@ const makeStyles = (c: Palette) =>
       borderRadius: 999,
       backgroundColor: 'rgba(10,6,6,0.74)',
     },
-    soldOutText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.3, color: ON_PHOTO },
+    soldOutText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.3, color: ON_PHOTO },
 
     captionTop: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 2 },
-    brand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.1, color: c.text, flexShrink: 1 },
+    brand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.1, color: c.text, flexShrink: 1 },
     name: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 18, minHeight: 36, color: c.textDim, paddingHorizontal: 2 },
   });

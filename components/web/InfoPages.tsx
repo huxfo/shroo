@@ -447,13 +447,13 @@ export function CookiesPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
 
     facts: { gap: 12 },
     factsWide: { flexDirection: 'row' },
     factWide: { flex: 1 },
     fact: { backgroundColor: c.card, borderRadius: 22, padding: 24, gap: 8, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    factBig: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
+    factBig: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
     factText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
 
     shops: { gap: 14 },
@@ -471,7 +471,7 @@ const makeStyles = (c: Palette) =>
     rail: { alignItems: 'center' },
     disc: { width: 44, height: 44, borderRadius: 22, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     discWide: { width: 60, height: 60, borderRadius: 30 },
-    discText: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 33, color: Brand.offWhite },
+    discText: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: Brand.offWhite },
     discTextWide: { fontSize: TextSize.medium, lineHeight: 32 },
     railLine: { flex: 1, width: 2, backgroundColor: c.lineStrong, marginVertical: 6 },
     stepCard: { flex: 1, minWidth: 0, backgroundColor: c.card, borderRadius: 22, padding: 20, gap: 10, marginBottom: 16, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
@@ -488,5 +488,5 @@ const makeStyles = (c: Palette) =>
 
     unfinished: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.accentSoft, borderRadius: 22, padding: 20 },
     unfinishedIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-    unfinishedText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    unfinishedText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

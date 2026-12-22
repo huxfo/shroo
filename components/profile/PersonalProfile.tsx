@@ -229,7 +229,7 @@ const makeStyles = (c: Palette) =>
     page: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', paddingBottom: 72 },
     title: { marginTop: 10 },
     statRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 12 },
-    stat: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim },
+    stat: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
 
     dash: { marginTop: 28, gap: 16 },
     dashWide: { flexDirection: 'row', alignItems: 'stretch', marginTop: 40, gap: 20 },
@@ -239,10 +239,10 @@ const makeStyles = (c: Palette) =>
     cardHover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
     cardPressed: { transform: [{ scale: 0.99 }] },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     arrowGo: { transform: [{ translateX: 4 }] },
     // The count, in the logo's own face.
-    bigNumber: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 59, color: Brand.red, marginTop: 10 },
+    bigNumber: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 59, color: Brand.red, marginTop: 10 },
     cardSub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 2 },
 
     section: { marginTop: 56 },
