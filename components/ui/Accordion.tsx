@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ChevronIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -47,9 +47,9 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     section: { borderTopWidth: 1, borderTopColor: c.lineStrong },
     head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 58, ...web({ cursor: 'pointer' }) },
-    title: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 13, letterSpacing: 1.8, color: c.text, textTransform: 'uppercase' },
+    title: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.text, textTransform: 'uppercase' },
     headQuestion: { minHeight: 68, paddingVertical: 14 },
-    titleQuestion: { fontFamily: Fonts.sansSemi, fontSize: 18, lineHeight: 25, letterSpacing: 0, textTransform: 'none' },
+    titleQuestion: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 19, letterSpacing: 0, textTransform: 'none' },
     titleOn: { color: Brand.red },
     chevron: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
     chevronOpen: { transform: [{ rotate: '180deg' }] },

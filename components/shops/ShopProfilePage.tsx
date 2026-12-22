@@ -14,7 +14,7 @@ import { openExternal } from '@/constants/links';
 import { usePageTitle } from '@/constants/pageTitle';
 import { profileFor } from '@/constants/shopProfiles';
 import { returnsFor } from '@/constants/shopReturns';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
@@ -56,7 +56,7 @@ export function ShopProfilePage({ id }: { id: string }) {
       <ScrollView style={s.screen} contentContainerStyle={s.scroll}>
         <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 56 : 28 }]}>
           <Kicker>the shops</Kicker>
-          <Display size={wide ? 72 : 40} color={Brand.red}>
+          <Display size={wide ? TextSize.large : TextSize.medium} color={Brand.red}>
             shop not found
           </Display>
           <Text style={s.blurb}>this shop isn’t on shroo right now.</Text>
@@ -71,7 +71,7 @@ export function ShopProfilePage({ id }: { id: string }) {
     <ScrollView style={s.screen} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
       <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 56 : 28 }]}>
         <Kicker>{`${profile.label ?? 'independent'} · ${profile.city ?? 'UK'}`}</Kicker>
-        <Display size={wide ? 104 : 48} color={Brand.red} style={s.title}>
+        <Display size={TextSize.large} color={Brand.red} style={s.title}>
           {store.brand}
         </Display>
         <Text style={[s.blurb, wide && s.blurbWide]}>{profile.blurb}</Text>
@@ -109,11 +109,11 @@ const makeStyles = (c: Palette) =>
     scroll: { flexGrow: 1 },
     page: { width: '100%', maxWidth: 1240, alignSelf: 'center', paddingBottom: 36 },
     title: { marginTop: 6 },
-    blurb: { fontFamily: Fonts.sans, fontSize: 17, lineHeight: 26, color: c.text, marginTop: 14, maxWidth: 640 },
-    blurbWide: { fontSize: 20, lineHeight: 30 },
+    blurb: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.text, marginTop: 14, maxWidth: 640 },
+    blurbWide: { fontSize: TextSize.small, lineHeight: 21 },
     actions: { gap: 10, marginTop: 22 },
     actionsWide: { flexDirection: 'row' },
     cta: { marginTop: 22, alignSelf: 'flex-start' },
-    note: { fontFamily: Fonts.sans, fontSize: 14, lineHeight: 21, color: c.textDim, marginTop: 18 },
+    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 18 },
     link: { textDecorationLine: 'underline' },
   });

@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { ArrowIcon, RulerIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
@@ -121,26 +121,26 @@ const makeStyles = (c: Palette) =>
     pressed: { transform: [{ scale: 0.99 }] },
 
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2.4, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     labelOnRed: { color: Brand.offWhite },
     edit: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    editText: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, color: Brand.red, textTransform: 'uppercase' },
+    editText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
     arrowGo: { transform: [{ translateX: 4 }] },
 
-    redTitle: { fontFamily: Fonts.display, fontSize: 28, lineHeight: 32, color: Brand.offWhite, marginTop: 14 },
-    redSub: { fontFamily: Fonts.sansMedium, fontSize: 14, lineHeight: 20, color: Brand.offWhite, opacity: 0.92, marginTop: 8, maxWidth: 520 },
+    redTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 32, color: Brand.offWhite, marginTop: 14 },
+    redSub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite, opacity: 0.92, marginTop: 8, maxWidth: 520 },
     redGo: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, height: 44, paddingHorizontal: 20, borderRadius: 999, backgroundColor: Brand.offWhite, marginTop: 20 },
-    redGoText: { fontFamily: Fonts.sansBold, fontSize: 12.5, letterSpacing: 1.6, color: Brand.red, textTransform: 'uppercase' },
+    redGoText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
 
     facts: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, borderTopWidth: 1.5, borderColor: Brand.red },
     fact: { flexGrow: 1, minWidth: 96, paddingVertical: 14, paddingRight: 16, borderBottomWidth: 1, borderColor: c.line },
-    factValue: { fontFamily: Fonts.display, fontSize: 24, color: c.text },
-    factLabel: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textDim, textTransform: 'uppercase', marginTop: 2 },
+    factValue: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
+    factLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 2 },
 
     tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
     tag: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 30, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong },
     tagOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    tagText: { fontFamily: Fonts.sansSemi, fontSize: 12.5, color: c.text },
+    tagText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
     tagTextOn: { color: Brand.offWhite },
-    note: { fontFamily: Fonts.sansMedium, fontSize: 12.5, lineHeight: 18, color: c.textDim, marginTop: 16 },
+    note: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 16 },
   });

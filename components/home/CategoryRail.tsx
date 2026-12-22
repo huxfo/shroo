@@ -10,7 +10,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 export type RailCategory = {
@@ -62,7 +62,7 @@ export function CategoryRail({
       <Reveal style={[s.head, { paddingHorizontal: pad }]}>
         <View style={s.headText}>
           <Kicker>straight to it</Kicker>
-          <Display size={wide ? 46 : 28} color={c.text} style={s.title}>
+          <Display size={TextSize.medium} color={c.text} style={s.title}>
             shop by category
           </Display>
         </View>
@@ -109,7 +109,7 @@ export function CategoryRail({
                     <ProductImage listing={cat.product} style={s.fill} iconSize={26} />
                   </HoverZoom>
                   <View style={[s.rule, transition('transform', Dur.slow), hovered && s.ruleOn]} />
-                  <Text style={[s.label, { fontSize: wide ? 19 : 15 }, transition('color', Dur.base), hovered && s.labelHover]} numberOfLines={1}>
+                  <Text style={[s.label, { fontSize: TextSize.small }, transition('color', Dur.base), hovered && s.labelHover]} numberOfLines={1}>
                     {cat.label}
                   </Text>
                   <Text style={s.count} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -144,5 +144,5 @@ const makeStyles = (c: Palette) =>
     ruleOn: { transform: [{ scaleX: 1 }] },
     label: { fontFamily: Fonts.display, color: c.text, marginTop: 9 },
     labelHover: { color: Brand.red },
-    count: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim, marginTop: 2 },
+    count: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 2 },
   });

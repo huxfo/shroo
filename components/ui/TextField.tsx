@@ -2,7 +2,7 @@ import { useState, type ReactNode, type Ref } from 'react';
 import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
 import { Dur, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -81,7 +81,7 @@ export function TextField({
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    label: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.textDim, marginBottom: 10 },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginBottom: 10 },
     labelOn: { color: Brand.red },
     field: {
       flexDirection: 'row',
@@ -96,8 +96,8 @@ const makeStyles = (c: Palette) =>
     },
     fieldTall: { height: 'auto', minHeight: 96, alignItems: 'flex-start', paddingVertical: 14, borderRadius: 18 },
     fieldOn: { borderColor: Brand.red, boxShadow: '0 8px 24px rgba(187,38,43,0.14)' },
-    input: { flex: 1, minWidth: 0, height: '100%', fontFamily: Fonts.sansSemi, fontSize: 16, color: c.text },
+    input: { flex: 1, minWidth: 0, height: '100%', fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
     inputTall: { minHeight: 66, textAlignVertical: 'top', fontFamily: Fonts.sansMedium, lineHeight: 22 },
-    hint: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: c.textFaint, marginTop: 8 },
+    hint: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textFaint, marginTop: 8 },
     hintBad: { color: Brand.red },
   });

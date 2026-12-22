@@ -10,7 +10,7 @@ import { Accordion } from '@/components/ui/Accordion';
 import { Button } from '@/components/ui/Button';
 import { CONTACT_EMAIL, InfoCard, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
@@ -447,23 +447,23 @@ export function CookiesPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    label: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
 
     facts: { gap: 12 },
     factsWide: { flexDirection: 'row' },
     factWide: { flex: 1 },
     fact: { backgroundColor: c.card, borderRadius: 22, padding: 24, gap: 8, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    factBig: { fontFamily: Fonts.logo, fontSize: 54, lineHeight: 60, color: Brand.red },
-    factText: { fontFamily: Fonts.sansMedium, fontSize: 14.5, lineHeight: 21, color: c.textDim },
+    factBig: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
+    factText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
 
     shops: { gap: 14 },
     ticker: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.lineStrong, paddingVertical: 16 },
-    tickerName: { fontFamily: Fonts.display, fontSize: 22, color: c.text, marginRight: 18 },
+    tickerName: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text, marginRight: 18 },
     tickerDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: Brand.red, marginRight: 18, alignSelf: 'center' },
 
     next: { gap: 12 },
-    cardTitle: { fontFamily: Fonts.display, fontSize: 22, color: c.text },
-    cardText: { fontFamily: Fonts.sansMedium, fontSize: 14.5, lineHeight: 21, color: c.textDim },
+    cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
+    cardText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
     buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 
     steps: {},
@@ -471,22 +471,22 @@ const makeStyles = (c: Palette) =>
     rail: { alignItems: 'center' },
     disc: { width: 44, height: 44, borderRadius: 22, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     discWide: { width: 60, height: 60, borderRadius: 30 },
-    discText: { fontFamily: Fonts.logo, fontSize: 22, lineHeight: 26, color: Brand.offWhite },
-    discTextWide: { fontSize: 30, lineHeight: 34 },
+    discText: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 33, color: Brand.offWhite },
+    discTextWide: { fontSize: TextSize.medium, lineHeight: 32 },
     railLine: { flex: 1, width: 2, backgroundColor: c.lineStrong, marginVertical: 6 },
     stepCard: { flex: 1, minWidth: 0, backgroundColor: c.card, borderRadius: 22, padding: 20, gap: 10, marginBottom: 16, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     stepCardWide: { padding: 28, marginBottom: 20 },
     stepHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-    stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: 22, lineHeight: 27, color: c.text },
-    stepTitleWide: { fontSize: 28, lineHeight: 33 },
+    stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text },
+    stepTitleWide: { fontSize: TextSize.medium, lineHeight: 33 },
     stepIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-    stepText: { fontFamily: Fonts.sansMedium, fontSize: 16, lineHeight: 25, color: c.textDim },
+    stepText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
 
     faqGroup: { gap: 12 },
     faqList: { borderBottomWidth: 1, borderBottomColor: c.lineStrong },
-    answer: { fontFamily: Fonts.sansMedium, fontSize: 16, lineHeight: 26, color: c.textDim, maxWidth: 640 },
+    answer: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, maxWidth: 640 },
 
     unfinished: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.accentSoft, borderRadius: 22, padding: 20 },
     unfinishedIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-    unfinishedText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14.5, lineHeight: 21, color: c.text },
+    unfinishedText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

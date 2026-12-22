@@ -7,7 +7,7 @@ import { HoverZoom } from '@/components/motion/HoverZoom';
 import { Shade } from '@/components/motion/Shade';
 import { Display } from '@/components/ui/Display';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { shopifySized } from '@/constants/imageProxy';
 
 /** How far (px) a panel's photo drifts against the pointer. */
@@ -83,17 +83,17 @@ function Panel({ label, image, width, height, wide, order, onPress }: { label: s
               <View style={enter({ opacity: 0, transform: 'translate3d(0, 30px, 0)' }, Dur.reveal, 120 + order * 140)}>
                 {/* On a phone the big word says it all. */}
                 {wide && (
-                  <Text style={[s.kicker, { fontSize: 12 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                  <Text style={[s.kicker, { fontSize: TextSize.small }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                     THE {label.toUpperCase()}’S SHOP
                   </Text>
                 )}
-                <Display size={wide ? 118 : 42} color="#FFFFFF" header={false}>
+                <Display size={wide ? TextSize.large : TextSize.medium} color="#FFFFFF" header={false}>
                   {label}
                 </Display>
               </View>
               <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal, 320 + order * 140)}>
                 <View style={[s.button, wide && s.buttonWide, transition('background-color', Dur.base, Ease.out), hovered && s.buttonHover]}>
-                  <Text style={[s.buttonText, { fontSize: wide ? 14 : 11.5 }, transition('color', Dur.base), hovered && s.buttonTextHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+                  <Text style={[s.buttonText, { fontSize: TextSize.small }, transition('color', Dur.base), hovered && s.buttonTextHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                     {/* On a phone the big word above already says which; "SHOP WOMEN" wrapped onto two lines. */}
                     {wide ? `SHOP ${label.toUpperCase()}` : 'SHOP'}
                   </Text>

@@ -158,6 +158,19 @@ export const Fonts = {
 } as const;
 
 /**
+ * The only three text sizes on Shroo, each double the one before (Sam, Dec
+ * 2026). Tell things apart with weight, colour and capitals, not a new size.
+ *   - small: everything you read — names, prices on tiles, buttons, labels;
+ *   - medium: section headings, a piece's name and price on its own page;
+ *   - large: page titles and big numerals.
+ * Two things sit outside it because they're drawn marks, not text to read: the
+ * Shroo wordmark and the initials in a shop's round badge.
+ * `__tests__/web/textSizes.test.ts` fails if any other size is used.
+ */
+export const TextSize = { small: 14, medium: 28, large: 56 } as const;
+export type TextSizeValue = (typeof TextSize)[keyof typeof TextSize];
+
+/**
  * Cap Dynamic Type / font-scale growth on compact chrome (buttons, chips, tab
  * labels, price pills) so a fixed-height control doesn't clip its text. Body
  * copy — product names, bios, notes, reviews — is left uncapped and scales fully.

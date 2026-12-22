@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon } from '@/components/icons/ShrooIcons';
 import { Dur, transition } from '@/constants/motion';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -35,6 +35,6 @@ const makeStyles = (c: Palette) =>
     box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
     boxOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     boxBad: { borderColor: Brand.red },
-    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: 14, lineHeight: 21, color: c.text },
-    error: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: Brand.red, marginTop: 6, marginLeft: 34 },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text },
+    error: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: Brand.red, marginTop: 6, marginLeft: 34 },
   });

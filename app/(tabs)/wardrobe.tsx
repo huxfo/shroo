@@ -10,7 +10,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { kindOf, PIECE_KINDS } from '@/constants/pieceKinds';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { describeTotal, formatTotal, SUGGESTED_CATEGORIES, UNSORTED, useWardrobe, type WardrobeItem } from '@/contexts/WardrobeContext';
@@ -64,7 +64,7 @@ export default function WardrobeScreen() {
           {/* The page's name, what's in it, and the two things you can do from here. */}
           <View style={[s.head, wide && s.headWide]}>
             <View style={[s.headWords, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)]}>
-              <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
+              <Display size={TextSize.large} color={Brand.red} style={s.title}>
                 wardrobe
               </Display>
               <Text style={s.sub}>
@@ -134,7 +134,7 @@ export default function WardrobeScreen() {
             <View style={s.section}>
               <View style={s.sectionHead}>
                 <Kicker>nothing saved yet</Kicker>
-                <Display size={wide ? 46 : 30} color={c.text} style={s.sectionTitle}>
+                <Display size={TextSize.medium} color={c.text} style={s.sectionTitle}>
                   start a wardrobe
                 </Display>
                 <Text style={s.lede}>
@@ -154,7 +154,7 @@ export default function WardrobeScreen() {
             <View style={s.section}>
               <View style={s.sectionHead}>
                 <Kicker>{`${categories.length} ${categories.length === 1 ? 'wardrobe' : 'wardrobes'}`}</Kicker>
-                <Display size={wide ? 46 : 30} color={c.text} style={s.sectionTitle}>
+                <Display size={TextSize.medium} color={c.text} style={s.sectionTitle}>
                   your wardrobes
                 </Display>
               </View>
@@ -225,7 +225,7 @@ function WardrobeCard({
         accessibilityHint="opens the wardrobe"
         style={({ hovered }) => [s.card, s.cardEmpty, { width }, transition('border-color', Dur.base), hovered && s.cardEmptyHover]}>
         <View style={s.cardWords}>
-          <Display size={26} color={Brand.red} lines={1} header={false}>
+          <Display size={TextSize.medium} color={Brand.red} lines={1} header={false}>
             {name}
           </Display>
           <Text style={s.cardMeta}>empty, move things in from here</Text>
@@ -244,7 +244,7 @@ function WardrobeCard({
           <>
             <View style={s.cardBody}>
               <View style={s.cardWords}>
-                <Display size={28} color={Brand.red} lines={1} header={false}>
+                <Display size={TextSize.medium} color={Brand.red} lines={1} header={false}>
                   {name}
                 </Display>
                 <Text style={s.cardMeta}>{things}</Text>
@@ -309,7 +309,7 @@ const makeStyles = (c: Palette) =>
     headWide: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
     headWords: { flexShrink: 1 },
     title: { marginTop: 8 },
-    sub: { fontFamily: Fonts.sansSemi, fontSize: 15, color: c.text, marginTop: 12 },
+    sub: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, marginTop: 12 },
     headActions: { flexDirection: 'row', gap: 10 },
     headActionsNarrow: { flexDirection: 'column' },
 
@@ -324,18 +324,18 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1.5,
       borderColor: c.lineStrong,
       fontFamily: Fonts.sansMedium,
-      fontSize: 15,
+      fontSize: TextSize.small,
       color: c.text,
     },
     suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     suggestion: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 999, borderWidth: 1.5, borderColor: c.lineStrong, ...web({ cursor: 'pointer' }) },
     suggestionHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    suggestionText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
+    suggestionText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
 
     section: { marginTop: 56 },
     sectionHead: { marginBottom: 24 },
     sectionTitle: { marginTop: 6 },
-    lede: { fontFamily: Fonts.sans, fontSize: 15.5, color: c.textDim, lineHeight: 23, maxWidth: 640, marginTop: 12 },
+    lede: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 21, maxWidth: 640, marginTop: 12 },
     emptyActions: { alignItems: 'flex-start', gap: 16 },
 
 
@@ -346,19 +346,19 @@ const makeStyles = (c: Palette) =>
     sections: { paddingHorizontal: 20, paddingBottom: 16, gap: 10 },
     section2: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     sectionWords: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 8, minWidth: 0 },
-    sectionLabel: { flexShrink: 1, fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 1.4, color: c.text, textTransform: 'uppercase' },
-    sectionCount: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textDim },
+    sectionLabel: { flexShrink: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase' },
+    sectionCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     thumbs: { flexDirection: 'row', gap: 4 },
     thumb: { width: 34, height: 42, borderRadius: 5, backgroundColor: c.bgSunk },
     thumbMore: { alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
-    thumbMoreText: { fontFamily: Fonts.sansBold, fontSize: 11, color: Brand.red },
+    thumbMoreText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
     cardBody: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16 },
     cardWords: { flex: 1, gap: 3 },
-    cardMeta: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.textDim },
+    cardMeta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     go: { width: 42, height: 42, borderRadius: 21, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     goHover: { backgroundColor: Brand.red, transform: [{ translateX: 3 }] },
     listRow: { flexDirection: 'row', alignItems: 'center', gap: 10, height: 52, paddingHorizontal: 20, borderTopWidth: 1, borderTopColor: c.line, ...web({ cursor: 'pointer' }) },
     listRowHover: { backgroundColor: c.accentSoft },
-    listText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.4, color: Brand.red, textTransform: 'uppercase' },
-    listTotal: { fontFamily: Fonts.display, fontSize: 15, color: c.text },
+    listText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
+    listTotal: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
   });

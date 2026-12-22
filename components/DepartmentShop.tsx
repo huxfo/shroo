@@ -18,7 +18,7 @@ import { browseProducts, retryCatalog, type Product } from '@/constants/catalog'
 import { fitFilterActive, fitsProfile, yourSizeFor } from '@/constants/fitFilter';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
 import { departmentsOf, FILTERS, isKind, kindByKey, kindsFor, NO_FILTERS, sortAndFilter, SORTS, type ShopFilters, type ShopSort } from '@/constants/shopping';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
@@ -204,9 +204,6 @@ export function DepartmentShop({ department }: { department: Department }) {
     : department === 'all'
       ? 'independent shops, one place'
       : `the ${department}’s shop`;
-  // Noot's capitals are a little over half as wide as they are tall: the biggest
-  // size that keeps the title on one line on a desktop, two on a phone.
-  const titleSize = wide ? Math.round(Math.max(56, Math.min(132, (width - edge * 2 - 300) / (title.length * 0.6)))) : title.length <= 8 ? 60 : title.length <= 12 ? 46 : 36;
 
   if (!ready) {
     return (
@@ -257,12 +254,12 @@ export function DepartmentShop({ department }: { department: Department }) {
       <View style={[s.titleRow, wide && s.titleRowWide]}>
         <View key={title} style={[s.titleBlock, enter({ opacity: 0, transform: 'translate3d(0, 26px, 0)' }, Dur.reveal)]}>
           <Kicker>{kicker}</Kicker>
-          <Display size={titleSize} color={Brand.red} lines={wide ? undefined : 2} style={s.title}>
+          <Display size={TextSize.large} color={Brand.red} lines={wide ? undefined : 2} style={s.title}>
             {title}
           </Display>
         </View>
         <View style={[s.tally, wide && s.tallyWide]} accessible accessibilityLabel={`${group(results.length)} ${results.length === 1 ? 'piece' : 'pieces'}`}>
-          <CountUp value={results.length} ms={700} style={[s.tallyValue, { fontSize: wide ? 54 : 30, lineHeight: wide ? 52 : 30, paddingTop: wide ? 6 : 3 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
+          <CountUp value={results.length} ms={700} style={[s.tallyValue, { fontSize: wide ? TextSize.large : TextSize.medium, lineHeight: wide ? 54 : 28, paddingTop: wide ? 6 : 3 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
           <Text style={s.tallyLabel} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
             {results.length === 1 ? 'piece' : 'pieces'}
           </Text>
@@ -352,7 +349,7 @@ export function DepartmentShop({ department }: { department: Department }) {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Display size={wide ? 46 : 30} color={c.text} align="center">
+            <Display size={TextSize.medium} color={c.text} align="center">
               nothing matches
             </Display>
             <Text style={s.emptyText}>nothing here matches all of that.</Text>
@@ -436,7 +433,7 @@ const makeStyles = (c: Palette) =>
     door: { height: 34, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     doorOn: { backgroundColor: Brand.red },
     doorHover: { backgroundColor: c.accentSoft },
-    doorText: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, color: c.text, textTransform: 'uppercase' },
+    doorText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase' },
     doorTextOn: { color: Brand.offWhite },
 
     titleRow: { marginTop: 26, gap: 10 },
@@ -447,17 +444,17 @@ const makeStyles = (c: Palette) =>
     tallyWide: { flexDirection: 'column', alignItems: 'flex-end', gap: 2, paddingBottom: 6 },
     // The logo's face: its figures are all one width, so the count doesn't jiggle as it rolls.
     tallyValue: { fontFamily: Fonts.logo, color: Brand.red, letterSpacing: -1.5 },
-    tallyLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, color: c.text, textTransform: 'uppercase' },
+    tallyLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase' },
 
     fit: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 8, height: 38, paddingHorizontal: 14, borderRadius: 999, backgroundColor: c.accentSoft, borderWidth: 1.5, borderColor: 'transparent', marginTop: 18 },
     fitHover: { borderColor: Brand.red },
-    fitText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
-    fitLink: { fontFamily: Fonts.sansBold, fontSize: 13, color: Brand.red, textDecorationLine: 'underline' },
+    fitText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
+    fitLink: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red, textDecorationLine: 'underline' },
 
     refine: { marginTop: 30, borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: Brand.red },
     refineRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 14, paddingVertical: 14 },
     refineRule: { borderTopWidth: 1, borderColor: c.line },
-    refineLabel: { width: 74, fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2.4, color: Brand.red, textTransform: 'uppercase' },
+    refineLabel: { width: 74, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     refineLabelInline: { width: undefined, marginLeft: 18 },
     refineEnd: { flexDirection: 'row', alignItems: 'center', gap: 10, marginLeft: 'auto' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, flexShrink: 1 },
@@ -471,10 +468,10 @@ const makeStyles = (c: Palette) =>
     divider: { width: 1.5, height: 22, backgroundColor: c.lineStrong, marginHorizontal: 4 },
 
     empty: { alignItems: 'center', gap: 14, paddingVertical: 72 },
-    emptyText: { fontFamily: Fonts.sansMedium, fontSize: 15, color: c.textDim, marginBottom: 6 },
+    emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 6 },
 
     more: { alignItems: 'center', paddingTop: 18, paddingBottom: 44, gap: 14 },
-    seen: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, color: c.textDim, textTransform: 'uppercase' },
+    seen: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.textDim, textTransform: 'uppercase' },
     track: { width: 220, height: 3, borderRadius: 2, backgroundColor: c.bgSunk, overflow: 'hidden', marginBottom: 10 },
     trackFill: { height: 3, backgroundColor: Brand.red },
 
@@ -500,5 +497,5 @@ const makeStyles = (c: Palette) =>
     },
     pillHover: { transform: [{ translateY: -2 }], boxShadow: '0 14px 34px rgba(200, 36, 43, 0.42)' },
     pillPressed: { transform: [{ scale: 0.96 }] },
-    pillText: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.4, color: Brand.offWhite, textTransform: 'uppercase' },
+    pillText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhite, textTransform: 'uppercase' },
   });

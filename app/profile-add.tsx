@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
 import { TextField } from '@/components/ui/TextField';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe, type WardrobeItem } from '@/contexts/WardrobeContext';
@@ -244,14 +244,14 @@ const makeStyles = (c: Palette) =>
     steps: { flex: 1, gap: 20, marginTop: 0 },
     aside: { width: 360 },
     card: { gap: 20, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    label: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
 
     step: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     stepDisc: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     stepDiscDone: { backgroundColor: Brand.red },
-    stepN: { fontFamily: Fonts.display, fontSize: 15, color: Brand.red },
-    stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: 19, color: c.text },
-    stepOptional: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.6, textTransform: 'uppercase', color: c.textFaint },
+    stepN: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.red },
+    stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
+    stepOptional: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textFaint },
 
     grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     pick: { borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent', backgroundColor: c.bgSunk, ...web({ cursor: 'pointer' }) },
@@ -268,8 +268,8 @@ const makeStyles = (c: Palette) =>
       left: 6,
       bottom: 6,
       fontFamily: Fonts.sansBold,
-      fontSize: 9.5,
-      letterSpacing: 1.2,
+      fontSize: TextSize.small,
+      letterSpacing: 0.5,
       textTransform: 'uppercase',
       color: c.text,
       backgroundColor: c.card,
@@ -284,20 +284,20 @@ const makeStyles = (c: Palette) =>
     videoOn: { borderColor: Brand.red, backgroundColor: c.accentSoft },
     videoDisc: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     videoDiscOn: { backgroundColor: Brand.red },
-    videoText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14.5, color: c.text },
+    videoText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
 
     preview: { borderRadius: 16, overflow: 'hidden', backgroundColor: c.bgSunk },
     previewImg: { width: '100%', aspectRatio: 5 / 6 },
     previewBlank: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-    previewHint: { fontFamily: Fonts.sansMedium, fontSize: 13.5, color: c.textDim, textAlign: 'center' },
+    previewHint: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center' },
     previewWords: { gap: 3 },
-    previewBrand: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: c.textDim },
-    previewTitle: { fontFamily: Fonts.display, fontSize: 17, lineHeight: 22, color: c.text },
-    previewNote: { fontFamily: Fonts.serifMedium, fontSize: 15, lineHeight: 21, color: c.textDim, marginTop: 6 },
+    previewBrand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textDim },
+    previewTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text },
+    previewNote: { fontFamily: Fonts.serifMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 6 },
 
     empty: { alignItems: 'center', marginTop: 40, backgroundColor: c.card, borderRadius: 22, paddingVertical: 56, paddingHorizontal: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     emptyDisc: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
-    emptyTitle: { fontFamily: Fonts.logo, fontSize: 30, color: c.text, marginTop: 20, textAlign: 'center' },
-    emptyText: { fontFamily: Fonts.sansMedium, fontSize: 15.5, lineHeight: 23, color: c.textDim, textAlign: 'center', maxWidth: 440, marginTop: 10 },
+    emptyTitle: { fontFamily: Fonts.logo, fontSize: TextSize.medium, color: c.text, marginTop: 20, textAlign: 'center' },
+    emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, textAlign: 'center', maxWidth: 440, marginTop: 10 },
     emptyGo: { marginTop: 24 },
   });

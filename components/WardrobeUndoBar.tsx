@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CloseIcon, UndoIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, enter, play, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { UNDO_MS, useWardrobe } from '@/contexts/WardrobeContext';
 
 /** The line along the bottom of the bar, running out with the time left to undo. */
@@ -68,11 +68,11 @@ const s = StyleSheet.create({
     overflow: 'hidden',
     boxShadow: '0 12px 30px rgba(200,36,43,0.32)',
   },
-  label: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14, color: Brand.offWhite },
+  label: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.offWhite },
   undo: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 38, paddingHorizontal: 16, borderRadius: 19, backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
   undoHover: { transform: [{ scale: 1.05 }] },
   undoPressed: { transform: [{ scale: 0.95 }] },
-  undoText: { fontFamily: Fonts.sansBold, fontSize: 12.5, letterSpacing: 1.2, color: Brand.red, textTransform: 'uppercase' },
+  undoText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: Brand.red, textTransform: 'uppercase' },
   dismiss: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
   track: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3 },
   line: { flex: 1, backgroundColor: Brand.offWhite, opacity: 0.7, ...web({ transformOrigin: 'left center' }) },

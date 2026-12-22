@@ -7,7 +7,7 @@ import { WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { ProductImage } from '@/components/ProductImage';
 import type { FeedItem } from '@/constants/catalog';
 import { YOUR_SIZE_LABEL, type YourSizeLevel } from '@/constants/fit/yourSize';
-import { Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 export type TileItem = FeedItem;
@@ -241,10 +241,10 @@ const makeStyles = (c: Palette) =>
       borderRadius: 999,
       backgroundColor: 'rgba(255,255,255,0.95)',
     },
-    priceNow: { fontFamily: Fonts.sansSemi, fontSize: 11.5, color: c.text },
+    priceNow: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
     priceNowSale: { color: c.primary },
-    priceWas: { fontFamily: Fonts.sansMedium, fontSize: 10, color: c.textFaint, textDecorationLine: 'line-through' },
-    priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: 10.5, color: c.textFaint },
+    priceWas: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
+    priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
 
     gauge: {
       position: 'absolute',
@@ -265,9 +265,9 @@ const makeStyles = (c: Palette) =>
       borderRadius: 999,
       backgroundColor: 'rgba(10,6,6,0.74)',
     },
-    soldOutText: { fontFamily: Fonts.sansSemi, fontSize: 9.5, letterSpacing: 0.3, color: ON_PHOTO },
+    soldOutText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.3, color: ON_PHOTO },
 
     captionTop: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 2 },
-    brand: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 0.1, color: c.text, flexShrink: 1 },
-    name: { fontFamily: Fonts.sansMedium, fontSize: 11, lineHeight: 13.5, minHeight: 27, color: c.textDim, paddingHorizontal: 2 },
+    brand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.1, color: c.text, flexShrink: 1 },
+    name: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 18, minHeight: 36, color: c.textDim, paddingHorizontal: 2 },
   });

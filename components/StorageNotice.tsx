@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AlertIcon, InfoIcon } from '@/components/icons/ShrooIcons';
 import { Dur, enter, transition, web } from '@/constants/motion';
 import { useStorageHealth } from '@/constants/storage';
-import { Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -106,8 +106,8 @@ const makeStyles = (c: Palette) =>
     disc: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
     discHard: { backgroundColor: c.primary },
     body: { flex: 1, gap: 4 },
-    title: { fontFamily: Fonts.sansBold, fontSize: 14.5, lineHeight: 20, color: c.text },
-    sub: { fontFamily: Fonts.sansMedium, fontSize: 13, color: c.textDim, lineHeight: 19 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, color: c.text },
+    sub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, lineHeight: 20 },
     actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
     primaryBtn: {
       paddingHorizontal: 18,
@@ -119,7 +119,7 @@ const makeStyles = (c: Palette) =>
       ...web({ cursor: 'pointer' }),
     },
     primaryBtnHover: { opacity: 0.9 },
-    primaryBtnText: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: c.onPrimary },
+    primaryBtnText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.onPrimary },
     btnOff: { opacity: 0.5 },
     ghostBtn: {
       paddingHorizontal: 18,
@@ -132,5 +132,5 @@ const makeStyles = (c: Palette) =>
       ...web({ cursor: 'pointer' }),
     },
     ghostBtnHover: { borderColor: c.primary },
-    ghostBtnText: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 1.4, textTransform: 'uppercase', color: c.text },
+    ghostBtnText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.text },
   });

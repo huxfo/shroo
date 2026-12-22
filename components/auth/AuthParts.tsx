@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { SheetPage } from '@/components/ui/SheetPage';
 import { TextField } from '@/components/ui/TextField';
 import { Dur, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -96,11 +96,11 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     card: { gap: 22, marginTop: 32, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     error: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 16, padding: 14, backgroundColor: c.accentSoft },
-    errorText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14, lineHeight: 20, color: c.text },
-    show: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: c.textDim },
+    errorText: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    show: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textDim },
     showHover: { color: Brand.red },
     link: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6, alignSelf: 'center' },
-    linkLead: { fontFamily: Fonts.sansMedium, fontSize: 14.5, color: c.textDim },
+    linkLead: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     linkStrong: { fontFamily: Fonts.sansBold, color: Brand.red },
     linkHover: { textDecorationLine: 'underline' },
   });

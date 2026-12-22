@@ -8,7 +8,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { Dur, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 
@@ -65,7 +65,7 @@ export function SheetPage({
             <View style={[s.head, enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)]}>
               <View style={s.headText}>
                 <Kicker>{kicker}</Kicker>
-                <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
+                <Display size={TextSize.large} color={Brand.red} style={s.title}>
                   {title}
                 </Display>
               </View>
@@ -100,6 +100,6 @@ const makeStyles = (c: Palette) =>
     close: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     closeHover: { backgroundColor: Brand.red },
     closePressed: { transform: [{ scale: 0.92 }] },
-    intro: { fontFamily: Fonts.sans, fontSize: 15, lineHeight: 23, color: c.textDim, marginTop: 14 },
-    introWide: { fontSize: 17, lineHeight: 26, maxWidth: 720, marginTop: 18 },
+    intro: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 14 },
+    introWide: { fontSize: TextSize.small, lineHeight: 21, maxWidth: 720, marginTop: 18 },
   });

@@ -20,7 +20,7 @@ import { openShopCheckout } from '@/constants/shopCheckout';
 import { checksOutInShroo } from '@/constants/shopCheckoutShops';
 import { linesFromCartLink, openUniversalCheckout, prepareUniversalCheckout } from '@/constants/universalCheckout';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { isCheckoutDisabled } from '@/constants/webGate';
 import { useAccount } from '@/contexts/AuthContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
@@ -436,7 +436,7 @@ export default function ShoppingListScreen() {
                   {scoped ? 'shopping list for' : 'everything you’ve saved'}
                 </Text>
               </View>
-              <Display size={wide ? 88 : 46} color={Brand.red} lines={2} style={s.title}>
+              <Display size={TextSize.large} color={Brand.red} lines={2} style={s.title}>
                 {scoped ? (category as string).toLowerCase() : 'shopping list'}
               </Display>
             </View>
@@ -459,7 +459,7 @@ export default function ShoppingListScreen() {
                   enter({ opacity: 0, transform: 'translate3d(0, 14px, 0)' }, Dur.slow, 120 + stagger(i, 90)),
                 ]}
               >
-                <Display size={wide ? 44 : 34} color={Brand.red} header={false}>
+                <Display size={TextSize.medium} color={Brand.red} header={false}>
                   {String(i + 1)}
                 </Display>
                 <View style={s.stepWords}>
@@ -736,8 +736,8 @@ const makeStyles = (c: Palette) =>
     crumb: { flexDirection: 'row', alignItems: 'center', gap: 7 },
     crumbText: {
       fontFamily: Fonts.sansBold,
-      fontSize: 11.5,
-      letterSpacing: 2.4,
+      fontSize: TextSize.small,
+      letterSpacing: 1,
       color: Brand.red,
       textTransform: 'uppercase',
     },
@@ -770,11 +770,11 @@ const makeStyles = (c: Palette) =>
     stepRuleLeft: { borderLeftWidth: 1, borderColor: c.lineStrong },
     stepRuleTop: { borderTopWidth: 1, borderColor: c.line },
     stepWords: { flex: 1, gap: 3 },
-    stepTitle: { fontFamily: Fonts.display, fontSize: 16, color: c.text },
+    stepTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
     stepBody: {
       fontFamily: Fonts.sansMedium,
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: TextSize.small,
+      lineHeight: 19,
       color: c.textDim,
     },
 
@@ -799,13 +799,13 @@ const makeStyles = (c: Palette) =>
     },
     emptyText: {
       fontFamily: Fonts.display,
-      fontSize: 19,
+      fontSize: TextSize.small,
       color: c.text,
       textAlign: 'center',
     },
     emptyHint: {
       fontFamily: Fonts.sansMedium,
-      fontSize: 14,
+      fontSize: TextSize.small,
       lineHeight: 20,
       color: c.textDim,
       textAlign: 'center',
@@ -833,15 +833,15 @@ const makeStyles = (c: Palette) =>
     // Prices are in Futura — the logo's face has no pound sign.
     total: {
       fontFamily: Fonts.display,
-      fontSize: 46,
-      lineHeight: 50,
+      fontSize: TextSize.large,
+      lineHeight: 60,
       letterSpacing: -1.2,
       color: c.text,
       marginTop: 8,
     },
     summaryMeta: {
       fontFamily: Fonts.sansSemi,
-      fontSize: 14,
+      fontSize: TextSize.small,
       color: c.textDim,
       marginTop: 2,
     },
@@ -855,8 +855,8 @@ const makeStyles = (c: Palette) =>
     checkHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     checkText: {
       fontFamily: Fonts.sansBold,
-      fontSize: 11.5,
-      letterSpacing: 1.8,
+      fontSize: TextSize.small,
+      letterSpacing: 0.7,
       color: c.text,
       textTransform: 'uppercase',
     },
@@ -869,9 +869,9 @@ const makeStyles = (c: Palette) =>
     trackFill: { height: 4, backgroundColor: Brand.red, borderRadius: 2 },
     savedNote: {
       fontFamily: Fonts.sansMedium,
-      fontSize: 12.5,
+      fontSize: TextSize.small,
       color: c.textDim,
-      lineHeight: 18,
+      lineHeight: 20,
       marginTop: 16,
     },
     noteTight: { marginTop: 10 },
@@ -884,13 +884,13 @@ const makeStyles = (c: Palette) =>
     wholeDotDone: { backgroundColor: Brand.red, borderColor: Brand.red },
     wholeNumNext: { color: Brand.red },
     wholeNameNext: { fontFamily: Fonts.sansBold },
-    wholeNum: { fontFamily: Fonts.sansBold, fontSize: 10.5, color: c.textDim },
-    wholeName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: 14, color: c.text },
+    wholeNum: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.textDim },
+    wholeName: { flex: 1, fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
     wholeNameDone: { color: c.textDim, textDecorationLine: 'line-through' },
-    wholeCount: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
-    wholeNote: { fontFamily: Fonts.sans, fontSize: 12.5, lineHeight: 18, color: c.textDim },
+    wholeCount: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    wholeNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
     wholeAgain: { alignSelf: 'flex-start', ...web({ cursor: 'pointer' }) },
-    wholeAgainText: { fontFamily: Fonts.sansSemi, fontSize: 12.5, color: Brand.red, textDecorationLine: 'underline' },
+    wholeAgainText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: Brand.red, textDecorationLine: 'underline' },
 
     group: {
       backgroundColor: c.card,
@@ -913,13 +913,13 @@ const makeStyles = (c: Palette) =>
     groupName: {
       flex: 1,
       fontFamily: Fonts.display,
-      fontSize: 19,
+      fontSize: TextSize.small,
       color: c.text,
     },
     groupMeta: {
       fontFamily: Fonts.sansBold,
-      fontSize: 11.5,
-      letterSpacing: 1.4,
+      fontSize: TextSize.small,
+      letterSpacing: 0.6,
       color: c.textDim,
       textTransform: 'uppercase',
     },
@@ -940,18 +940,18 @@ const makeStyles = (c: Palette) =>
     rowText: { flex: 1, gap: 4 },
     rowTitle: {
       fontFamily: Fonts.sansSemi,
-      fontSize: 14.5,
-      lineHeight: 19,
+      fontSize: TextSize.small,
+      lineHeight: 18,
       color: c.text,
     },
     rowTitleHover: { color: Brand.red },
-    rowMeta: { fontFamily: Fonts.sansMedium, fontSize: 12.5, color: c.textDim },
+    rowMeta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
     flags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     // Lined up under the name, past the photo.
     flagsWide: { marginLeft: 76, marginTop: -16 },
     flag: {
       fontFamily: Fonts.sansSemi,
-      fontSize: 11.5,
+      fontSize: TextSize.small,
       color: c.textDim,
       backgroundColor: c.bgSunk,
       paddingHorizontal: 9,
@@ -961,19 +961,19 @@ const makeStyles = (c: Palette) =>
     },
     flagWarn: { color: c.primary, backgroundColor: c.accentSoft },
     rowRight: { alignItems: 'flex-end', gap: 6 },
-    rowPrice: { fontFamily: Fonts.display, fontSize: 16, color: c.text },
+    rowPrice: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
     openTag: { flexDirection: 'row', alignItems: 'center', gap: 5 },
     openTagText: {
       fontFamily: Fonts.sansBold,
-      fontSize: 10.5,
-      letterSpacing: 1.4,
+      fontSize: TextSize.small,
+      letterSpacing: 0.6,
       color: Brand.red,
       textTransform: 'uppercase',
     },
     openGo: { transform: [{ translateX: 2 }, { translateY: -2 }] },
     noLink: {
       fontFamily: Fonts.sansMedium,
-      fontSize: 11.5,
+      fontSize: TextSize.small,
       color: c.textFaint,
     },
     bin: {
@@ -990,7 +990,7 @@ const makeStyles = (c: Palette) =>
 
     buyAll: { paddingHorizontal: 14, marginTop: 10 },
     sizePick: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingBottom: 10 },
-    sizePickLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
+    sizePickLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
     sizeChip: {
       minWidth: 40,
       alignItems: 'center',
@@ -1005,14 +1005,14 @@ const makeStyles = (c: Palette) =>
     sizeChipOn: { borderColor: Brand.red, backgroundColor: Brand.red },
     sizeChipTextOn: { color: Brand.offWhite },
     sizeChipGone: { opacity: 0.4, ...web({ cursor: 'default' }) },
-    sizeChipText: { fontFamily: Fonts.sansSemi, fontSize: 13, color: c.text },
+    sizeChipText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text },
     sizeChipTextGone: { textDecorationLine: 'line-through' },
     buyAllNote: {
       fontFamily: Fonts.sansMedium,
-      fontSize: 12,
+      fontSize: TextSize.small,
       color: c.textDim,
       marginTop: 8,
-      lineHeight: 17,
+      lineHeight: 20,
       paddingHorizontal: 14,
     },
 
@@ -1026,8 +1026,8 @@ const makeStyles = (c: Palette) =>
     honestText: {
       flex: 1,
       fontFamily: Fonts.sansMedium,
-      fontSize: 12.5,
+      fontSize: TextSize.small,
       color: c.text,
-      lineHeight: 18,
+      lineHeight: 20,
     },
   });

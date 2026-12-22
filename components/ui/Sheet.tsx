@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CloseIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 import { headingLevel } from '@/constants/a11y';
@@ -70,8 +70,8 @@ const makeStyles = (c: Palette) =>
     cardNarrow: { maxHeight: '86%', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
     head: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, marginBottom: 14 },
     headWords: { flex: 1, gap: 4 },
-    title: { fontFamily: Fonts.display, fontSize: 21, lineHeight: 25, color: c.text },
-    note: { fontFamily: Fonts.sans, fontSize: 13.5, lineHeight: 19, color: c.textDim },
+    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text },
+    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
     close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft, ...web({ cursor: 'pointer' }) },
     closeHover: { backgroundColor: c.bgSunk },
   });

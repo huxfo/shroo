@@ -19,7 +19,7 @@ import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { allStories, moreStories, storyById, type Story } from '@/constants/editorial/stories';
 import { openExternal } from '@/constants/links';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useCatalogIndexReady } from '@/hooks/useCatalogIndexReady';
@@ -189,7 +189,7 @@ export default function StoryPage() {
         <View style={[s.page, s.more, { paddingHorizontal: pad }]}>
           <Reveal>
             <Kicker>keep reading</Kicker>
-            <Display size={wide ? 46 : 28} color={c.text} style={s.moreTitle}>
+            <Display size={TextSize.medium} color={c.text} style={s.moreTitle}>
               {story.manchester ? 'more from manchester' : 'more stories'}
             </Display>
           </Reveal>
@@ -242,24 +242,24 @@ const makeStyles = (c: Palette) =>
     coverPhone: { aspectRatio: 4 / 5, maxHeight: 560 },
     coverText: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
     coverInner: { width: '100%', maxWidth: PAGE_MAX },
-    coverKicker: { fontFamily: Fonts.sansBold, fontSize: 12, letterSpacing: 3, color: '#fff', marginBottom: 12 },
+    coverKicker: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1.2, color: '#fff', marginBottom: 12 },
     // Capitals by style, not by changing the words — the tab title and a screen reader keep the story's own casing.
     headline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1, textTransform: 'uppercase' },
-    headlineWide: { fontSize: 72, lineHeight: 72, maxWidth: 1080 },
-    headlinePhone: { fontSize: 34, lineHeight: 36 },
+    headlineWide: { fontSize: TextSize.large, lineHeight: 56, maxWidth: 1080 },
+    headlinePhone: { fontSize: TextSize.medium, lineHeight: 30 },
 
     lead: { paddingTop: 28, gap: 28 },
     leadWide: { flexDirection: 'row', alignItems: 'flex-start', gap: 72, paddingTop: 56 },
     words: { flex: 1, minWidth: 0 },
-    excerpt: { fontFamily: Fonts.sansMedium, fontSize: 18, lineHeight: 28, color: c.text },
-    excerptWide: { fontSize: 24, lineHeight: 37, maxWidth: 720 },
+    excerpt: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text },
+    excerptWide: { fontSize: TextSize.medium, lineHeight: 33, maxWidth: 720 },
     readGap: { marginTop: 28 },
     source: { backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
     sourceWide: { width: 340, padding: 28 },
-    sourceLabel: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: Brand.red },
-    sourceName: { fontFamily: Fonts.display, fontSize: 26, lineHeight: 31, color: c.text, marginTop: 8 },
-    sourceDate: { fontFamily: Fonts.sansSemi, fontSize: 14, color: c.textDim, marginTop: 4 },
-    credit: { fontFamily: Fonts.sansMedium, fontSize: 13.5, lineHeight: 20, color: c.textFaint, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
+    sourceLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    sourceName: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text, marginTop: 8 },
+    sourceDate: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim, marginTop: 4 },
+    credit: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
 
     rail: { marginTop: 72 },
     more: { marginTop: 72, paddingBottom: 40 },
@@ -269,10 +269,10 @@ const makeStyles = (c: Palette) =>
     cell: { flexBasis: '46%', flexGrow: 1, minWidth: 0 },
     cellWide: { flex: 1, minWidth: 0 },
     cardPhoto: { width: '100%', aspectRatio: 4 / 3 },
-    cardMeta: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 1.5, color: Brand.red, textTransform: 'uppercase', marginTop: 12 },
-    cardTitle: { fontFamily: Fonts.display, fontSize: 17, lineHeight: 21, color: c.text, marginTop: 4 },
-    cardTitleWide: { fontSize: 22, lineHeight: 26 },
+    cardMeta: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase', marginTop: 12 },
+    cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 4 },
+    cardTitleWide: { fontSize: TextSize.small, lineHeight: 18 },
     cardRead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-    cardReadText: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, textTransform: 'uppercase', color: c.text },
+    cardReadText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.text },
     nudge: { transform: [{ translateX: 5 }] },
   });

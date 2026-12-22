@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ArrowIcon } from '@/components/icons/ShrooIcons';
 import { Dur, Ease, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize } from '@/constants/theme';
 import { usePageScroll } from '@/hooks/usePageScroll';
 
 /** Past the two shop panels, the dock appears; near the closing doors it steps aside. */
@@ -93,12 +93,12 @@ const s = StyleSheet.create({
     ...web({ willChange: 'transform, opacity' }),
   },
   dockNarrow: { alignSelf: 'stretch' },
-  lead: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 2.4, color: Brand.offWhiteDim, textTransform: 'uppercase', paddingLeft: 18, paddingRight: 8 },
+  lead: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.offWhiteDim, textTransform: 'uppercase', paddingLeft: 18, paddingRight: 8 },
   door: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 44, paddingHorizontal: 20, borderRadius: 999 },
   doorNarrow: { flex: 1, paddingHorizontal: 6 },
   doorHover: { backgroundColor: Brand.offWhite },
   doorPressed: { transform: [{ scale: 0.95 }] },
-  doorText: { fontFamily: Fonts.sansBold, fontSize: 13, letterSpacing: 1.4, color: Brand.offWhite, textTransform: 'uppercase' },
+  doorText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhite, textTransform: 'uppercase' },
   doorTextHover: { color: Brand.red },
   arrowGo: { transform: [{ translateX: 4 }] },
 });

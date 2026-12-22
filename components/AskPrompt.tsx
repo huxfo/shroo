@@ -9,7 +9,7 @@ import { affiliateLinksEnabled } from '@/constants/affiliate';
 import { bannerAsks, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { dueQuestion, goodMoment, markAnswered, markClosed, markShown, readAskState, sendAnswer, visitDelay } from '@/constants/survey';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useWelcomeOpen, welcomeShownThisVisit } from '@/constants/welcomePrompt';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
@@ -171,8 +171,8 @@ const makeStyles = (c: Palette) =>
       boxShadow: '0 8px 30px rgba(30,27,24,0.18)',
     },
     close: { position: 'absolute', top: 8, right: 8, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', zIndex: 1, ...web({ cursor: 'pointer' }) },
-    question: { fontFamily: Fonts.sansSemi, fontSize: 14, lineHeight: 19, color: c.text, paddingRight: 26 },
-    thanks: { fontFamily: Fonts.sansSemi, fontSize: 15, lineHeight: 21, color: c.text, paddingVertical: 4 },
+    question: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 19, color: c.text, paddingRight: 26 },
+    thanks: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, lineHeight: 20, color: c.text, paddingVertical: 4 },
     row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
     input: {
       flex: 1,
@@ -183,7 +183,7 @@ const makeStyles = (c: Palette) =>
       borderWidth: 1,
       borderColor: c.line,
       fontFamily: Fonts.sans,
-      fontSize: 14,
+      fontSize: TextSize.small,
       color: c.text,
       ...web({ outlineColor: Brand.red }),
     },
@@ -196,9 +196,9 @@ const makeStyles = (c: Palette) =>
     wrapSmall: { paddingHorizontal: 10 },
     cardSmall: { maxWidth: 270, borderRadius: 16, paddingTop: 12, paddingBottom: 10, paddingHorizontal: 12, gap: 8 },
     closeSmall: { top: 4, right: 4, width: 28, height: 28 },
-    textSmall: { fontSize: 13, lineHeight: 17 },
+    textSmall: { fontSize: TextSize.small, lineHeight: 18 },
     // 16px stops iPhones zooming the page when the box is tapped.
-    inputSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, fontSize: 16 },
+    inputSmall: { minHeight: 36, paddingHorizontal: 12, borderRadius: 18, fontSize: TextSize.small },
     sendSmall: { width: 36, height: 36, borderRadius: 18 },
-    error: { fontFamily: Fonts.sansMedium, fontSize: 13, color: Brand.red },
+    error: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
   });

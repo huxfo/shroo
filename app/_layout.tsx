@@ -155,6 +155,17 @@ function ThemedNavigator() {
     });
   }, []);
 
+  // iPhones zoom the page in when you tap a box whose text is under 16px, and
+  // Shroo's reading size is 14 (`TextSize`). A maximum scale stops that jump;
+  // iOS still lets people pinch to zoom. Elsewhere it would block pinching, so
+  // it's only set on Apple touch devices.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
+    if (ios && viewport && !viewport.content.includes('maximum-scale')) viewport.content += ', maximum-scale=1';
+  }, []);
+
   // Pre-launch gate — website only, see `constants/webGate.ts`. Checked
   // ahead of the boot splash/Stack entirely: a gated route should never
   // mount even briefly, not flash and then redirect.

@@ -7,7 +7,7 @@ import { ProductImage } from '@/components/ProductImage';
 import type { Icon } from '@/constants/catalog';
 import { shopifySized } from '@/constants/imageProxy';
 import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 type Pictured = { image: string; tileColor?: string; icon: Icon; title: string };
@@ -324,11 +324,11 @@ const makeStyles = (c: Palette) =>
     arrowHover: { backgroundColor: Brand.red },
     arrowPressed: { transform: [{ scale: 0.92 }] },
     count: { position: 'absolute', left: 16, bottom: 14, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(247,243,236,0.94)', borderRadius: 999, paddingHorizontal: 12, height: 30 },
-    countNow: { fontFamily: Fonts.logo, fontSize: 15, color: Brand.red, paddingTop: 2 },
+    countNow: { fontFamily: Fonts.logo, fontSize: TextSize.small, color: Brand.red, paddingTop: 2 },
     countRule: { width: 18, height: 1.5, backgroundColor: Brand.red },
-    countAll: { fontFamily: Fonts.logo, fontSize: 15, color: c.textDim, paddingTop: 2 },
+    countAll: { fontFamily: Fonts.logo, fontSize: TextSize.small, color: c.textDim, paddingTop: 2 },
     hint: { position: 'absolute', right: 16, bottom: 14, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(247,243,236,0.94)', borderRadius: 999, paddingHorizontal: 12, height: 30 },
-    hintText: { fontFamily: Fonts.sansSemi, fontSize: 11.5, letterSpacing: 0.4, color: c.textDim },
+    hintText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, letterSpacing: 0.4, color: c.textDim },
 
     lightbox: { flex: 1, backgroundColor: Brand.offWhite },
     lightboxStage: { flex: 1, margin: 24, marginBottom: 100, ...web({ cursor: 'zoom-out' }) },
@@ -342,5 +342,5 @@ const makeStyles = (c: Palette) =>
     mark: { width: 7, height: 4, borderRadius: 2, backgroundColor: 'rgba(30,27,24,0.22)' },
     markOn: { width: 22, backgroundColor: Brand.red },
     swipeCount: { position: 'absolute', right: 12, top: 12, backgroundColor: 'rgba(247,243,236,0.94)', borderRadius: 999, paddingHorizontal: 10, height: 26, justifyContent: 'center' },
-    swipeCountText: { fontFamily: Fonts.sansBold, fontSize: 11, letterSpacing: 1, color: c.text },
+    swipeCountText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: c.text },
   });

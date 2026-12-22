@@ -6,7 +6,7 @@ import { EmailSignupCard } from '@/components/web/EmailSignupCard';
 import { WebPageShell } from '@/components/web/WebPageShell';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { Dur, enter } from '@/constants/motion';
-import { Brand, Fonts, type Palette } from '@/constants/theme';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -37,7 +37,7 @@ export function LandingPage() {
     <WebPageShell showBack={false}>
       <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
         <Kicker>shroo</Kicker>
-        <Display size={54} color={Brand.red} style={s.pitch}>
+        <Display size={TextSize.large} color={Brand.red} style={s.pitch}>
           independent shops, one place
         </Display>
         <Text style={s.explain}>
@@ -56,7 +56,7 @@ export function LandingPage() {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     pitch: { marginTop: 10 },
-    explain: { fontFamily: Fonts.sansMedium, fontSize: 16.5, lineHeight: 26, color: c.textDim, marginTop: 18 },
+    explain: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 18 },
 
     signup: { marginTop: 32 },
   });

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { CountUp } from '@/components/motion/CountUp';
 import { Reveal } from '@/components/motion/Reveal';
 import { stagger } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -23,7 +23,7 @@ export function StatsStrip({ wide, pad, shops, pieces }: { wide: boolean; pad: n
     <View style={[s.strip, { paddingHorizontal: pad, flexDirection: wide ? 'row' : 'column' }]}>
       {stats.map((st, i) => (
         <Reveal key={st.label} delay={stagger(i, 110)} style={[s.stat, wide ? s.statWide : s.statNarrow, i > 0 && (wide ? s.ruleLeft : s.ruleTop)]}>
-          <CountUp value={st.value} style={[s.value, { fontSize: wide ? 84 : 56, lineHeight: wide ? 78 : 52, paddingTop: wide ? 8 : 6 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
+          <CountUp value={st.value} style={[s.value, { fontSize: TextSize.large, lineHeight: 52, paddingTop: wide ? 8 : 6 }]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
           <Text style={s.label}>{st.label}</Text>
         </Reveal>
       ))}
@@ -41,5 +41,5 @@ const makeStyles = (c: Palette) =>
     ruleTop: { borderTopWidth: 1, borderColor: c.lineStrong },
     // The logo's face: its figures are all one width, so the count doesn't jiggle.
     value: { fontFamily: Fonts.logo, color: Brand.red, letterSpacing: -3 },
-    label: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2, color: c.text, textTransform: 'uppercase', marginTop: 4 },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, color: c.text, textTransform: 'uppercase', marginTop: 4 },
   });

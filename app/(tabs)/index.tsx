@@ -26,7 +26,7 @@ import { browseProducts, getCatalogProduct, listRetailers, newArrivalProducts, r
 import { reportError } from '@/constants/errorReporting';
 import { fitFilterActive, fitsProfile, yourSizeFor } from '@/constants/fitFilter';
 import { recommendedFeed } from '@/constants/recommend';
-import { Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { isWebGateActive } from '@/constants/webGate';
 import { useSearch } from '@/contexts/SearchContext';
 import { useSearchHistory } from '@/contexts/SearchHistoryContext';
@@ -467,7 +467,7 @@ function RealDiscoverScreen() {
             <View style={s.emptyIcon}>
               <SearchIcon size={26} color={c.primary} />
             </View>
-            <Display size={isWideWeb ? 40 : 28} color={c.text} align="center">
+            <Display size={TextSize.medium} color={c.text} align="center">
               no matches
             </Display>
             <Text style={s.noMatchesText}>
@@ -505,7 +505,7 @@ function RealDiscoverScreen() {
                       <Kicker>
                         {`${resultFeed.length.toLocaleString('en-GB')}${feed.length >= MAX_ITEMS ? '+' : ''} ${resultFeed.length === 1 ? 'result' : 'results'} for`}
                       </Kicker>
-                      <Display size={isWideWeb ? 56 : 32} color={c.text} lines={2} style={s.searchTitle}>
+                      <Display size={isWideWeb ? TextSize.large : TextSize.medium} color={c.text} lines={2} style={s.searchTitle}>
                         {[query, ...descriptors].join(' ')}
                       </Display>
                     </View>
@@ -613,7 +613,7 @@ const makeStyles = (c: Palette) =>
     searchHeadWords: { flexShrink: 1 },
     searchTitle: { marginTop: 6 },
     chipRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderColor: c.line },
-    chipLabel: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
+    chipLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textFaint, textTransform: 'uppercase', marginRight: 2 },
     chipDivider: { width: 1, height: 20, backgroundColor: c.lineStrong, marginHorizontal: 4 },
     filterEmpty: { alignItems: 'center', gap: 12, paddingVertical: 48 },
     listContent: { paddingHorizontal: EDGE - GAP / 2, paddingTop: GAP },
@@ -624,7 +624,7 @@ const makeStyles = (c: Palette) =>
 
 
     noMatches: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 44, gap: 12 },
-    noMatchesText: { fontFamily: Fonts.sansMedium, fontSize: 15, color: c.textDim, textAlign: 'center', lineHeight: 22, maxWidth: 440 },
+    noMatchesText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 21, maxWidth: 440 },
     emptyIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
     emptyBtn: { alignSelf: 'center', marginTop: 6 },
 

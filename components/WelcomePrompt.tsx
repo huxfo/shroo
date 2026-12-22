@@ -8,7 +8,7 @@ import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
 import { Dur, Ease, enter, web } from '@/constants/motion';
 import { isValidEmail } from '@/constants/signup';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { lookedRound, markWelcomeSeen, setPendingSignIn, setWelcomeOpen, shouldShowWelcome, WELCOME_AFTER_MS, welcomeSeen } from '@/constants/welcomePrompt';
 import { useAccount } from '@/contexts/AuthContext';
 import { useThemedStyles } from '@/contexts/ThemeContext';
@@ -145,7 +145,7 @@ const makeStyles = (c: Palette) =>
       boxShadow: '0 18px 60px rgba(30,27,24,0.28)',
     },
     logo: { alignItems: 'center', marginBottom: 2 },
-    line: { fontFamily: Fonts.sansMedium, fontSize: 15, lineHeight: 22, color: c.text, textAlign: 'center' },
+    line: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text, textAlign: 'center' },
     guest: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 12, ...web({ cursor: 'pointer' }) },
-    guestText: { fontFamily: Fonts.sansSemi, fontSize: 14, color: c.textDim, textDecorationLine: 'underline' },
+    guestText: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim, textDecorationLine: 'underline' },
   });

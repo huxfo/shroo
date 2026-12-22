@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { EmailSignupCard } from '@/components/web/EmailSignupCard';
-import { Brand, type Palette } from '@/constants/theme';
+import { Brand, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -23,11 +23,11 @@ export function ClosingBand({ wide, pad, onDepartment, onShop }: { wide: boolean
       {wide && (
       <View style={s.tape} importantForAccessibility="no-hide-descendants" aria-hidden>
         <Marquee speed={wide ? 52 : 38} reverse>
-          <Display size={wide ? 34 : 22} color={Brand.red} header={false} style={s.tapeText}>
+          <Display size={TextSize.medium} color={Brand.red} header={false} style={s.tapeText}>
             shop independent
           </Display>
           <View style={s.tapeDot} />
-          <Display size={wide ? 34 : 22} color={Brand.red} header={false} style={s.tapeText}>
+          <Display size={TextSize.medium} color={Brand.red} header={false} style={s.tapeText}>
             buy direct
           </Display>
           <View style={s.tapeDot} />
@@ -36,7 +36,7 @@ export function ClosingBand({ wide, pad, onDepartment, onShop }: { wide: boolean
       )}
       <Reveal style={[s.inner, { paddingHorizontal: pad, paddingVertical: wide ? 88 : 52 }]}>
         <Kicker>that’s the magazine</Kicker>
-        <Display size={wide ? 104 : 46} color={Brand.red} align="center" style={s.title}>
+        <Display size={TextSize.large} color={Brand.red} align="center" style={s.title}>
           {'now go\nshop independent.'}
         </Display>
         <View style={[s.doors, { flexDirection: wide ? 'row' : 'column', alignSelf: wide ? 'center' : 'stretch' }]}>

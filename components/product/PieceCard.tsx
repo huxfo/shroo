@@ -6,7 +6,7 @@ import { HoverZoom } from '@/components/motion/HoverZoom';
 import { ProductImage } from '@/components/ProductImage';
 import type { Product } from '@/constants/catalog';
 import { Dur, Ease, Moves, play, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
@@ -126,22 +126,22 @@ const makeStyles = (c: Palette) =>
     photoPressed: { opacity: 0.86 },
     fill: { width: '100%', height: '100%' },
     soldOut: { position: 'absolute', left: 10, top: 10, backgroundColor: Brand.offWhite, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
-    soldOutText: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.2, color: c.textDim, textTransform: 'uppercase' },
+    soldOutText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: c.textDim, textTransform: 'uppercase' },
     // A red rule that draws itself under the photo on hover.
     rule: { height: 3, backgroundColor: Brand.red, transform: [{ scaleX: 0 }], ...web({ transformOrigin: 'left center' }) },
     ruleOn: { transform: [{ scaleX: 1 }] },
-    brand: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.8, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
-    title: { fontFamily: Fonts.sansSemi, fontSize: 14.5, color: c.text, marginTop: 3 },
+    brand: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase', marginTop: 9 },
+    title: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.text, marginTop: 3 },
     titleHover: { color: Brand.red },
     foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 6 },
     footCompact: { flexDirection: 'column', alignItems: 'flex-start', gap: 5 },
     priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, flexShrink: 1 },
-    price: { fontFamily: Fonts.sansBold, fontSize: 14.5, color: c.text },
+    price: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     priceSale: { color: Brand.red },
-    was: { fontFamily: Fonts.sans, fontSize: 12, color: c.textFaint, textDecorationLine: 'line-through' },
-    checking: { fontFamily: Fonts.sansMedium, fontSize: 12, color: c.textFaint, flexShrink: 1 },
+    was: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
+    checking: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, flexShrink: 1 },
     cue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    cueText: { fontFamily: Fonts.sansBold, fontSize: 10.5, letterSpacing: 1.4, color: Brand.red, textTransform: 'uppercase' },
+    cueText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
     cueGo: { transform: [{ translateX: 4 }] },
 
     save: {

@@ -17,7 +17,7 @@ import { Display } from '@/components/ui/Display';
 import { Kicker } from '@/components/ui/Kicker';
 import { openExternal } from '@/constants/links';
 import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, type Palette } from '@/constants/theme';
+import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useProfile, type ProfilePost } from '@/contexts/ProfileContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
@@ -70,7 +70,7 @@ export default function PersonalProfile() {
       <View style={[s.page, { paddingHorizontal: pad, paddingTop: wide ? 56 : 28 }]}>
         <View style={enter({ opacity: 0, transform: 'translate3d(0, 18px, 0)' }, Dur.reveal)}>
           <Kicker>your profile</Kicker>
-          <Display size={wide ? 104 : 54} color={Brand.red} style={s.title}>
+          <Display size={TextSize.large} color={Brand.red} style={s.title}>
             your closet
           </Display>
           <View style={s.statRow}>
@@ -119,7 +119,7 @@ export default function PersonalProfile() {
           <View style={[s.sectionHead, wide && s.sectionHeadWide]}>
             <View style={s.sectionWords}>
               <Kicker>bought and kept</Kicker>
-              <Display size={wide ? 46 : 30} color={c.text} style={s.sectionTitle}>
+              <Display size={TextSize.medium} color={c.text} style={s.sectionTitle}>
                 what you own
               </Display>
             </View>
@@ -229,7 +229,7 @@ const makeStyles = (c: Palette) =>
     page: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', paddingBottom: 72 },
     title: { marginTop: 10 },
     statRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 12 },
-    stat: { fontFamily: Fonts.sansSemi, fontSize: 15, color: c.textDim },
+    stat: { fontFamily: Fonts.sansSemi, fontSize: TextSize.small, color: c.textDim },
 
     dash: { marginTop: 28, gap: 16 },
     dashWide: { flexDirection: 'row', alignItems: 'stretch', marginTop: 40, gap: 20 },
@@ -239,11 +239,11 @@ const makeStyles = (c: Palette) =>
     cardHover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
     cardPressed: { transform: [{ scale: 0.99 }] },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 2.4, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
     arrowGo: { transform: [{ translateX: 4 }] },
     // The count, in the logo's own face.
-    bigNumber: { fontFamily: Fonts.logo, fontSize: 76, lineHeight: 80, color: Brand.red, marginTop: 10 },
-    cardSub: { fontFamily: Fonts.sansMedium, fontSize: 13.5, lineHeight: 19, color: c.textDim, marginTop: 2 },
+    bigNumber: { fontFamily: Fonts.logo, fontSize: TextSize.large, lineHeight: 59, color: Brand.red, marginTop: 10 },
+    cardSub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 2 },
 
     section: { marginTop: 56 },
     sectionHead: { gap: 16 },
@@ -253,7 +253,7 @@ const makeStyles = (c: Palette) =>
 
     empty: { alignItems: 'center', gap: 16, marginTop: 24, paddingVertical: 52, paddingHorizontal: 24, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
     emptyMark: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-    emptyText: { fontFamily: Fonts.sansMedium, fontSize: 14.5, color: c.textDim, textAlign: 'center', lineHeight: 21, maxWidth: 460 },
+    emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 20, maxWidth: 460 },
     centre: { alignSelf: 'center' },
 
     masonry: { flexDirection: 'row', marginTop: 24 },
@@ -261,16 +261,16 @@ const makeStyles = (c: Palette) =>
     postScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
     postInfo: { position: 'absolute', left: 12, right: 12, bottom: 11, gap: 3 },
     postLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    postBrand: { flex: 1, fontFamily: Fonts.sansBold, fontSize: 12.5, color: Brand.offWhite },
+    postBrand: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite },
     postGo: { opacity: 0, transform: [{ translateX: -4 }] },
     postGoOn: { opacity: 1, transform: [{ translateX: 0 }] },
-    postNote: { fontFamily: Fonts.sansMedium, fontSize: 12, color: Brand.offWhite, opacity: 0.85, lineHeight: 16 },
+    postNote: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.85, lineHeight: 19 },
     vBadge: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite },
     bin: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
     binHover: { backgroundColor: c.accentSoft, transform: [{ scale: 1.08 }] },
     binPressed: { transform: [{ scale: 0.92 }] },
     ask: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(200,36,43,0.94)' },
-    askText: { fontFamily: Fonts.display, fontSize: 16, color: Brand.offWhite, textAlign: 'center' },
-    keep: { fontFamily: Fonts.sansBold, fontSize: 11.5, letterSpacing: 1.6, color: Brand.offWhite, textTransform: 'uppercase', paddingVertical: 4 },
+    askText: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.offWhite, textAlign: 'center' },
+    keep: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhite, textTransform: 'uppercase', paddingVertical: 4 },
     keepHover: { textDecorationLine: 'underline' },
   });
