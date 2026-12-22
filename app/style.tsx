@@ -1,21 +1,11 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { FilterChip } from '@/components/FilterChip';
-import { CheckIcon, LockIcon } from '@/components/icons/ShrooIcons';
-import { Reveal } from '@/components/motion/Reveal';
-import { Button } from '@/components/ui/Button';
-import { Display } from '@/components/ui/Display';
-import { Kicker } from '@/components/ui/Kicker';
+import { Words } from '@/components/grid/Grid';
+import { Section } from '@/components/grid/Page';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
 import { HONEST_NOTE, YOUR_SIZE_LABEL, type EverydaySizes, type YourSizeLevel } from '@/constants/fit/yourSize';
-import { web } from '@/constants/motion';
-import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
-import { useIsWideWeb } from '@/hooks/useResponsive';
-
-type Styles = ReturnType<typeof makeStyles>;
 
 const LETTERS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const UK_SIZES = ['4', '6', '8', '10', '12', '14', '16', '18', '20', '22'];
@@ -40,9 +30,6 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
  */
 export default function SizesScreen() {
   const close = useClose();
-  const { c } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  const wide = useIsWideWeb();
   const { sizes, update } = useStylePreferences();
 
   // Every change writes all five answers to their own fields, and clears the
@@ -64,33 +51,36 @@ export default function SizesScreen() {
   const shoeHalf = !!sizes.shoe && Number(sizes.shoe) % 1 !== 0;
 
   const row = (label: string, values: string[], key: keyof EverydaySizes, spoken: string) => (
-    <>
-      <Text style={s.subLabel}>{label}</Text>
+    <View>
+      <Words>{label}</Words>
       <View style={s.chips}>
         {values.map((v) => (
           <FilterChip key={v} label={v} on={sizes[key] === v} onPress={() => pick(key, v)} accessibilityLabel={`${spoken} ${v}`} />
         ))}
       </View>
-    </>
+    </View>
   );
 
   const clothes = (
-    <Section s={s} wide={wide} order={0} title="clothes" note="tap one or both. shops label sizes differently, so both help.">
+    <Section title="clothes">
+      <Words>tap one or both. shops label sizes differently, so both help.</Words>
       {row('letter size', LETTERS, 'letter', 'letter size')}
       {row('uk size', UK_SIZES, 'uk', 'uk size')}
     </Section>
   );
 
   const jeans = (
-    <Section s={s} wide={wide} order={1} title="jeans" note="waist and leg, in inches, as on the label.">
+    <Section title="jeans">
+      <Words>waist and leg, in inches, as on the label.</Words>
       {row('waist', WAISTS, 'jeansWaist', 'jeans waist')}
       {row('leg', LEGS, 'jeansLeg', 'jeans leg')}
     </Section>
   );
 
   const shoes = (
-    <Section s={s} wide={wide} order={2} title="shoes" note="uk size.">
-      <View style={[s.chips, s.gapTop]}>
+    <Section title="shoes">
+      <Words>uk size.</Words>
+      <View style={s.chips}>
         {SHOES.map((v) => (
           <FilterChip
             key={v}
@@ -102,7 +92,6 @@ export default function SizesScreen() {
         ))}
         <FilterChip
           label="+ ½"
-          toggle
           on={shoeHalf}
           onPress={() => shoeWhole && set({ shoe: shoeHalf ? shoeWhole : `${shoeWhole}.5` })}
           accessibilityLabel="half size"
@@ -111,102 +100,25 @@ export default function SizesScreen() {
     </Section>
   );
 
-  const legend = <Legend s={s} />;
-  const done = (
-    <Button label="done" onPress={close} size="lg" full={!wide} icon={(color) => <CheckIcon size={18} color={color} weight={2.4} />} accessibilityLabel="save and close" style={s.done} />
-  );
-
   return (
-    <SheetPage kicker="your profile" title="your sizes" close="done" intro="tap the sizes you usually wear. every piece then shows whether yours is in stock.">
-      <View style={s.saved}>
-        <LockIcon size={15} color={c.textDim} />
-        <Text style={s.savedText}>saved as you go, on this device.</Text>
-      </View>
-
-      {wide ? (
-        <View style={s.columns}>
-          <View style={s.aside}>{legend}</View>
-          <View style={s.main}>
-            {clothes}
-            {jeans}
-            {shoes}
-            {done}
+    <SheetPage title="your sizes" close="done" onClose={close} intro="tap the sizes you usually wear. every piece then shows whether yours is in stock. saved as you go, on this device.">
+      {clothes}
+      {jeans}
+      {shoes}
+      <Section title="what each piece says">
+        {LEGEND.map(({ level, meaning }) => (
+          <View key={level}>
+            <Words bold>{YOUR_SIZE_LABEL[level]}</Words>
+            <Words>{meaning}</Words>
           </View>
-        </View>
-      ) : (
-        <View style={s.stack}>
-          {legend}
-          {clothes}
-          {jeans}
-          {shoes}
-          {done}
-        </View>
-      )}
+        ))}
+        <Words>{HONEST_NOTE} pieces sold out in your size are hidden from the shop pages.</Words>
+      </Section>
     </SheetPage>
   );
 }
 
-/** What the words on each piece mean, and what it's worked out from. */
-function Legend({ s }: { s: Styles }) {
-  return (
-    <View style={s.guide}>
-      <Kicker>what each piece says</Kicker>
-      <View style={s.legend}>
-        {LEGEND.map(({ level, meaning }) => (
-          <View key={level} style={s.legendRow}>
-            <View style={s.legendWords}>
-              <Text style={[s.legendLabel, level === 'no' && s.legendLabelNo]}>{YOUR_SIZE_LABEL[level]}</Text>
-              <Text style={s.legendMeaning}>{meaning}</Text>
-            </View>
-          </View>
-        ))}
-      </View>
-      <View style={s.guideRule} />
-      <Text style={s.honest}>{HONEST_NOTE} pieces sold out in your size are hidden from the shop pages.</Text>
-    </View>
-  );
-}
-
-function Section({ s, wide, order, title, note, children }: { s: Styles; wide: boolean; order: number; title: string; note: string; children: ReactNode }) {
-  const { c } = useTheme();
-  return (
-    <Reveal delay={order * 70} style={[s.card, !wide && s.cardPhone]}>
-      <Display size={TextSize.medium} color={c.text}>
-        {title}
-      </Display>
-      <Text style={s.cardNote}>{note}</Text>
-      {children}
-    </Reveal>
-  );
-}
-
-const makeStyles = (c: Palette) =>
-  StyleSheet.create({
-    saved: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
-    savedText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-
-    columns: { flexDirection: 'row', alignItems: 'flex-start', gap: 32, marginTop: 44 },
-    aside: { width: 340, ...web({ position: 'sticky', top: 24 }) },
-    main: { flex: 1, minWidth: 0, gap: 20 },
-    stack: { gap: 14, marginTop: 28 },
-
-    guide: { backgroundColor: c.card, padding: 22 },
-    legend: { gap: 14, marginTop: 16 },
-    legendRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-    legendWords: { flex: 1 },
-    legendLabel: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
-    legendLabelNo: { color: c.textDim },
-    legendMeaning: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 19, color: c.textDim, marginTop: 1 },
-    guideRule: { height: 1.5, backgroundColor: Brand.red, marginTop: 18, marginBottom: 14 },
-    honest: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textFaint },
-
-    card: { backgroundColor: c.card, padding: 28 },
-    cardPhone: { padding: 18 },
-    cardNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 6, maxWidth: 560 },
-
-    subLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 22, marginBottom: 10 },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-    gapTop: { marginTop: 18 },
-
-    done: { marginTop: 12 },
-  });
+const s = StyleSheet.create({
+  // The words start on the column's edge and each stands in its own cell.
+  chips: { flexDirection: 'row', flexWrap: 'wrap' },
+});

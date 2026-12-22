@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { CheckIcon } from '@/components/icons/ShrooIcons';
+import { Section } from '@/components/grid/Page';
 import { Button } from '@/components/ui/Button';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
 import { TextField } from '@/components/ui/TextField';
@@ -31,11 +31,9 @@ export default function ProfileEditScreen() {
 
   return (
     <SheetPage
-      kicker="your profile"
       title="edit profile"
-      width={760}
       intro="shown on your picks preview. public profiles aren’t live yet, so this stays on your device, it isn’t published anywhere.">
-      <View style={s.card}>
+      <Section title="about you">
         <TextField
           label="handle"
           labelId="lbl-h"
@@ -53,14 +51,13 @@ export default function ProfileEditScreen() {
         />
         <TextField label="name" labelId="lbl-n" value={n} onChangeText={setN} returnKeyType="next" accessibilityLabel="name" />
         <TextField label="bio" labelId="lbl-b" tall value={b} onChangeText={setB} maxLength={140} accessibilityLabel="bio" hint={`${b.length} of 140`} />
-        <Button label="save" onPress={save} size="lg" icon={(color) => <CheckIcon size={18} color={color} weight={2.4} />} />
-      </View>
+        <Button label="save" onPress={save} size="lg" full />
+      </Section>
     </SheetPage>
   );
 }
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { gap: 24, marginTop: 32, backgroundColor: c.card, padding: 24 },
     at: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
   });

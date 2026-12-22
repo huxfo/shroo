@@ -1,58 +1,33 @@
 import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ChevronIcon } from '@/components/icons/ShrooIcons';
-import { Dur, Ease, enter, transition, web } from '@/constants/motion';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { Words } from '@/components/grid/Grid';
+import { web } from '@/constants/motion';
+import type { Palette } from '@/constants/theme';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 
-/**
- * A titled section that folds away — the product page's "details",
- * "specifications" and the like. The whole row is the button; the chevron
- * turns over and the contents ease in beneath it. One rule above each, so a
- * stack of them reads as a tidy list.
- *
- * `question` sets the title as a sentence rather than a small capital label
- * — for the questions page, where the title is something to read, not scan.
- */
-export function Accordion({ title, defaultOpen = false, question = false, children }: { title: string; defaultOpen?: boolean; question?: boolean; children: ReactNode }) {
-  const { c } = useTheme();
+/** A question that opens onto its answer. The whole row is the button, and a thin rule stands above each but the first, which hangs from its section's own. */
+export function Accordion({ title, defaultOpen = false, first = false, children }: { title: string; defaultOpen?: boolean; first?: boolean; children: ReactNode }) {
   const s = useThemedStyles(makeStyles);
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <View style={s.section}>
-      <Pressable
-        onPress={() => setOpen((o) => !o)}
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        accessibilityLabel={title}
-        style={[s.head, question && s.headQuestion]}>
+    <View style={[s.item, first && s.first]}>
+      <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={title} style={s.head}>
         {({ hovered }) => (
-          <>
-            <Text style={[s.title, question && s.titleQuestion, transition('color', Dur.base), (hovered || open) && s.titleOn]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {title}
-            </Text>
-            <View style={[s.chevron, transition('transform, background-color', Dur.base, Ease.out), open && s.chevronOpen, hovered && s.chevronHover]}>
-              <ChevronIcon size={17} color={hovered ? Brand.offWhite : open ? Brand.red : c.text} weight={2} />
-            </View>
-          </>
+          <Words bold={open} red={hovered}>
+            {title}
+          </Words>
         )}
       </Pressable>
-      {open && <View style={[s.body, enter({ opacity: 0, transform: 'translate3d(0, -6px, 0)' }, Dur.base)]}>{children}</View>}
+      {open && <View style={s.body}>{children}</View>}
     </View>
   );
 }
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    section: { borderTopWidth: 1, borderTopColor: c.lineStrong },
-    head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 58, ...web({ cursor: 'pointer' }) },
-    title: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
-    headQuestion: { minHeight: 68, paddingVertical: 14 },
-    titleQuestion: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 19, textTransform: 'none' },
-    titleOn: { color: Brand.red },
-    chevron: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
-    chevronOpen: { transform: [{ rotate: '180deg' }] },
-    chevronHover: { backgroundColor: Brand.red },
+    item: { borderTopWidth: 1, borderTopColor: c.text },
+    first: { borderTopWidth: 0, marginTop: -12 },
+    head: { minHeight: 44, paddingVertical: 12, justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     body: { paddingBottom: 20 },
   });

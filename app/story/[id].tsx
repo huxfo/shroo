@@ -4,7 +4,7 @@ import { useEffect, useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ErrorScreen } from '@/components/ErrorScreen';
-import { ArrowIcon, ExternalIcon } from '@/components/icons/ShrooIcons';
+import { ArrowIcon } from '@/components/icons/ShrooIcons';
 import { HoverZoom } from '@/components/motion/HoverZoom';
 import { Reveal } from '@/components/motion/Reveal';
 import { Shade } from '@/components/motion/Shade';
@@ -150,7 +150,6 @@ export default function StoryPage() {
               onPress={read}
               size="lg"
               full={!wide}
-              trailing={(color) => <ExternalIcon size={18} color={color} weight={2.2} />}
               role="link"
               accessibilityHint="opens the publisher’s own site"
               style={story.excerpt ? s.readGap : undefined}

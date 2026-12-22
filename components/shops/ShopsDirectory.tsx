@@ -1,76 +1,89 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { ArrowIcon } from '@/components/icons/ShrooIcons';
-import { Reveal } from '@/components/motion/Reveal';
+import { Col, LINE, Row, WordLink, Words } from '@/components/grid/Grid';
+import { PageHead, Section, Sections } from '@/components/grid/Page';
 import { SiteFooter } from '@/components/SiteFooter';
-import { Display } from '@/components/ui/Display';
-import { Kicker } from '@/components/ui/Kicker';
-import { headingLevel } from '@/constants/a11y';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
 import { profileFor } from '@/constants/shopProfiles';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
+import type { Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 
+type Shop = { id: string; name: string; city?: string; blurb: string };
+
 /**
- * Every shop on Shroo, Manchester first. The shops are the point of Shroo, so
- * they get a page of their own rather than a line in the footer.
+ * Every shop on Shroo, Manchester first, set like a timetable: the name, what
+ * it is, where it is, a thin rule between one and the next.
  */
 export function ShopsDirectory() {
   const s = useThemedStyles(makeStyles);
   const wide = useIsWideWeb();
   const router = useRouter();
-  const shops = SHOPIFY_STORES.map((st) => ({ id: st.retailerId, name: st.brand, ...profileFor(st.retailerId) }));
+  const shops: Shop[] = SHOPIFY_STORES.map((st) => ({ id: st.retailerId, name: st.brand, ...profileFor(st.retailerId) }));
   const groups = [
-    { title: 'from manchester', items: shops.filter((x) => x.city === 'Manchester') },
+    { title: 'from Manchester', items: shops.filter((x) => x.city === 'Manchester') },
     { title: 'from around the UK', items: shops.filter((x) => x.city !== 'Manchester') },
   ].filter((g) => g.items.length);
+  const name = (shop: Shop) => (
+    <WordLink bold onPress={() => router.push({ pathname: '/shops/[id]', params: { id: shop.id } })} label={`${shop.name}${shop.city ? `, ${shop.city}` : ''}`}>
+      {shop.name}
+    </WordLink>
+  );
+  const heading = (title: string) => (
+    <Words bold header={2}>
+      {title}
+    </Words>
+  );
 
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
-      <View style={[s.page, { paddingHorizontal: wide ? 48 : 20, paddingTop: wide ? 56 : 28 }]}>
-        <Kicker>the shops</Kicker>
-        <Display size={TextSize.large} color={Brand.red} style={s.title}>
-          who’s on shroo
-        </Display>
-        <Text style={[s.intro, wide && s.introWide]}>
-          {`${shops.length} independent UK shops, Manchester first. tap one to see its pieces, then buy straight from the shop.`}
-        </Text>
-
+      <PageHead title="who’s on shroo" intro={`${shops.length} independent UK shops, Manchester first. tap one to see its pieces, then buy straight from the shop.`} />
+      <Sections>
         {groups.map((g) => (
-          <View key={g.title} style={s.group}>
-            <Text style={s.groupTitle} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {g.title}
-            </Text>
-            <View style={[s.grid, wide && s.gridWide]}>
-              {g.items.map((shop) => (
-                <Reveal key={shop.id} style={[s.cell, wide && s.cellWide]}>
-                  <Pressable
-                    onPress={() => router.push({ pathname: '/shops/[id]', params: { id: shop.id } })}
-                    accessibilityRole="link"
-                    accessibilityLabel={`${shop.name}${shop.city ? `, ${shop.city}` : ''}`}
-                    style={s.card}>
-                    <Text style={s.city} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                      {shop.city ?? 'UK'}
-                    </Text>
-                    <Text style={s.name}>{shop.name}</Text>
-                    <Text style={s.blurb}>{shop.blurb}</Text>
-                    <View style={s.more}>
-                      <Text style={s.moreText}>see the shop</Text>
-                      <ArrowIcon size={14} color={Brand.red} />
+          <View key={g.title}>
+            {!wide && (
+              <Row style={s.phoneHead}>
+                <Col rule>{heading(g.title)}</Col>
+              </Row>
+            )}
+            {g.items.map((shop, i) =>
+              wide ? (
+                <Row key={shop.id}>
+                  <Col rule={i === 0}>{i === 0 && heading(g.title)}</Col>
+                  <Col span={2} rule={i ? 'thin' : true} style={s.line}>
+                    {name(shop)}
+                  </Col>
+                  <Col span={2} rule={i ? 'thin' : true} style={s.line}>
+                    <Words>{shop.blurb}</Words>
+                  </Col>
+                  <Col rule={i ? 'thin' : true} style={s.line}>
+                    <Words>{shop.city ?? 'UK'}</Words>
+                  </Col>
+                </Row>
+              ) : (
+                <Row key={shop.id}>
+                  <Col rule="thin" style={s.line}>
+                    <View style={s.phoneName}>
+                      {name(shop)}
+                      <Words>{shop.city ?? 'UK'}</Words>
                     </View>
-                  </Pressable>
-                </Reveal>
-              ))}
-            </View>
+                    <Words>{shop.blurb}</Words>
+                  </Col>
+                </Row>
+              ),
+            )}
           </View>
         ))}
-
-        <Text style={s.note}>
-          run an independent UK clothing shop and want to be on shroo? email contact@shroo.uk. there’s no charge to be listed.
-        </Text>
-      </View>
+        <Section title="run a shop?">
+          <View>
+            <Words>independent UK clothing shops can be on shroo. there’s no charge to be listed.</Words>
+            <WordLink bold onPress={() => router.push('/list-your-shop')}>
+              list your shop
+            </WordLink>
+          </View>
+        </Section>
+      </Sections>
       <SiteFooter />
     </ScrollView>
   );
@@ -80,21 +93,7 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
     scroll: { flexGrow: 1 },
-    page: { width: '100%', maxWidth: 1240, alignSelf: 'center', paddingBottom: 72 },
-    title: { marginTop: 6 },
-    intro: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.text, marginTop: 14, maxWidth: 640 },
-    introWide: { fontSize: TextSize.small, lineHeight: 21 },
-    group: { marginTop: 44 },
-    groupTitle: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 14 },
-    grid: { gap: 14 },
-    gridWide: { flexDirection: 'row', flexWrap: 'wrap' },
-    cell: { width: '100%' },
-    cellWide: { width: '32%', minWidth: 260, flexGrow: 1 },
-    card: { backgroundColor: c.card, padding: 20, minHeight: 170, borderWidth: 1, borderColor: c.line },
-    city: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
-    name: { fontFamily: Fonts.sansBold, fontSize: TextSize.medium, color: c.text, marginTop: 6 },
-    blurb: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 8, flexGrow: 1 },
-    more: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 14 },
-    moreText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
-    note: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 44, maxWidth: 640 },
+    line: { paddingBottom: LINE },
+    phoneHead: { marginBottom: LINE },
+    phoneName: { flexDirection: 'row', justifyContent: 'space-between', gap: LINE },
   });

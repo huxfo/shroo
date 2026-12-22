@@ -8,36 +8,6 @@ import { useIsWideWeb } from '@/hooks/useResponsive';
 
 type SiteLink = { label: string; href: Href };
 
-/** The housekeeping pages, in the groups their own frame lists them in (`components/web/InfoShell.tsx`). */
-export const SITE_SECTIONS: { title: string; links: SiteLink[] }[] = [
-  {
-    title: 'shroo',
-    links: [
-      { label: 'the shops', href: '/shops' },
-      { label: 'about', href: '/about' },
-      { label: 'how it works', href: '/how-it-works' },
-      { label: 'contact', href: '/contact' },
-      { label: 'get the emails', href: '/join' },
-      { label: 'list your shop', href: '/list-your-shop' },
-    ],
-  },
-  {
-    title: 'help',
-    links: [
-      { label: 'faqs', href: '/faq' },
-      { label: 'sizing help', href: '/style' },
-    ],
-  },
-  {
-    title: 'legal',
-    links: [
-      { label: 'privacy & confidentiality', href: '/privacy' },
-      { label: 'terms of use', href: '/terms' },
-      { label: 'cookies', href: '/cookies' },
-    ],
-  },
-];
-
 /** The footer's four columns: Shroo, the shops, you, the small print. */
 const COLUMNS: SiteLink[][] = [
   [

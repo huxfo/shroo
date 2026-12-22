@@ -25,7 +25,7 @@ const LOGO_ASPECT = 1165 / 321;
 /** How far down the page the red field ends (the header turns white there). */
 export const heroHeight = (width: number, wide: boolean) => (wide ? FIELD.wide : FIELD.phone) + (width - GUTTER * 2) / LOGO_ASPECT + GUTTER;
 
-/** How many pieces "just in" shows: a row of the grid beside its name. */
+/** How many pieces "just in" shows: one large, four small. */
 export const JUST_IN = 5;
 
 const SHOPS = SHOPIFY_STORES.map((st) => ({ id: st.retailerId, name: st.brand })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
@@ -68,9 +68,9 @@ export function RedHome({
   const s = useThemedStyles(makeStyles);
   const gap = { marginTop: sectionGap(wide) };
   const everything = <WordLink onPress={() => router.push('/shop/all')}>shop everything</WordLink>;
-  const tile = (i: number) =>
+  const tile = (i: number, large = false) =>
     fresh[i] ? (
-      <SearchTile item={fresh[i]} saved={savedIds.has(fresh[i].id)} onPress={() => onOpen(fresh[i].id)} onToggleSave={() => onSave(fresh[i])} />
+      <SearchTile item={fresh[i]} large={large} saved={savedIds.has(fresh[i].id)} onPress={() => onOpen(fresh[i].id)} onToggleSave={() => onSave(fresh[i])} />
     ) : (
       <View style={s.blank} />
     );
@@ -92,7 +92,9 @@ export function RedHome({
 
       <Pressable onPress={() => onOpen(cover.id)} accessibilityRole="link" accessibilityLabel={`${cover.title}, ${cover.brand}${cover.price ? `, ${cover.price}` : ''}`}>
         <Image source={{ uri: shopifySized(cover.image, wide ? 2400 : 1100) }} style={[s.cover, wide && s.coverWide]} contentFit="cover" contentPosition={{ left: '50%', top: '14%' }} priority="high" accessibilityLabel={cover.alt} alt={cover.alt} />
+        {/* On a wide page the words stand in the last column, under nothing else: the photo keeps the rest. */}
         <Row style={s.caption}>
+          {wide && <Col span={5} />}
           <Col>
             <Words bold>{tidyName(cover.title)}</Words>
             <Words>{cover.price ? `${cover.brand}, ${tidyPrice(cover.price)}` : cover.brand}</Words>
@@ -140,18 +142,28 @@ export function RedHome({
         ) : (
           <View accessibilityLabel={state === 'loading' ? 'loading the catalogue' : undefined} accessibilityRole={state === 'loading' ? 'progressbar' : undefined}>
             {wide ? (
+              // One piece at half the page and four small ones, a column of white between them:
+              // the first pair hangs from the rule, the second stands on the big one's foot.
               <Row>
-                <Col rule>
-                  <Words bold header={2}>
-                    just in
-                  </Words>
-                  {everything}
+                <Col span={3} rule>
+                  {tile(0, true)}
                 </Col>
-                {[0, 1, 2, 3, 4].map((i) => (
-                  <Col key={i} rule>
-                    {tile(i)}
-                  </Col>
-                ))}
+                <Col rule style={s.apart}>
+                  <View>
+                    <Words bold header={2}>
+                      just in
+                    </Words>
+                    {everything}
+                  </View>
+                </Col>
+                <Col span={2} rule style={[s.apart, s.pieces]}>
+                  {[1, 3].map((i) => (
+                    <Row key={i} flush>
+                      <Col>{tile(i)}</Col>
+                      <Col>{tile(i + 1)}</Col>
+                    </Row>
+                  ))}
+                </Col>
               </Row>
             ) : (
               <View style={s.pieces}>
@@ -294,6 +306,7 @@ const makeStyles = (c: Palette) =>
     coverWide: { aspectRatio: 1440 / 900 },
     caption: { paddingTop: 10 },
 
+    apart: { justifyContent: 'space-between' },
     stack: { gap: ROW_GAP },
     pieces: { gap: ROW_GAP },
     phoneHead: { marginBottom: -GUTTER },

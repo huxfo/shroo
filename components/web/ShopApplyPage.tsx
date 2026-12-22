@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon } from '@/components/icons/ShrooIcons';
 import { FilterChip } from '@/components/FilterChip';
+import { Words } from '@/components/grid/Grid';
 import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
@@ -69,20 +69,17 @@ export function ShopApplyPage() {
       </InfoSection>
 
       {status === 'done' ? (
-        <View ref={doneRef} style={[s.card, s.done]} accessible accessibilityRole="text" accessibilityLabel="thanks, your application is in. we'll be in touch within a few days.">
-          <View style={s.tick}>
-            <CheckIcon size={20} color={Brand.offWhite} weight={2.6} />
-          </View>
-          <View style={s.doneBody}>
-            <Text style={s.doneTitle}>thanks, {f.shopName.trim() || 'your shop'} is in the queue.</Text>
-            <Text style={s.doneText}>
+        <InfoSection title="application sent">
+          <View ref={doneRef} accessible accessibilityRole="text" accessibilityLabel="thanks, your application is in. we'll be in touch within a few days.">
+            <Words bold>thanks, {f.shopName.trim() || 'your shop'} is in the queue.</Words>
+            <Words>
               we’ll email {f.email.trim()} within a few days. anything to add in the meantime? write to {CONTACT_EMAIL}.
-            </Text>
+            </Words>
           </View>
-        </View>
+        </InfoSection>
       ) : (
-        <View style={s.card}>
-          <Text style={s.cardTitle}>about your shop</Text>
+        <>
+        <InfoSection title="about your shop">
           <View style={s.row}>
             <TextField style={s.half} label="shop name" value={f.shopName} onChangeText={set('shopName')} autoComplete="organization" error={fieldError('shopName')} accessibilityLabel="shop name" />
             <TextField style={s.half} label="website" value={f.website} onChangeText={set('website')} placeholder="yourshop.co.uk" autoCapitalize="none" autoCorrect={false} keyboardType="url" autoComplete="url" error={fieldError('website')} accessibilityLabel="website" />
@@ -105,7 +102,7 @@ export function ShopApplyPage() {
           </Choice>
           <Choice label="sizes you stock (pick any)">
             {SIZE_OPTIONS.map((o) => (
-              <FilterChip key={o} label={o} on={sizes.includes(o)} onPress={() => toggleSize(o)} toggle accessibilityLabel={`sizes: ${o}`} />
+              <FilterChip key={o} label={o} on={sizes.includes(o)} onPress={() => toggleSize(o)} accessibilityLabel={`sizes: ${o}`} />
             ))}
           </Choice>
           <Choice label="do you have a physical shop people can visit?">
@@ -114,7 +111,9 @@ export function ShopApplyPage() {
             ))}
           </Choice>
 
-          <Text style={[s.cardTitle, s.gapTop]}>about you</Text>
+        </InfoSection>
+
+        <InfoSection title="about you">
           <View style={s.row}>
             <TextField style={s.half} label="your name" value={f.contactName} onChangeText={set('contactName')} autoComplete="name" textContentType="name" error={fieldError('contactName')} accessibilityLabel="your name" />
             <TextField style={s.half} label="email" value={f.email} onChangeText={set('email')} placeholder="you@yourshop.co.uk" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" error={fieldError('email')} accessibilityLabel="email address" />
@@ -122,7 +121,7 @@ export function ShopApplyPage() {
           <TextField label="anything else? (optional)" value={f.notes} onChangeText={set('notes')} tall accessibilityLabel="anything else, optional" />
 
           <ConsentBox label={SHOP_LISTING_CONSENT} checked={listingConsent} onChange={setListingConsent} error={fieldError('listingConsent')} />
-          <Text style={s.fine}>{SHOP_CONTACT_CONSENT} we’ll only use your details for your application and listing. <InfoLink href="/privacy">our privacy notice</InfoLink> has the rest.</Text>
+          <Words>{SHOP_CONTACT_CONSENT} we’ll only use your details for your application and listing. <InfoLink href="/privacy">our privacy notice</InfoLink> has the rest.</Words>
           <Honeypot value={trap} onChange={setTrap} />
           {/* Shown by the button too, since the field it's about may be scrolled out of sight on a phone. */}
           {!!error && (
@@ -130,8 +129,9 @@ export function ShopApplyPage() {
               {error.text}
             </Text>
           )}
-          <Button label={status === 'busy' ? 'sending…' : 'send application'} onPress={submit} disabled={status === 'busy'} size="lg" arrow />
-        </View>
+          <Button label={status === 'busy' ? 'sending…' : 'send application'} onPress={submit} disabled={status === 'busy'} size="lg" full />
+        </InfoSection>
+        </>
       )}
 
       <InfoSection title="rather talk first?">
@@ -147,26 +147,16 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
   const s = useThemedStyles(makeStyles);
   return (
     <View role="group" aria-label={label}>
-      <Text style={s.choiceLabel}>{label}</Text>
+      <Words>{label}</Words>
       <View style={s.chips}>{children}</View>
     </View>
   );
 }
 
-const makeStyles = (c: Palette) =>
+const makeStyles = (_: Palette) =>
   StyleSheet.create({
-    card: { gap: 18, backgroundColor: c.card, padding: 24, marginTop: 8, marginBottom: 32 },
-    cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    gapTop: { marginTop: 10 },
-    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-    half: { flex: 1, minWidth: 220 },
-    choiceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 10 },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 },
+    half: { flex: 1, minWidth: 160 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap' },
     error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.red },
-    done: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-    doneBody: { flex: 1, gap: 6 },
-    tick: { width: 40, height: 40, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    doneTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    doneText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
   });

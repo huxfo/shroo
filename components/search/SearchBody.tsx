@@ -1,20 +1,20 @@
 import { useRouter } from 'expo-router';
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { ArrowIcon, BagIcon, ChevronIcon, ClockIcon, CloseIcon, GridIcon, PlusIcon, SearchIcon, TuneIcon } from '@/components/icons/ShrooIcons';
+import { Col, Row, WordLink, Words } from '@/components/grid/Grid';
 import { ProductImage } from '@/components/ProductImage';
-import { Button } from '@/components/ui/Button';
+import { PHOTO_ASPECT } from '@/components/SearchTile';
 import { listRetailers, searchProducts, type Product } from '@/constants/catalog';
-import { Dur, Ease, enter, stagger, transition, web } from '@/constants/motion';
+import { web } from '@/constants/motion';
 import { KINDS, TRENDING_SEARCHES } from '@/constants/shopping';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
+import { tidyName } from '@/constants/tidy';
 import { useSearch } from '@/contexts/SearchContext';
 import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { headingLevel } from '@/constants/a11y';
 
 /**
  * Search, start to finish — the big field and everything under it. Shared by
@@ -99,10 +99,87 @@ export function SearchBody({
     action();
   };
 
+  const heading = (words: string) => (
+    <Words bold header={2} style={!wide && s.heading}>
+      {words}
+    </Words>
+  );
+  const kinds = (d: 'women' | 'men') => (
+    <>
+      <WordLink bold tall={!wide} onPress={go(() => router.push(d === 'women' ? '/shop/women' : '/shop/men'))} label={`all ${d}`}>
+        {d}
+      </WordLink>
+      {wide &&
+        KINDS.filter((k) => k.departments.includes(d)).map((k) => (
+          <WordLink key={k.key} label={`${d}’s ${k.label}`} onPress={go(() => router.push({ pathname: d === 'women' ? '/shop/women' : '/shop/men', params: { kind: k.key } }))}>
+            {k.label}
+          </WordLink>
+        ))}
+    </>
+  );
+  const trending = TRENDING_SEARCHES.slice(0, wide ? undefined : 4).map((t) => (
+    <WordLink key={t} role="button" tall={!wide} onPress={() => run(t)} label={`search for ${t}`}>
+      {t}
+    </WordLink>
+  ));
+  const recents = recent.slice(0, 5).map((r) => (
+    <WordLink key={`${r.query}|${r.descriptors.join(',')}`} role="button" tall={!wide} onPress={() => run(r.query, r.descriptors)} label={`search again for ${r.query}`}>
+      {[r.query.toLowerCase(), ...r.descriptors].join(', ')}
+    </WordLink>
+  ));
+  const forget = (
+    <WordLink role="button" tall={!wide} onPress={clearRecent} label="clear recent searches">
+      clear these
+    </WordLink>
+  );
+  const matches = (
+    <>
+      <WordLink role="button" bold tall={!wide} onPress={() => run(draft, tags)} label={`search every shop for ${draft.trim()}`}>
+        {`search every shop for “${draft.trim()}”`}
+      </WordLink>
+      {sections.map((sec) => (
+        <WordLink key={sec.key} tall={!wide} onPress={go(() => router.push({ pathname: sec.department === 'women' ? '/shop/women' : '/shop/men', params: { kind: sec.kind } }))}>
+          {sec.label}
+        </WordLink>
+      ))}
+      {shops.map((r) => (
+        <WordLink key={r.id} role="button" tall={!wide} onPress={() => run(r.name)} label={`everything from ${r.name}`}>
+          {r.name}
+        </WordLink>
+      ))}
+    </>
+  );
+  const across = wide ? 4 : 2;
+  const found = pieces.slice(0, 4);
+  const answers = (
+    <View style={s.answers}>
+      {heading(found.length > 0 ? 'pieces' : ready ? 'no pieces match that yet, try fewer words' : 'loading the shops…')}
+      {Array.from({ length: Math.ceil(found.length / across) }, (_, r) => (
+        <Row key={r} flush>
+          {Array.from({ length: across }, (_unused, i) => {
+            const p = found[r * across + i];
+            return (
+              <Col key={p?.id ?? i}>
+                {p && (
+                  <Pressable onPress={go(() => router.push({ pathname: '/listing/[id]', params: { id: p.id } }))} accessibilityRole="link" accessibilityLabel={`${p.title}, ${p.brand}`} style={web({ cursor: 'pointer' })}>
+                    <ProductImage listing={p} style={s.photo} iconSize={18} recyclingKey={p.id} />
+                    <Words bold lines={1} style={s.under}>
+                      {tidyName(p.title)}
+                    </Words>
+                    <Words lines={1}>{p.brand}</Words>
+                  </Pressable>
+                )}
+              </Col>
+            );
+          })}
+        </Row>
+      ))}
+    </View>
+  );
+
   return (
     <View style={s.body}>
-      <View style={[s.fieldRow, wide && s.fieldRowWide]}>
-        <SearchIcon size={wide ? 38 : 28} color={Brand.red} />
+      <View style={[s.field, wide && s.fieldWide]}>
         <TextInput
           style={[s.input, wide && s.inputWide]}
           value={draft}
@@ -119,300 +196,124 @@ export function SearchBody({
           }}
           accessibilityLabel="what are you looking for"
         />
-        {draft.length > 0 && (
-          <Pressable
-            style={({ hovered }) => [s.clear, hovered && s.clearHover]}
-            hitSlop={8}
-            onPress={() => setDraft('')}
-            accessibilityRole="button"
-            accessibilityLabel="clear the search field">
-            <Text style={s.clearText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <View style={s.fieldWords}>
+          {draft.length > 0 && (
+            <WordLink role="button" bold on onPress={() => run(draft, tags)} label={`search all ${retailerCount} shops at once`}>
+              search
+            </WordLink>
+          )}
+          {draft.length > 0 && (
+            <WordLink role="button" onPress={() => setDraft('')} label="clear the search field">
               clear
-            </Text>
-          </Pressable>
-        )}
-        <Pressable
-          style={({ hovered }) => [s.close, hovered && s.closeHover]}
-          hitSlop={8}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="close search">
-          <CloseIcon size={20} color={c.text} weight={2.2} />
-        </Pressable>
+            </WordLink>
+          )}
+          <WordLink role="button" onPress={onClose} label="close search">
+            close
+          </WordLink>
+        </View>
       </View>
-      {/* The red rule draws itself in under the field as the panel opens. */}
-      <View style={s.rule} />
 
       {showDetails && (
         <View style={s.details}>
-          <View style={s.tagRow}>
-            <TextInput
-              style={s.tagInput}
-              value={tagDraft}
-              onChangeText={setTagDraft}
-              placeholder="add a detail, like cropped, size m, linen"
-              placeholderTextColor={c.textFaint}
-              autoCapitalize="none"
-              returnKeyType="done"
-              onSubmitEditing={addTag}
-              accessibilityLabel="add a detail to narrow the search"
-            />
-            <Pressable style={s.tagAdd} onPress={addTag} accessibilityRole="button" accessibilityLabel="add detail">
-              <PlusIcon size={20} color={c.onPrimary} weight={2.4} />
-            </Pressable>
-          </View>
-          {tags.length > 0 && (
-            <View style={s.chips}>
-              {tags.map((t) => (
-                <Pressable
-                  key={t}
-                  style={({ hovered }) => [s.tag, hovered && s.tagHover]}
-                  onPress={() => setTags(tags.filter((x) => x !== t))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`remove detail ${t}`}>
-                  <Text style={s.tagText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                    {t}
-                  </Text>
-                  <CloseIcon size={13} color={Brand.red} weight={2.4} />
-                </Pressable>
-              ))}
-            </View>
+          <TextInput
+            style={s.tagInput}
+            value={tagDraft}
+            onChangeText={setTagDraft}
+            placeholder="add a detail, like cropped, size m, linen"
+            placeholderTextColor={c.textFaint}
+            autoCapitalize="none"
+            returnKeyType="done"
+            onSubmitEditing={addTag}
+            accessibilityLabel="add a detail to narrow the search"
+          />
+          {tagDraft.trim().length > 0 && (
+            <WordLink role="button" bold onPress={addTag} label="add detail">
+              add
+            </WordLink>
           )}
+          {tags.map((t) => (
+            <WordLink key={t} role="button" bold on onPress={() => setTags(tags.filter((x) => x !== t))} label={`remove detail ${t}`}>
+              {t}
+            </WordLink>
+          ))}
         </View>
       )}
 
-      <ScrollView style={s.scroll} contentContainerStyle={s.scrollContent} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView style={s.scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {typing ? (
-          <View style={[s.columns, wide && s.columnsWide]} key="typing">
-            <View style={[s.column, wide && s.columnWide, wide && s.columnNarrow]}>
-              <Row
-                icon={(color) => <SearchIcon size={18} color={color} weight={2.2} />}
-                label={`search every shop for “${draft.trim()}”`}
-                strong
-                onPress={() => run(draft, tags)}
-                accessibilityLabel={`search every shop for ${draft.trim()}`}
-              />
-              {sections.length > 0 && <Heading>sections</Heading>}
-              {sections.map((sec) => (
-                <Row
-                  key={sec.key}
-                  icon={(color) => <GridIcon size={18} color={color} />}
-                  label={sec.label}
-                  onPress={go(() => router.push({ pathname: sec.department === 'women' ? '/shop/women' : '/shop/men', params: { kind: sec.kind } }))}
-                />
-              ))}
-              {shops.length > 0 && <Heading>shops</Heading>}
-              {shops.map((r) => (
-                <Row key={r.id} icon={(color) => <BagIcon size={18} color={color} />} label={r.name.toLowerCase()} onPress={() => run(r.name)} accessibilityLabel={`everything from ${r.name}`} />
-              ))}
+          wide ? (
+            <Row flush>
+              <Col span={2} rule>
+                {matches}
+              </Col>
+              <Col span={4} rule>
+                {answers}
+              </Col>
+            </Row>
+          ) : (
+            <View style={s.stack}>
+              <Row flush>
+                <Col rule>{matches}</Col>
+              </Row>
+              <Row flush>
+                <Col rule>{answers}</Col>
+              </Row>
             </View>
-            <View style={[s.column, wide && s.columnWide]}>
-              <Heading>{pieces.length > 0 ? 'pieces' : ready ? 'no pieces match that yet, try fewer words' : 'loading the shops…'}</Heading>
-              <View style={s.pieces}>
-                {pieces.map((p, i) => (
-                  <Pressable
-                    key={p.id}
-                    style={({ hovered }) => [s.piece, wide && s.pieceWide, enter({ opacity: 0, transform: 'translateY(8px)' }, Dur.base, stagger(i, 35)), hovered && s.pieceHover]}
-                    onPress={go(() => router.push({ pathname: '/listing/[id]', params: { id: p.id } }))}
-                    accessibilityRole="link"
-                    accessibilityLabel={`${p.title}, ${p.brand}`}>
-                    <ProductImage listing={p} style={s.pieceImage} radius={8} iconSize={18} recyclingKey={p.id} />
-                    <View style={s.pieceText}>
-                      <Text style={s.pieceBrand} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                        {p.brand}
-                      </Text>
-                      <Text style={s.pieceTitle} numberOfLines={2}>
-                        {p.title.toLowerCase()}
-                      </Text>
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          </View>
-        ) : (
-          <View style={[s.columns, wide && s.columnsWide]} key="idle">
-            <View style={[s.column, wide && s.columnWide, wide && s.columnNarrow]}>
-              {recent.length > 0 && (
-                <>
-                  <View style={s.headingRow}>
-                    <Heading>recent</Heading>
-                    <Pressable onPress={clearRecent} hitSlop={8} accessibilityRole="button" accessibilityLabel="clear recent searches">
-                      {({ hovered }) => (
-                        <Text style={[s.headingLink, hovered && s.headingLinkHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                          clear
-                        </Text>
-                      )}
-                    </Pressable>
-                  </View>
-                  {recent.slice(0, 5).map((r) => (
-                    <Row
-                      key={`${r.query}|${r.descriptors.join(',')}`}
-                      icon={(color) => <ClockIcon size={18} color={color} />}
-                      label={r.query.toLowerCase()}
-                      note={r.descriptors.join(' · ')}
-                      onPress={() => run(r.query, r.descriptors)}
-                      accessibilityLabel={`search again for ${r.query}`}
-                    />
-                  ))}
-                </>
-              )}
-              <Heading>trending</Heading>
-              {TRENDING_SEARCHES.slice(0, wide ? undefined : 4).map((t, i) => (
-                <Pressable
-                  key={t}
-                  style={({ hovered }) => [s.trend, enter({ opacity: 0, transform: 'translateX(-10px)' }, Dur.slow, stagger(i, 45)), hovered && s.rowHover]}
-                  onPress={() => run(t)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`search for ${t}`}>
-                  {({ hovered }) => (
-                    <>
-                      <Text style={s.trendNum} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                        {String(i + 1).padStart(2, '0')}
-                      </Text>
-                      <Text style={[s.trendText, wide && s.trendTextWide, hovered && s.trendTextHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                        {t}
-                      </Text>
-                      <View style={[s.arrow, hovered && s.arrowOn]}>
-                        <ArrowIcon size={18} color={Brand.red} weight={2.2} />
-                      </View>
-                    </>
-                  )}
-                </Pressable>
-              ))}
-            </View>
-            {/* A phone gets three plain doors into the shop instead of two
-                clouds of category chips and the sizes prompt. */}
-            {!wide ? (
-              <View style={s.column}>
-                <Heading>shop</Heading>
-                <View style={s.chips}>
-                  <Jump label="women" strong onPress={go(() => router.push('/shop/women'))} />
-                  <Jump label="men" strong onPress={go(() => router.push('/shop/men'))} />
-                  <Jump label="everything" strong onPress={go(() => router.push('/shop/all'))} />
-                </View>
-              </View>
+          )
+        ) : wide ? (
+          <Row flush>
+            <Col rule>
+              {heading('trending')}
+              {trending}
+            </Col>
+            {recent.length > 0 ? (
+              <Col rule>
+                {heading('recent')}
+                {recents}
+                {forget}
+              </Col>
             ) : (
-            <View style={[s.column, wide && s.columnWide]}>
-              {(['women', 'men'] as const).map((d) => (
-                <View key={d}>
-                  <Heading>{`jump to ${d}`}</Heading>
-                  <View style={s.chips}>
-                    <Jump label={`all ${d}`} strong onPress={go(() => router.push(d === 'women' ? '/shop/women' : '/shop/men'))} />
-                    {KINDS.filter((k) => k.departments.includes(d))
-                      .slice(0, 9)
-                      .map((k) => (
-                        <Jump
-                          key={k.key}
-                          label={k.label}
-                          accessibilityLabel={`${d}’s ${k.label}`}
-                          onPress={go(() => router.push({ pathname: d === 'women' ? '/shop/women' : '/shop/men', params: { kind: k.key } }))}
-                        />
-                      ))}
-                  </View>
-                </View>
-              ))}
-              <Pressable
-                style={({ hovered }) => [s.fit, hovered && s.fitHover]}
-                onPress={go(() => router.push('/style'))}
-                accessibilityRole="link"
-                accessibilityLabel="add your sizes">
-                <View style={s.fitDisc}>
-                  <TuneIcon size={17} color={Brand.red} />
-                </View>
-                <Text style={s.fitText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  add your sizes, see if yours is in stock
-                </Text>
-                <ChevronIcon direction="right" size={16} color={c.textDim} />
-              </Pressable>
-            </View>
+              <Col />
             )}
+            <Col />
+            <Col rule>{kinds('women')}</Col>
+            <Col rule>{kinds('men')}</Col>
+            <Col rule>
+              <WordLink bold onPress={go(() => router.push('/shop/all'))}>
+                everything
+              </WordLink>
+              <WordLink onPress={go(() => router.push('/shops'))}>all the shops</WordLink>
+              <WordLink onPress={go(() => router.push('/style'))}>your sizes</WordLink>
+            </Col>
+          </Row>
+        ) : (
+          <View style={s.stack}>
+            {recent.length > 0 && (
+              <Row flush>
+                <Col rule>
+                  {heading('recent')}
+                  {recents}
+                  {forget}
+                </Col>
+              </Row>
+            )}
+            <Row flush>
+              <Col rule>
+                {heading('trending')}
+                {trending}
+              </Col>
+              <Col rule>
+                {kinds('women')}
+                {kinds('men')}
+                <WordLink bold tall onPress={go(() => router.push('/shop/all'))}>
+                  everything
+                </WordLink>
+              </Col>
+            </Row>
           </View>
         )}
       </ScrollView>
-
-      <View style={s.foot}>
-        <View style={s.footNote}>
-          <View style={s.live} />
-          <Text style={s.footText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            {retailerCount} independent shops, searched at once
-          </Text>
-        </View>
-        <Button label="search" onPress={() => run(draft, tags)} disabled={!draft.trim()} arrow accessibilityLabel={`search all ${retailerCount} shops at once`} />
-      </View>
     </View>
-  );
-}
-
-/** A small-caps label over a block of suggestions. */
-function Heading({ children }: { children: string }) {
-  const s = useThemedStyles(makeStyles);
-  return (
-    <Text style={s.heading} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-      {children}
-    </Text>
-  );
-}
-
-/** One suggestion line: icon, label, an arrow that slides in on hover. */
-function Row({
-  icon,
-  label,
-  note,
-  strong = false,
-  onPress,
-  accessibilityLabel,
-}: {
-  icon: (color: string) => ReactNode;
-  label: string;
-  note?: string;
-  strong?: boolean;
-  onPress: () => void;
-  accessibilityLabel?: string;
-}) {
-  const { c } = useTheme();
-  const s = useThemedStyles(makeStyles);
-  return (
-    <Pressable
-      style={({ hovered }) => [s.row, hovered && s.rowHover]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}>
-      {({ hovered }) => (
-        <>
-          {icon(strong ? Brand.red : c.textDim)}
-          <Text style={[s.rowText, strong && s.rowTextStrong]} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            {label}
-          </Text>
-          {!!note && (
-            <Text style={s.rowNote} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {note}
-            </Text>
-          )}
-          <View style={[s.arrow, hovered && s.arrowOn]}>
-            <ArrowIcon size={16} color={Brand.red} weight={2.2} />
-          </View>
-        </>
-      )}
-    </Pressable>
-  );
-}
-
-/** A pill that jumps straight to a shop section. */
-function Jump({ label, strong = false, onPress, accessibilityLabel }: { label: string; strong?: boolean; onPress: () => void; accessibilityLabel?: string }) {
-  const s = useThemedStyles(makeStyles);
-  return (
-    <Pressable
-      style={({ hovered }) => [s.jump, strong && s.jumpStrong, hovered && s.jumpHover]}
-      onPress={onPress}
-      accessibilityRole="link"
-      accessibilityLabel={accessibilityLabel ?? label}>
-      {({ hovered }) => (
-        <Text style={[s.jumpText, strong && s.jumpTextStrong, hovered && s.jumpTextHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          {label}
-        </Text>
-      )}
-    </Pressable>
   );
 }
 
@@ -436,119 +337,22 @@ function useCyclingHint(examples: string[], active: boolean): string {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     body: { flex: 1, minHeight: 0 },
-    fieldRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 14, paddingBottom: 10 },
-    fieldRowWide: { gap: 18, paddingTop: 26, paddingBottom: 14 },
-    input: {
-      flex: 1,
-      minWidth: 0,
-      fontFamily: Fonts.display,
-      fontSize: TextSize.small,
-      letterSpacing: -0.3,
-      color: c.text,
-      paddingVertical: 6,
-      ...web({ outlineStyle: 'none' }),
-    },
-    inputWide: { fontSize: TextSize.medium, letterSpacing: -1 },
-    clear: { paddingHorizontal: 10, height: 30, justifyContent: 'center', borderWidth: 1, borderColor: c.lineStrong, ...transition('border-color, background-color') },
-    clearHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    clearText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
-    close: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg, ...transition('transform, background-color') },
-    closeHover: { backgroundColor: c.bgSunk, transform: [{ rotate: '90deg' }] },
-    rule: {
-      height: 3,
-      backgroundColor: Brand.red,
-      transformOrigin: 'left',
-      ...web({
-        animationKeyframes: { from: { transform: 'scaleX(0)' }, to: { transform: 'scaleX(1)' } },
-        animationDuration: '700ms',
-        animationTimingFunction: Ease.out,
-        animationFillMode: 'both',
-      }),
-    },
+    field: { flexDirection: 'row', alignItems: 'flex-end', gap: 20, paddingTop: 20, paddingBottom: 10 },
+    fieldWide: { paddingTop: 40, paddingBottom: 20 },
+    // The words you type are the biggest thing here, as the page's name is elsewhere.
+    input: { flex: 1, minWidth: 0, height: 40, padding: 0, fontFamily: Fonts.sansBold, fontSize: TextSize.medium, letterSpacing: -0.5, color: c.text, ...web({ outlineStyle: 'none' }) },
+    inputWide: { height: 72, fontSize: TextSize.large, letterSpacing: -1.5 },
+    fieldWords: { flexDirection: 'row', gap: 20, paddingBottom: 10 },
 
-    details: { paddingTop: 12, gap: 10 },
-    tagRow: { flexDirection: 'row', gap: 8 },
-    tagInput: {
-      flex: 1,
-      height: 44,
-      paddingHorizontal: 18,
-      borderWidth: 1.5,
-      borderColor: c.lineStrong,
-      backgroundColor: c.bg,
-      fontFamily: Fonts.sansMedium,
-      fontSize: TextSize.small,
-      color: c.text,
-      ...web({ outlineStyle: 'none' }),
-    },
-    tagAdd: { width: 44, height: 44, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
-    tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 32, backgroundColor: c.accentSoft, ...transition('opacity') },
-    tagHover: { opacity: 0.75 },
-    tagText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
+    details: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 20, marginBottom: 20, borderTopWidth: 1, borderTopColor: c.text },
+    tagInput: { flexGrow: 1, minWidth: 260, height: 44, padding: 0, fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.text, ...web({ outlineStyle: 'none' }) },
 
     scroll: { flex: 1, minHeight: 0 },
-    scrollContent: { paddingTop: 6, paddingBottom: 18 },
-    columns: { gap: 4 },
-    columnsWide: { flexDirection: 'row', gap: 48 },
-    column: { minWidth: 0 },
-    columnWide: { flex: 1 },
-    columnNarrow: { flex: 0.85 },
-
-    headingRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-    heading: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, marginTop: 18, marginBottom: 6 },
-    headingLink: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    headingLinkHover: { color: Brand.red, textDecorationLine: 'underline' },
-
-    row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 42, paddingHorizontal: 10, marginHorizontal: -10, ...transition('background-color', Dur.fast) },
-    rowHover: { backgroundColor: c.bg },
-    rowText: { flexShrink: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
-    rowTextStrong: { fontFamily: Fonts.sansBold, color: Brand.red },
-    rowNote: { flexShrink: 2, fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint },
-    // Slides in from the left as the row is hovered — the "go" cue.
-    arrow: { marginLeft: 'auto', opacity: 0, transform: [{ translateX: -8 }], ...transition('opacity, transform') },
-    arrowOn: { opacity: 1, transform: [{ translateX: 0 }] },
-
-    trend: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 46, paddingHorizontal: 10, marginHorizontal: -10, ...transition('background-color', Dur.fast) },
-    trendNum: { width: 26, fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.red },
-    trendText: { fontFamily: Fonts.display, fontSize: TextSize.small, letterSpacing: -0.2, color: c.text, ...transition('color, transform') },
-    trendTextWide: { fontSize: TextSize.small },
-    trendTextHover: { color: Brand.red, transform: [{ translateX: 4 }] },
-
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    jump: { paddingHorizontal: 14, height: 34, justifyContent: 'center', borderWidth: 1, borderColor: c.lineStrong, backgroundColor: c.card, ...transition('border-color, background-color, transform') },
-    jumpStrong: { borderColor: Brand.red },
-    jumpHover: { borderColor: Brand.red, backgroundColor: c.accentSoft, transform: [{ translateY: -1 }] },
-    jumpText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
-    jumpTextStrong: { fontFamily: Fonts.sansBold, color: Brand.red },
-    jumpTextHover: { color: Brand.red },
-
-    fit: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 22, paddingLeft: 8, paddingRight: 16, minHeight: 52, borderWidth: 1.5, borderColor: c.line, ...transition('border-color, background-color') },
-    fitHover: { borderColor: Brand.red, backgroundColor: c.accentSoft },
-    fitDisc: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft },
-    fitText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
-
-    pieces: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -6 },
-    piece: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 6, ...transition('background-color', Dur.fast) },
-    pieceWide: { width: '50%' },
-    pieceHover: { backgroundColor: c.bg },
-    pieceImage: { width: 54, height: 68 },
-    pieceText: { flex: 1, minWidth: 0 },
-    pieceBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
-    pieceTitle: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 2 },
-
-    foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.line },
-    footNote: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-    // A slow-pulsing red dot: the shops are being read live.
-    live: {
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: Brand.red,
-      ...web({
-        animationKeyframes: { '0%': { opacity: 1 }, '50%': { opacity: 0.35 }, '100%': { opacity: 1 } },
-        animationDuration: '1800ms',
-        animationTimingFunction: 'ease-in-out',
-        animationIterationCount: 'infinite',
-      }),
-    },
-    footText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
+    content: { paddingBottom: 40 },
+    stack: { gap: 40 },
+    // On a phone it stands as tall as the words beside it, so the two columns share their lines.
+    heading: { lineHeight: 44 },
+    answers: { gap: 20 },
+    photo: { width: '100%', aspectRatio: PHOTO_ASPECT },
+    under: { marginTop: 10 },
   });

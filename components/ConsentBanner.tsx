@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ConsentBox } from '@/components/ui/ConsentBox';
@@ -9,6 +9,7 @@ import { bannerAsks, setAffiliateConsent, setCountConsent, useAffiliateConsent, 
 import { useWelcomeOpen } from '@/constants/welcomePrompt';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
+import { useLayoutWidth } from '@/hooks/useResponsive';
 
 const COPY = {
   both: 'mind if we use cookies? one counts return visits (just a random number), and one tells shops we sent you, so we earn a little when you buy. you pay the same.',
@@ -32,7 +33,7 @@ export function ConsentBanner() {
   const s = useThemedStyles(makeStyles);
   const insets = useSafeAreaInsets();
   // On a phone it's a slim strip along the bottom, so the page still shows above it.
-  const slim = useWindowDimensions().width < 600;
+  const slim = useLayoutWidth() < 600;
   const affiliateOn = affiliateLinksEnabled();
   const asks = bannerAsks(affiliateOn, useAffiliateConsent(), useCountConsent());
   const [choosing, setChoosing] = useState(false);
@@ -53,8 +54,8 @@ export function ConsentBanner() {
   const listed = (['count', 'affiliate'] as const).filter((k) => k === 'count' || affiliateOn);
 
   return (
-    <View style={[s.wrap, slim && s.wrapSlim, { paddingBottom: (slim ? 0 : 12) + insets.bottom }]} role="dialog" aria-label="cookies">
-      <View style={[s.card, slim && s.cardSlim]}>
+    <View style={[s.wrap, { paddingBottom: insets.bottom }]} role="dialog" aria-label="cookies">
+      <View style={[s.card, slim ? s.cardSlim : !choosing && s.cardAcross]}>
         {choosing ? (
           <>
             <Text style={s.title} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
@@ -96,10 +97,10 @@ export function ConsentBanner() {
           </>
         ) : (
           <>
-            <Text style={[s.text, slim && s.textSlim]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+            <Text style={[s.text, !slim && s.half]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
               {asks.affiliate && asks.count ? COPY.both : asks.count ? COPY.count : COPY.affiliate} <InfoLink href="/cookies">more</InfoLink>
             </Text>
-            <View style={s.buttons}>
+            <View style={[s.buttons, !slim && s.half]}>
               <Pressable onPress={() => setChoosing(true)} accessibilityRole="button" style={[s.btn, s.btnQuiet]}>
                 <Text style={[s.btnText, s.btnTextQuiet]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
                   choose
@@ -120,30 +121,30 @@ export function ConsentBanner() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    wrap: { position: 'fixed' as 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, alignItems: 'center', zIndex: 50 },
+    wrap: { position: 'fixed' as 'absolute', left: 0, right: 0, bottom: 0, zIndex: 50 },
     card: {
       width: '100%',
-      maxWidth: 760,
-      backgroundColor: c.card,
-      borderWidth: 1,
-      borderColor: c.line,
-      padding: 16,
-      gap: 12,
+      backgroundColor: c.bg,
+      borderTopWidth: 2,
+      borderTopColor: c.text,
+      padding: 20,
+      gap: 20,
     },
-    wrapSlim: { paddingHorizontal: 0 },
-    cardSlim: { borderLeftWidth: 0, borderRightWidth: 0, borderBottomWidth: 0, paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
+    // Wide: the question in the first half of the page, the answers from where the second half starts.
+    cardAcross: { flexDirection: 'row', alignItems: 'flex-start' },
+    half: { flex: 1 },
+    cardSlim: { paddingVertical: 14, gap: 14 },
     text: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
-    textSlim: { fontSize: TextSize.small, lineHeight: 19 },
     title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     menu: { maxHeight: '55vh' as unknown as number },
     menuInner: { gap: 16, paddingVertical: 4 },
     option: { gap: 4 },
-    optionTitle: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: c.text },
-    optionText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
+    optionTitle: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    optionText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
     optionIndent: { marginLeft: 34 },
-    buttons: { flexDirection: 'row', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' },
-    btn: { minHeight: 44, paddingHorizontal: 18, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    btnQuiet: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Brand.red },
+    buttons: { flexDirection: 'row', gap: 20 },
+    btn: { flex: 1, maxWidth: 340, minHeight: 44, paddingHorizontal: 20, backgroundColor: Brand.red, justifyContent: 'center' },
+    btnQuiet: { backgroundColor: 'transparent', borderWidth: 2, borderColor: c.text, paddingHorizontal: 18 },
     btnText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: '#FFFFFF' },
-    btnTextQuiet: { color: Brand.red },
+    btnTextQuiet: { color: c.text },
   });

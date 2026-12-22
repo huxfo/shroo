@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import { WordLink } from '@/components/grid/Grid';
-import { TrashIcon } from '@/components/icons/ShrooIcons';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { WardrobeView } from '@/components/wardrobe/WardrobeView';
@@ -92,14 +91,14 @@ export default function CategoryScreen() {
           {items.length > 0 ? (
             // Bought it? Then the pieces can go too, so old wardrobes don't pile up.
             <View style={s.deleteChoices}>
-              <Button label="bought it · delete all" onPress={() => doDelete(true)} full icon={(color) => <TrashIcon size={16} color={color} weight={2} />} accessibilityLabel={`bought it: delete ${cat} and the pieces only in it`} />
+              <Button label="bought it · delete all" onPress={() => doDelete(true)} full accessibilityLabel={`bought it: delete ${cat} and the pieces only in it`} />
               <Button label="delete, keep pieces" onPress={() => doDelete(false)} variant="outline" full accessibilityLabel={`delete ${cat}, keep its pieces saved`} />
               <Button label="cancel" onPress={closeSheet} variant="quiet" full />
             </View>
           ) : (
             <View style={s.choices}>
               <Button label="cancel" onPress={closeSheet} variant="outline" style={s.choice} />
-              <Button label="delete" onPress={() => doDelete(false)} icon={(color) => <TrashIcon size={16} color={color} weight={2} />} style={s.choice} />
+              <Button label="delete" onPress={() => doDelete(false)} style={s.choice} />
             </View>
           )}
         </Sheet>

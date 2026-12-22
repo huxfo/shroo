@@ -1,15 +1,15 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 
-import { Dur, transition, web } from '@/constants/motion';
+import { web } from '@/constants/motion';
 import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
 import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
 
 /**
- * The one text box: a small spaced-out name above an off-white pill that
- * goes red-edged while you're in it, with an optional line of help below.
+ * The one text box: its name, and under it a line to write on that
+ * thickens while you're in it, with an optional line of help below.
  * `tall` is the several-lines version (a note, a bio). `lead` and `trail`
- * sit inside the pill either side of the words — an "@", a unit, a
+ * sit either side of the words — an "@", a unit, a
  * show-password button.
  */
 export function TextField({
@@ -46,11 +46,11 @@ export function TextField({
   return (
     <View style={style}>
       {!!label && (
-        <Text style={[s.label, transition('color', Dur.fast), focused && s.labelOn]} nativeID={labelId} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
+        <Text style={s.label} nativeID={labelId} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
           {label}
         </Text>
       )}
-      <View style={[s.field, tall && s.fieldTall, transition('border-color, box-shadow', Dur.base), (focused || !!error) && s.fieldOn]}>
+      <View style={[s.field, tall && s.fieldTall, focused && s.fieldOn, !!error && s.fieldBad]}>
         {lead}
         <TextInput
           ref={inputRef}
@@ -81,20 +81,18 @@ export function TextField({
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 10 },
-    labelOn: { color: Brand.red },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.text },
     field: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 8,
-      height: 48,
-      paddingHorizontal: 18,
-      backgroundColor: c.bg,
-      borderWidth: 1.5,
-      borderColor: c.lineStrong,
+      height: 44,
+      borderBottomWidth: 1,
+      borderBottomColor: c.text,
     },
-    fieldTall: { height: 'auto', minHeight: 96, alignItems: 'flex-start', paddingVertical: 14 },
-    fieldOn: { borderColor: Brand.red },
+    fieldTall: { height: 'auto', minHeight: 104, alignItems: 'flex-start', paddingVertical: 12 },
+    fieldOn: { borderBottomWidth: 2, borderBottomColor: c.text },
+    fieldBad: { borderBottomWidth: 2, borderBottomColor: Brand.red },
     input: { flex: 1, minWidth: 0, height: '100%', fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text },
     inputTall: { minHeight: 66, textAlignVertical: 'top', fontFamily: Fonts.sansMedium, lineHeight: 22 },
     hint: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textFaint, marginTop: 8 },

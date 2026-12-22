@@ -24,7 +24,7 @@ export const LINE = 20;
 /** Between one section of a page and the next. */
 export const sectionGap = (wide: boolean) => (wide ? 120 : 80);
 
-const Ink = createContext<string>(Brand.ink);
+export const Ink = createContext<string>(Brand.ink);
 
 /** A row of columns, inside the page's margins. Spans add up to the row's columns; `flush` for a row already inside another. */
 export function Row({ children, flush = false, ink, style }: { children: ReactNode; flush?: boolean; /** The colour of its rules and words. */ ink?: string; style?: StyleProp<ViewStyle> }) {

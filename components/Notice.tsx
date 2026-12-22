@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { AlertIcon, CloseIcon } from '@/components/icons/ShrooIcons';
-import { Dur, enter, transition, web } from '@/constants/motion';
+import { Ink, WordLink } from '@/components/grid/Grid';
+import { Dur, enter } from '@/constants/motion';
 import { onNotice, type NoticeMessage } from '@/constants/notice';
 import { Brand, Fonts, TextSize } from '@/constants/theme';
 
@@ -30,19 +30,15 @@ export function Notice() {
   return (
     <View style={s.wrap} pointerEvents="box-none">
       <View key={notice.id} style={[s.bar, enter({ opacity: 0, transform: 'translate3d(0, -14px, 0)' }, Dur.slow)]} accessibilityRole="alert" accessibilityLiveRegion="assertive">
-        <AlertIcon size={22} color={Brand.offWhite} />
         <View style={s.words}>
           <Text style={s.title}>{notice.title}</Text>
           <Text style={s.message}>{notice.message}</Text>
         </View>
-        <Pressable
-          onPress={() => setNotice(null)}
-          hitSlop={10}
-          style={({ hovered }) => [s.close, transition('background-color', Dur.fast), hovered && s.closeHover]}
-          accessibilityRole="button"
-          accessibilityLabel="dismiss this message">
-          <CloseIcon size={18} color={Brand.offWhite} weight={2.2} />
-        </Pressable>
+        <Ink.Provider value={Brand.offWhite}>
+          <WordLink role="button" onPress={() => setNotice(null)} label="dismiss this message">
+            close
+          </WordLink>
+        </Ink.Provider>
       </View>
     </View>
   );
@@ -53,17 +49,13 @@ const s = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    gap: 14,
+    gap: 20,
     width: '100%',
     maxWidth: 560,
-    paddingVertical: 16,
-    paddingLeft: 20,
-    paddingRight: 14,
+    padding: 20,
     backgroundColor: Brand.red,
   },
-  words: { flex: 1, gap: 3 },
+  words: { flex: 1, gap: 0 },
   title: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite },
-  message: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: Brand.offWhite, opacity: 0.92 },
-  close: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
-  closeHover: { backgroundColor: 'rgba(255,255,255,0.18)' },
+  message: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite },
 });

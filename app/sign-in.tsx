@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ConsentBox } from '@/components/ui/ConsentBox';
 import { TextField } from '@/components/ui/TextField';
 import { submitSignup } from '@/constants/signup';
-import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
 import { isSignInDisabled } from '@/constants/webGate';
 import { peekPendingSignIn, takePendingSignIn } from '@/constants/welcomePrompt';
 import { useAccount } from '@/contexts/AuthContext';
@@ -114,7 +114,7 @@ function EmailCodeSignIn() {
         />
         <ConsentBox label={SUBSCRIBER_CONSENT} checked={joinEmails} onChange={setJoinEmails} />
         <ErrorNote text={error} />
-        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={() => sendCode()} disabled={busy} arrow={!busy} accessibilityLabel="send sign-in code" />
+        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={() => sendCode()} size="lg" full disabled={busy} accessibilityLabel="send sign-in code" />
         <Text style={s.small}>
           new here? the same code makes your profile. by carrying on you agree to the{' '}
           <Text style={s.smallLink} onPress={() => router.push('/terms')} accessibilityRole="link">
@@ -146,7 +146,7 @@ function EmailCodeSignIn() {
         accessibilityLabel="6-digit code"
       />
       <ErrorNote text={error} />
-      <Button label={busy ? 'one moment…' : 'sign in'} onPress={verify} disabled={busy} arrow={!busy} />
+      <Button label={busy ? 'one moment…' : 'sign in'} onPress={verify} size="lg" full disabled={busy} />
       <TextLink
         label="send a new code"
         onPress={() => {
@@ -156,7 +156,6 @@ function EmailCodeSignIn() {
         accessibilityLabel="send a new code"
       />
       <TextLink
-        back
         label="use a different email"
         onPress={() => {
           setStep('email');
@@ -171,6 +170,6 @@ function EmailCodeSignIn() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    small: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, textAlign: 'center' },
-    smallLink: { fontFamily: Fonts.sansBold, color: Brand.red, textDecorationLine: 'underline' },
+    small: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.text },
+    smallLink: { fontFamily: Fonts.sansBold, color: c.text, textDecorationLine: 'underline' },
   });

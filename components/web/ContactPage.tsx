@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Linking, Platform, StyleSheet, Text, View } from 'react-native';
 
-import { CheckIcon, CopyIcon, MailIcon } from '@/components/icons/ShrooIcons';
-import { Reveal } from '@/components/motion/Reveal';
+import { WordLink } from '@/components/grid/Grid';
 import { Button } from '@/components/ui/Button';
 import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
-import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
+import { Fonts, TextSize, type Palette } from '@/constants/theme';
 import { useThemedStyles } from '@/contexts/ThemeContext';
-import { useIsWideWeb } from '@/hooks/useResponsive';
 
 /**
- * One way to reach us, made as easy as it can be: the address in big type,
- * a button that opens your email app with it filled in, and — on the website,
- * for anyone whose browser has no email app set up — one that copies it.
+ * One way to reach us, made as easy as it can be: the address, a button that
+ * opens your email app with it filled in, and — on the website, for anyone
+ * whose browser has no email app set up — a word that copies it.
  */
 export function ContactPage() {
   const s = useThemedStyles(makeStyles);
-  const wide = useIsWideWeb();
   const [copied, setCopied] = useState(false);
 
   // "copied" stays up long enough to read, then goes back to "copy the address".
@@ -34,30 +31,18 @@ export function ContactPage() {
 
   return (
     <InfoShell title="contact" intro="questions, bugs, a shop you’d like added: email me.">
-      <Reveal style={[s.card, wide && s.cardWide]}>
-        <View style={s.disc}>
-          <MailIcon size={26} color={Brand.offWhite} />
-        </View>
-        <Text style={s.label}>email us at</Text>
-        <Text style={[s.address, wide && s.addressWide]} selectable accessibilityRole="text">
-          {CONTACT_EMAIL}
-        </Text>
-        <View style={s.buttons}>
-          <Button label="write an email" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} size="lg" icon={(color) => <MailIcon size={18} color={color} />} role="link" accessibilityHint="opens your email app" />
+      <InfoSection title="email">
+        <View>
+          <Text style={s.address} selectable>
+            {CONTACT_EMAIL}
+          </Text>
           {Platform.OS === 'web' && (
-            <Button
-              label={copied ? 'copied' : 'copy the address'}
-              onPress={copy}
-              size="lg"
-              variant="outline"
-              icon={(color) => (copied ? <CheckIcon size={18} color={color} weight={2.4} /> : <CopyIcon size={18} color={color} />)}
-              accessibilityLabel={copied ? 'address copied' : 'copy the email address'}
-            />
+            <WordLink role="button" onPress={copy} label={copied ? 'address copied' : 'copy the email address'}>
+              {copied ? 'copied' : 'copy the address'}
+            </WordLink>
           )}
         </View>
-      </Reveal>
-
-      <InfoSection title="what to expect">
+        <Button label="write an email" onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}`)} size="lg" full role="link" accessibilityHint="opens your email app" />
         <P>I’ll reply within a couple of days.</P>
       </InfoSection>
 
@@ -72,11 +57,5 @@ export function ContactPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { backgroundColor: c.card, padding: 24, alignItems: 'flex-start' },
-    cardWide: { padding: 36 },
-    disc: { width: 56, height: 56, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
-    address: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text, marginTop: 6 },
-    addressWide: { fontSize: TextSize.medium, lineHeight: 33 },
-    buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 24 },
+    address: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

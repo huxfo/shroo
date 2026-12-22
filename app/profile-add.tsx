@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { CheckIcon, PlayIcon, PlusIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
+import { Col, Row } from '@/components/grid/Grid';
 import { ProductImage } from '@/components/ProductImage';
 import { Button } from '@/components/ui/Button';
 import { SheetPage, useClose } from '@/components/ui/SheetPage';
@@ -70,7 +71,9 @@ export default function ProfileAddScreen() {
 
   if (items.length === 0) {
     return (
-      <SheetPage kicker="your profile" title="post a piece" width={980}>
+      <SheetPage title="post a piece">
+      <Row>
+        <Col>
         <Reveal style={s.empty}>
           <View style={s.emptyDisc}>
             <WardrobeIcon size={30} color={Brand.red} />
@@ -79,8 +82,10 @@ export default function ProfileAddScreen() {
             nothing to post yet
           </Text>
           <Text style={s.emptyText}>save a few things to your wardrobe first, then come back and post the ones you actually bought.</Text>
-          <Button label="go to the shop" onPress={() => router.replace('/shop/all')} arrow role="link" style={s.emptyGo} />
+          <Button label="go to the shop" onPress={() => router.replace('/shop/all')} role="link" style={s.emptyGo} />
         </Reveal>
+        </Col>
+      </Row>
       </SheetPage>
     );
   }
@@ -92,7 +97,6 @@ export default function ProfileAddScreen() {
       disabled={!picked}
       size="lg"
       full
-      icon={(color) => <CheckIcon size={18} color={color} weight={2.4} />}
       accessibilityLabel="post it"
       accessibilityHint={picked ? undefined : 'pick a piece first'}
     />
@@ -172,7 +176,9 @@ export default function ProfileAddScreen() {
   );
 
   return (
-    <SheetPage kicker="your profile" title="post a piece" intro="the things you actually bought and wear, picked from what you’ve saved.">
+    <SheetPage title="post a piece" intro="the things you actually bought and wear, picked from what you’ve saved.">
+      <Row>
+        <Col>
       {wide ? (
         <View style={s.columns}>
           {steps}
@@ -209,6 +215,8 @@ export default function ProfileAddScreen() {
       ) : (
         steps
       )}
+        </Col>
+      </Row>
     </SheetPage>
   );
 }

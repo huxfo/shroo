@@ -1,19 +1,15 @@
 import { useRouter } from 'expo-router';
-import { Fragment, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { View } from 'react-native';
 
-import { ExternalIcon, InfoIcon, RefreshIcon, SearchIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
-import { CountUp } from '@/components/motion/CountUp';
-import { Marquee } from '@/components/motion/Marquee';
-import { Reveal } from '@/components/motion/Reveal';
+import { Col, Row, Words } from '@/components/grid/Grid';
 import { Accordion } from '@/components/ui/Accordion';
 import { Button } from '@/components/ui/Button';
-import { CONTACT_EMAIL, InfoCard, InfoLink, InfoSection, InfoShell, P } from '@/components/web/InfoShell';
+import { Display } from '@/components/ui/Display';
+import { CONTACT_EMAIL, InfoLink, InfoSection, InfoShell, NextLinks, P } from '@/components/web/InfoShell';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/shopify';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
-import { useThemedStyles } from '@/contexts/ThemeContext';
+import { Brand, TextSize } from '@/constants/theme';
 import { useIsWideWeb } from '@/hooks/useResponsive';
-import { headingLevel } from '@/constants/a11y';
 import { OPERATOR, TERMS_EFFECTIVE } from '@/constants/legal';
 import { setAffiliateConsent, setCountConsent, useAffiliateConsent, useCountConsent } from '@/constants/consent';
 
@@ -34,57 +30,36 @@ import { setAffiliateConsent, setCountConsent, useAffiliateConsent, useCountCons
 /** Each shop's name once — a shop with a women's and a men's side is still one shop to read. */
 const SHOP_NAMES = [...new Set(SHOPIFY_STORES.map((store) => store.brand))];
 
-/** The line that ends several of these pages: where to go next. */
-function NextLinks({ links }: { links: { title: string; text: string; href: '/about' | '/how-it-works' | '/faq' | '/contact' | '/privacy' | '/style' }[] }) {
-  const s = useThemedStyles(makeStyles);
+/** The way back into the shop, because that's what the site is for. */
+function ShopButton() {
   const router = useRouter();
-  return (
-    <Reveal style={s.next}>
-      {links.map((l) => (
-        <InfoCard key={l.href} onPress={() => (l.href === '/style' ? router.push(l.href) : router.replace(l.href))} accessibilityLabel={`${l.title}. ${l.text}`}>
-          <Text style={s.cardTitle}>{l.title}</Text>
-          <Text style={s.cardText}>{l.text}</Text>
-        </InfoCard>
-      ))}
-    </Reveal>
-  );
+  return <Button label="shop everything" onPress={() => router.push('/shop/all')} size="lg" full role="link" />;
 }
 
-/** The way back into the shop — on every one of these pages, because that's what the site is for. */
-function ShopButtons() {
-  const s = useThemedStyles(makeStyles);
-  const router = useRouter();
+/** A figure as big as the page's name. */
+function Figure({ children }: { children: string }) {
   return (
-    <Reveal style={s.buttons}>
-      <Button label="shop everything" onPress={() => router.push('/shop/all')} size="lg" arrow role="link" />
-      <Button label="search for something" onPress={() => router.push('/search')} size="lg" variant="outline" icon={(color) => <SearchIcon size={18} color={color} />} role="link" />
-    </Reveal>
+    <Display size={TextSize.large} color={Brand.ink} header={false} leading={60 / 56}>
+      {children}
+    </Display>
   );
 }
 
 export function AboutPage() {
-  const s = useThemedStyles(makeStyles);
   const wide = useIsWideWeb();
+  const facts = [
+    [String(SHOPIFY_STORES.length), 'independent shops in one search'],
+    ['live', 'prices and stock from each shop'],
+    ['0', 'checkouts here. you pay the shop'],
+  ].map(([figure, words]) => (
+    <Col key={words} span={2} rule>
+      <Figure>{figure}</Figure>
+      <Words>{words}</Words>
+    </Col>
+  ));
   return (
     <InfoShell title="about" intro="shroo puts independent UK clothing shops in one place, Manchester first. you find the piece here; you buy it from the shop that sells it.">
-      <Reveal style={[s.facts, wide && s.factsWide]}>
-        <View style={[s.fact, wide && s.factWide]}>
-          <CountUp value={SHOPIFY_STORES.length} style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
-          <Text style={s.factText}>independent shops in one search</Text>
-        </View>
-        <View style={[s.fact, wide && s.factWide]}>
-          <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            LIVE
-          </Text>
-          <Text style={s.factText}>prices and stock from each shop</Text>
-        </View>
-        <View style={[s.fact, wide && s.factWide]}>
-          <Text style={s.factBig} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            0
-          </Text>
-          <Text style={s.factText}>checkouts here. you pay the shop</Text>
-        </View>
-      </Reveal>
+      {wide ? <Row>{facts}</Row> : facts.map((f) => <Row key={f.key}>{f}</Row>)}
 
       <InfoSection title="what it is">
         <P>
@@ -94,198 +69,123 @@ export function AboutPage() {
       </InfoSection>
 
       <InfoSection title="what it isn’t">
-        <P>
-          shroo isn’t a shop. you pay the shop on their own site, and they send it to you.
-        </P>
+        <P>shroo isn’t a shop. you pay the shop on their own site, and they send it to you.</P>
       </InfoSection>
-
-      <Reveal style={s.shops}>
-        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          the shops shroo searches
-        </Text>
-        <Marquee speed={38} style={s.ticker}>
-          {SHOP_NAMES.map((name) => (
-            <Fragment key={name}>
-              <Text style={s.tickerName} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                {name}
-              </Text>
-              <View style={s.tickerDot} />
-            </Fragment>
-          ))}
-        </Marquee>
-      </Reveal>
 
       <InfoSection title="who makes it">
         <P>
           I’m Sam, and I’m building shroo in Manchester. if something’s broken, <InfoLink href="/contact">email me</InfoLink>.
         </P>
+        <ShopButton />
       </InfoSection>
-
-      <NextLinks
-        links={[
-          { title: 'how it works', text: 'from a search to the shop’s own checkout, in four steps.', href: '/how-it-works' },
-          { title: 'questions', text: 'buying, prices, your wardrobe and what’s kept where.', href: '/faq' },
-        ]}
-      />
-      <ShopButtons />
     </InfoShell>
   );
 }
 
-const STEPS: { title: string; text: string; icon: (color: string) => ReactNode }[] = [
+const STEPS: { title: string; text: string }[] = [
   {
     title: 'search every shop at once',
     text: 'type what you’re after, like “black denim jacket”, a brand or a colour. or browse the shop pages.',
-    icon: (color) => <SearchIcon size={22} color={color} />,
   },
   {
     title: 'see what’s really there',
     text: 'prices and stock come from each shop as you browse. if a shop doesn’t give us a price, we leave it blank.',
-    icon: (color) => <RefreshIcon size={22} color={color} />,
   },
   {
     title: 'keep what you like',
     text: 'save pieces to as many wardrobes as you like. tell shroo your size once and anything out of stock in it drops out of your feed. no account needed.',
-    icon: (color) => <WardrobeIcon size={22} color={color} />,
   },
   {
     title: 'buy from the shop itself',
     text: 'the button on a piece opens it on the shop’s own site. you pay there, and your order is with the shop.',
-    icon: (color) => <ExternalIcon size={22} color={color} />,
   },
 ];
 
 export function HowItWorksPage() {
-  const s = useThemedStyles(makeStyles);
-  const wide = useIsWideWeb();
   return (
     <InfoShell title="how it works" intro="four steps. the last one is on the shop’s site.">
-      <View style={s.steps} accessibilityRole="list">
-        {STEPS.map((step, i) => (
-          <Reveal key={step.title} delay={i * 70} style={s.step}>
-            {/* The numbered disc, and the line that runs down to the next one. */}
-            <View style={s.rail}>
-              <View style={[s.disc, wide && s.discWide]}>
-                <Text style={[s.discText, wide && s.discTextWide]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  {i + 1}
-                </Text>
-              </View>
-              {i < STEPS.length - 1 && <View style={s.railLine} />}
-            </View>
-            <View style={[s.stepCard, wide && s.stepCardWide]}>
-              <View style={s.stepHead}>
-                <Text style={[s.stepTitle, wide && s.stepTitleWide]} accessibilityRole="header" {...headingLevel(3)}>
-                  {step.title}
-                </Text>
-                <View style={s.stepIcon}>{step.icon(Brand.red)}</View>
-              </View>
-              <Text style={s.stepText}>{step.text}</Text>
-            </View>
-          </Reveal>
-        ))}
-      </View>
-
-      <ShopButtons />
-      <NextLinks
-        links={[
-          { title: 'questions', text: 'buying, prices, your wardrobe and what’s kept where.', href: '/faq' },
-          { title: 'sizing help', text: 'tell shroo your size once, and stop seeing what isn’t in stock in it.', href: '/style' },
-        ]}
-      />
+      {STEPS.map((step, i) => (
+        <InfoSection key={step.title} lead={<Figure>{String(i + 1)}</Figure>}>
+          <View>
+            <Words bold header={2}>
+              {step.title}
+            </Words>
+            <Words>{step.text}</Words>
+          </View>
+          {i === STEPS.length - 1 && <ShopButton />}
+        </InfoSection>
+      ))}
     </InfoShell>
   );
 }
 
 export function FaqPage() {
-  const s = useThemedStyles(makeStyles);
-  const answer = (children: ReactNode) => <Text style={s.answer}>{children}</Text>;
+  const answer = (children: ReactNode) => <Words>{children}</Words>;
   return (
     <InfoShell title="questions" intro="not here? email contact@shroo.uk.">
-      <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          buying
-        </Text>
-        <View style={s.faqList}>
-          <Accordion question defaultOpen title="does shroo sell clothes?">
+      <InfoSection title="buying">
+        <View>
+          <Accordion first defaultOpen title="does shroo sell clothes?">
             {answer('no. shroo is a search across other shops. every piece you see belongs to the shop it came from, and that’s who you buy it from.')}
           </Accordion>
-          <Accordion question title="how do I buy something?">
+          <Accordion title="how do I buy something?">
             {answer('open the piece and press the button that takes you to the shop. it opens that piece on the shop’s own site, and you check out there, the way you would if you’d found it yourself.')}
           </Accordion>
-          <Accordion question title="who do I talk to about an order or a return?">
+          <Accordion title="who do I talk to about an order or a return?">
             {answer('the shop you bought from. your order never passes through shroo, so we can’t see it, change it or refund it.')}
           </Accordion>
-          <Accordion question title="why does a piece have no price?">
+          <Accordion title="why does a piece have no price?">
             {answer('the shop didn’t give us one just then. the shop’s own page will have it.')}
           </Accordion>
-          <Accordion question title="is the price here the price I’ll pay?">
+          <Accordion title="is the price here the price I’ll pay?">
             {answer('prices and stock are read from each shop while you browse, so they should match. the shop’s own page always has the final word, including delivery.')}
           </Accordion>
         </View>
-      </Reveal>
+      </InfoSection>
 
-      <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          the shops
-        </Text>
-        <View style={s.faqList}>
-          <Accordion question title="which shops does shroo search?">
+      <InfoSection title="the shops">
+        <View>
+          <Accordion first title="which shops does shroo search?">
             {answer(`right now: ${SHOP_NAMES.join(', ')}.`)}
           </Accordion>
-          <Accordion question title="can you add a shop?">
-            <Text style={s.answer}>
+          <Accordion title="can you add a shop?">
+            <Words>
               tell us which one at <InfoLink email={CONTACT_EMAIL}>{CONTACT_EMAIL}</InfoLink>.
-            </Text>
+            </Words>
           </Accordion>
-          <Accordion question title="I run a shop. can it be on shroo?">
-            <Text style={s.answer}>
+          <Accordion title="I run a shop. can it be on shroo?">
+            <Words>
               if you’re an independent UK clothing shop, <InfoLink href="/list-your-shop">apply to be listed</InfoLink>. it takes a couple of minutes.
-            </Text>
+            </Words>
           </Accordion>
         </View>
-      </Reveal>
+      </InfoSection>
 
-      <Reveal style={s.faqGroup}>
-        <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          your wardrobe and your fit
-        </Text>
-        <View style={s.faqList}>
-          <Accordion question title="what’s the wardrobe for?">
+      <InfoSection title="your wardrobe and your fit">
+        <View>
+          <Accordion first title="what’s the wardrobe for?">
             {answer('it’s where the pieces you save go. make as many wardrobes as you like, name them, and buy a whole one, one shop at a time.')}
           </Accordion>
-          <Accordion question title="do I need an account?">
+          <Accordion title="do I need an account?">
             {answer('no. searching, saving and your fit all work without one. sign in (no password, just a sign-in code by email) if you want your wardrobes on any device.')}
           </Accordion>
-          <Accordion question title="where is my wardrobe kept?">
-            <Text style={s.answer}>
+          <Accordion title="where is my wardrobe kept?">
+            <Words>
               on this device (on the website, that means in this browser). sign in and your wardrobes are also saved to your profile, so they follow you to any device you sign in on. you can save a copy,
               or erase the lot, from <InfoLink href="/account">the account page</InfoLink>.
-            </Text>
+            </Words>
           </Accordion>
-          <Accordion question title="how do I tell shroo my size?">
-            <Text style={s.answer}>
+          <Accordion title="how do I tell shroo my size?">
+            <Words>
               on <InfoLink href="/style">your sizes</InfoLink>: tap the sizes you usually wear. each piece then says whether the shop has your size in stock, and pieces sold out in your size drop out of the shop pages. it reads the shop’s own size list, it can’t promise a fit. your
               sizes are kept on this device with your wardrobe.
-            </Text>
+            </Words>
           </Accordion>
         </View>
-      </Reveal>
+      </InfoSection>
 
       <NextLinks links={[{ title: 'still stuck?', text: 'email me. I’ll reply within a couple of days.', href: '/contact' }]} />
     </InfoShell>
-  );
-}
-
-/** "This page isn't finished" — said plainly, in a card, rather than hidden. */
-function Unfinished({ children }: { children: string }) {
-  const s = useThemedStyles(makeStyles);
-  return (
-    <View style={s.unfinished}>
-      <View style={s.unfinishedIcon}>
-        <InfoIcon size={20} color={Brand.red} />
-      </View>
-      <Text style={s.unfinishedText}>{children}</Text>
-    </View>
   );
 }
 
@@ -444,49 +344,3 @@ export function CookiesPage() {
     </InfoShell>
   );
 }
-
-const makeStyles = (c: Palette) =>
-  StyleSheet.create({
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
-
-    facts: { gap: 12 },
-    factsWide: { flexDirection: 'row' },
-    factWide: { flex: 1 },
-    fact: { backgroundColor: c.card, padding: 24, gap: 8 },
-    factBig: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
-    factText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
-
-    shops: { gap: 14 },
-    ticker: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.lineStrong, paddingVertical: 16 },
-    tickerName: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text, marginRight: 18 },
-    tickerDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: Brand.red, marginRight: 18, alignSelf: 'center' },
-
-    next: { gap: 12 },
-    cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    cardText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
-    buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-
-    steps: {},
-    step: { flexDirection: 'row', gap: 16 },
-    rail: { alignItems: 'center' },
-    disc: { width: 44, height: 44, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    discWide: { width: 60, height: 60 },
-    discText: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: Brand.offWhite },
-    discTextWide: { fontSize: TextSize.medium, lineHeight: 32 },
-    railLine: { flex: 1, width: 2, backgroundColor: c.lineStrong, marginVertical: 6 },
-    stepCard: { flex: 1, minWidth: 0, backgroundColor: c.card, padding: 20, gap: 10, marginBottom: 16 },
-    stepCardWide: { padding: 28, marginBottom: 20 },
-    stepHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
-    stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text },
-    stepTitleWide: { fontSize: TextSize.medium, lineHeight: 33 },
-    stepIcon: { width: 44, height: 44, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
-    stepText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
-
-    faqGroup: { gap: 12 },
-    faqList: { borderBottomWidth: 1, borderBottomColor: c.lineStrong },
-    answer: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, maxWidth: 640 },
-
-    unfinished: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.accentSoft, padding: 20 },
-    unfinishedIcon: { width: 40, height: 40, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-    unfinishedText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
-  });

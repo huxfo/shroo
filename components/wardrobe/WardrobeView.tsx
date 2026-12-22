@@ -152,7 +152,7 @@ export function WardrobeView({
             <Words>{empty}</Words>
             <Button label="start shopping" onPress={() => router.push('/shop/all')} role="link" size="lg" style={s.start} />
           </Col>
-          {wide && <Col span={3} rule />}
+          {wide && <Col span={3} />}
         </Row>
       ) : wide ? (
         <Row>
