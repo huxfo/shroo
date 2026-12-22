@@ -190,7 +190,7 @@ input:focus-visible, textarea:focus-visible {
 
 const responsiveBackground = `
 body {
-  background-color: #F4F1EC;
+  background-color: #FFFFFF;
 }
 @media (prefers-color-scheme: dark) {
   body {

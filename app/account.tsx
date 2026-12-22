@@ -345,15 +345,15 @@ function Confirm({ s, title, text, yes, yesLabel, busy, onYes, onNo }: { s: Styl
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 24, padding: 18, borderRadius: 18, backgroundColor: c.accentSoft },
+    notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginTop: 24, padding: 18, backgroundColor: c.accentSoft },
     noticeText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.text },
 
-    card: { backgroundColor: c.card, borderRadius: 22, padding: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    card: { backgroundColor: c.card, padding: 28 },
     cardPhone: { padding: 18 },
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
 
     identity: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, marginTop: 20 },
-    avatar: { width: 56, height: 56, borderRadius: 28, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
+    avatar: { width: 56, height: 56, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     avatarOff: { backgroundColor: c.accentSoft },
     identityText: { flex: 1, minWidth: 180, gap: 4 },
     identityValue: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
@@ -362,20 +362,20 @@ const makeStyles = (c: Palette) =>
     identityActionsPhone: { flexDirection: 'column', width: '100%' },
 
     sectionHead: { marginTop: 56 },
-    sectionTitle: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 28, color: c.text, textTransform: 'uppercase', marginTop: 10 },
+    sectionTitle: { fontFamily: Fonts.logo, fontSize: TextSize.medium, lineHeight: 28, color: c.text, marginTop: 10 },
 
     // What's on this device, counted — so export and erase are about something you can see.
     stats: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 20, borderTopWidth: 1.5, borderTopColor: Brand.red },
     stat: { flexGrow: 1, flexBasis: 140, paddingTop: 18, paddingBottom: 6, paddingRight: 12 },
     statNumber: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
-    statWord: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 60, color: Brand.red, textTransform: 'uppercase' },
+    statWord: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 60, color: Brand.red },
     statWordOff: { color: c.textFaint },
     statLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 2 },
 
     actions: { gap: 14, marginTop: 28 },
     action: { flexDirection: 'row', alignItems: 'center', gap: 18 },
     actionPhone: { flexWrap: 'wrap', gap: 14 },
-    actionIcon: { width: 52, height: 52, borderRadius: 26, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+    actionIcon: { width: 52, height: 52, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
     actionText: { flex: 1, minWidth: 200, gap: 4 },
     actionTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
     actionSub: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
@@ -384,13 +384,13 @@ const makeStyles = (c: Palette) =>
     saidText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.text },
     saidBad: { color: Brand.red },
 
-    confirm: { marginTop: 18, padding: 22, borderRadius: 18, backgroundColor: Brand.red },
+    confirm: { marginTop: 18, padding: 22, backgroundColor: Brand.red },
     confirmTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.offWhite },
     confirmText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: Brand.offWhite, opacity: 0.92, marginTop: 6, maxWidth: 560 },
     confirmRow: { flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 18 },
     cancel: { height: 48, justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     cancelHover: { opacity: 0.75 },
-    cancelText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 1, textTransform: 'uppercase', color: Brand.offWhite, textDecorationLine: 'underline' },
+    cancelText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite, textDecorationLine: 'underline' },
 
     footnote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint, marginTop: 28, maxWidth: 760 },
   });

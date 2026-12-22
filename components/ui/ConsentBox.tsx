@@ -32,7 +32,7 @@ export function ConsentBox({ label, checked, onChange, error }: { label: string;
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-    box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+    box: { width: 22, height: 22, borderWidth: 1.5, borderColor: c.lineStrong, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
     boxOn: { backgroundColor: Brand.red, borderColor: Brand.red },
     boxBad: { borderColor: Brand.red },
     label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text },

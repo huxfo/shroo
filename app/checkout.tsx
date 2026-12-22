@@ -474,7 +474,7 @@ export default function ShoppingListScreen() {
                 <WardrobeIcon size={28} color={Brand.red} />
               </View>
               <Text style={s.emptyText}>nothing saved here yet.</Text>
-              <Text style={s.emptyHint}>tap the hanger on anything you like, it lands here, sorted by shop.</Text>
+              <Text style={s.emptyHint}>tap save on anything you like, it lands here, sorted by shop.</Text>
               <Button label="start shopping" onPress={() => router.push('/shop/all')} arrow role="link" />
             </View>
           ) : (
@@ -735,15 +735,12 @@ const makeStyles = (c: Palette) =>
     crumbText: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 1,
       color: Brand.red,
-      textTransform: 'uppercase',
     },
     title: { marginTop: 10 },
     close: {
       width: 40,
       height: 40,
-      borderRadius: 20,
       borderWidth: 1.5,
       borderColor: c.lineStrong,
       alignItems: 'center',
@@ -783,7 +780,6 @@ const makeStyles = (c: Palette) =>
       marginTop: 40,
       paddingVertical: 56,
       paddingHorizontal: 24,
-      borderRadius: 22,
       borderWidth: 1.5,
       borderStyle: 'dashed',
       borderColor: c.lineStrong,
@@ -791,7 +787,6 @@ const makeStyles = (c: Palette) =>
     emptyMark: {
       width: 64,
       height: 64,
-      borderRadius: 32,
       backgroundColor: c.accentSoft,
       alignItems: 'center',
       justifyContent: 'center',
@@ -824,11 +819,9 @@ const makeStyles = (c: Palette) =>
 
     summary: {
       backgroundColor: c.card,
-      borderRadius: 22,
       padding: 22,
-      boxShadow: '0 1px 2px rgba(30,27,24,0.05)',
     },
-    summaryWide: { padding: 28, boxShadow: '0 18px 44px rgba(30,27,24,0.08)' },
+    summaryWide: { padding: 28 },
     // Prices are in Futura — the logo's face has no pound sign.
     total: {
       fontFamily: Fonts.display,
@@ -855,17 +848,14 @@ const makeStyles = (c: Palette) =>
     checkText: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 0.7,
       color: c.text,
-      textTransform: 'uppercase',
     },
     track: {
       height: 4,
-      borderRadius: 2,
       backgroundColor: c.bgSunk,
       overflow: 'hidden',
     },
-    trackFill: { height: 4, backgroundColor: Brand.red, borderRadius: 2 },
+    trackFill: { height: 4, backgroundColor: Brand.red },
     savedNote: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
@@ -878,7 +868,7 @@ const makeStyles = (c: Palette) =>
     whole: { marginBottom: 26, paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: c.line, gap: 12 },
     wholeShops: { gap: 6 },
     wholeShop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    wholeDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
+    wholeDot: { width: 20, height: 20, borderWidth: 1.5, borderColor: c.lineStrong, alignItems: 'center', justifyContent: 'center' },
     wholeDotNext: { borderColor: Brand.red },
     wholeDotDone: { backgroundColor: Brand.red, borderColor: Brand.red },
     wholeNumNext: { color: Brand.red },
@@ -893,10 +883,8 @@ const makeStyles = (c: Palette) =>
 
     group: {
       backgroundColor: c.card,
-      borderRadius: 22,
       padding: 8,
       paddingBottom: 14,
-      boxShadow: '0 1px 2px rgba(30,27,24,0.05)',
     },
     groupHead: {
       flexDirection: 'row',
@@ -918,9 +906,7 @@ const makeStyles = (c: Palette) =>
     groupMeta: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 0.6,
       color: c.textDim,
-      textTransform: 'uppercase',
     },
 
     rowWrap: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -929,13 +915,12 @@ const makeStyles = (c: Palette) =>
       gap: 8,
       padding: 10,
       paddingLeft: 14,
-      borderRadius: 14,
       ...web({ cursor: 'pointer' }),
     },
     rowMain: { flexDirection: 'row', alignItems: 'center', gap: 14 },
     rowHover: { backgroundColor: c.bg },
     rowPressed: { opacity: 0.8 },
-    thumb: { width: 62, height: 80, borderRadius: 6 },
+    thumb: { width: 62, height: 80 },
     rowText: { flex: 1, gap: 4 },
     rowTitle: {
       fontFamily: Fonts.sansBold,
@@ -955,7 +940,6 @@ const makeStyles = (c: Palette) =>
       backgroundColor: c.bgSunk,
       paddingHorizontal: 9,
       paddingVertical: 3,
-      borderRadius: 999,
       overflow: 'hidden',
     },
     flagWarn: { color: c.primary, backgroundColor: c.accentSoft },
@@ -965,9 +949,7 @@ const makeStyles = (c: Palette) =>
     openTagText: {
       fontFamily: Fonts.sansMedium,
       fontSize: TextSize.small,
-      letterSpacing: 0.6,
       color: Brand.red,
-      textTransform: 'uppercase',
     },
     openGo: { transform: [{ translateX: 2 }, { translateY: -2 }] },
     noLink: {
@@ -978,7 +960,6 @@ const makeStyles = (c: Palette) =>
     bin: {
       width: 38,
       height: 38,
-      borderRadius: 19,
       alignItems: 'center',
       justifyContent: 'center',
       marginRight: 4,
@@ -989,13 +970,12 @@ const makeStyles = (c: Palette) =>
 
     buyAll: { paddingHorizontal: 14, marginTop: 10 },
     sizePick: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingBottom: 10 },
-    sizePickLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: Brand.red, marginRight: 4 },
+    sizePickLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red, marginRight: 4 },
     sizeChip: {
       minWidth: 40,
       alignItems: 'center',
       paddingHorizontal: 11,
       paddingVertical: 6,
-      borderRadius: 999,
       borderWidth: 1.5,
       borderColor: c.lineStrong,
       ...web({ cursor: 'pointer' }),
@@ -1019,7 +999,6 @@ const makeStyles = (c: Palette) =>
       flexDirection: 'row',
       gap: 10,
       padding: 16,
-      borderRadius: 16,
       backgroundColor: c.accentSoft,
     },
     honestText: {

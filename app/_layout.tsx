@@ -189,7 +189,6 @@ function ThemedNavigator() {
             onHome={() => router.dismissTo('/')}
             onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
             onWardrobe={() => router.dismissTo('/wardrobe')}
-            onProfile={() => router.dismissTo('/profile')}
           />
         )}
         <Stack

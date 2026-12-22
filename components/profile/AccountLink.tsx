@@ -54,11 +54,11 @@ export function AccountLink({ style }: { style?: StyleProp<ViewStyle> }) {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { padding: 24, borderRadius: 22, backgroundColor: c.card, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', ...web({ cursor: 'pointer' }) },
-    hover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
+    card: { padding: 24, backgroundColor: c.card, ...web({ cursor: 'pointer' }) },
+    hover: { transform: [{ translateY: -3 }] },
     pressed: { transform: [{ scale: 0.99 }] },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
     arrowGo: { transform: [{ translateX: 4 }] },
     title: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text, marginTop: 14 },
     sub: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim, marginTop: 6 },

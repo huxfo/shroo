@@ -105,7 +105,7 @@ export default function StoryPage() {
       <ErrorScreen
         variant="notFound"
         title="this story isn’t on shroo any more"
-        message="stories come and go as the shops and magazines publish new ones. the latest are on the home page."
+        message="stories come and go as the shops and magazines publish new ones."
         onHome={() => router.replace('/')}
         homeLabel="back to shroo"
       />
@@ -172,15 +172,12 @@ export default function StoryPage() {
       {pieces.length > 0 && (
         <View style={s.rail}>
           <PieceRail
-            kicker="to go with it"
             title={ownShop ? `shop ${story.brand}` : 'shop manchester labels'}
             items={pieces.map(resolve)}
             wide={wide}
-            pad={pad}
             savedIds={savedIds}
             onOpen={(p) => router.push({ pathname: '/listing/[id]', params: { id: p.id } })}
             onToggleSave={(p) => saveToWardrobe(p)}
-            seeAll={{ label: 'shop everything', onPress: () => router.push('/shop/all') }}
           />
         </View>
       )}
@@ -242,9 +239,9 @@ const makeStyles = (c: Palette) =>
     coverPhone: { aspectRatio: 4 / 5, maxHeight: 560 },
     coverText: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
     coverInner: { width: '100%', maxWidth: PAGE_MAX },
-    coverKicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1.2, color: '#fff', marginBottom: 12 },
+    coverKicker: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: '#fff', marginBottom: 12 },
     // Capitals by style, not by changing the words — the tab title and a screen reader keep the story's own casing.
-    headline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1, textTransform: 'uppercase' },
+    headline: { fontFamily: Fonts.display, color: '#fff', letterSpacing: -1 },
     headlineWide: { fontSize: TextSize.large, lineHeight: 56, maxWidth: 1080 },
     headlinePhone: { fontSize: TextSize.medium, lineHeight: 30 },
 
@@ -254,9 +251,9 @@ const makeStyles = (c: Palette) =>
     excerpt: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.text },
     excerptWide: { fontSize: TextSize.medium, lineHeight: 33, maxWidth: 720 },
     readGap: { marginTop: 28 },
-    source: { backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    source: { backgroundColor: c.card, padding: 24 },
     sourceWide: { width: 340, padding: 28 },
-    sourceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    sourceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
     sourceName: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text, marginTop: 8 },
     sourceDate: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 4 },
     credit: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint, marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line },
@@ -269,10 +266,10 @@ const makeStyles = (c: Palette) =>
     cell: { flexBasis: '46%', flexGrow: 1, minWidth: 0 },
     cellWide: { flex: 1, minWidth: 0 },
     cardPhoto: { width: '100%', aspectRatio: 4 / 3 },
-    cardMeta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase', marginTop: 12 },
+    cardMeta: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red, marginTop: 12 },
     cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.small, lineHeight: 18, color: c.text, marginTop: 4 },
     cardTitleWide: { fontSize: TextSize.small, lineHeight: 18 },
     cardRead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
-    cardReadText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.text },
+    cardReadText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
     nudge: { transform: [{ translateX: 5 }] },
   });

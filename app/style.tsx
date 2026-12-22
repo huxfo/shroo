@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { FilterChip } from '@/components/FilterChip';
-import { SizeDial } from '@/components/fit/SizeGauge';
 import { CheckIcon, LockIcon } from '@/components/icons/ShrooIcons';
 import { Reveal } from '@/components/motion/Reveal';
 import { Button } from '@/components/ui/Button';
@@ -24,7 +23,7 @@ const WAISTS = Array.from({ length: 17 }, (_, i) => String(24 + i));
 const LEGS = ['28', '30', '32', '34', '36'];
 const SHOES = Array.from({ length: 11 }, (_, i) => String(3 + i));
 
-/** What the gauge on each piece means, in the order it fills. */
+/** The words beside a piece's shop, and what each means. */
 const LEGEND: { level: YourSizeLevel; meaning: string }[] = [
   { level: 'yes', meaning: 'your exact size is listed and in stock' },
   { level: 'close', meaning: 'only a matching label or the next size is in' },
@@ -36,7 +35,7 @@ export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoun
 /**
  * Your sizes: the ones you'd reach for in a shop, one tap each. Nothing to
  * measure and nothing that's only "saved for later": every answer here sets
- * the "your size" gauge on each piece and hides pieces sold out in your size
+ * the "your size" words on each piece and hides pieces sold out in your size
  * (`constants/fit/yourSize.ts`). Saves as you tap; "done" only closes the page.
  */
 export default function SizesScreen() {
@@ -147,16 +146,14 @@ export default function SizesScreen() {
   );
 }
 
-/** What the gauge on each piece means, and what it's worked out from. */
+/** What the words on each piece mean, and what it's worked out from. */
 function Legend({ s }: { s: Styles }) {
-  const { c } = useTheme();
   return (
     <View style={s.guide}>
-      <Kicker>the gauge on each piece</Kicker>
+      <Kicker>what each piece says</Kicker>
       <View style={s.legend}>
         {LEGEND.map(({ level, meaning }) => (
           <View key={level} style={s.legendRow}>
-            <SizeDial level={level} size={30} track={c.lineStrong} />
             <View style={s.legendWords}>
               <Text style={[s.legendLabel, level === 'no' && s.legendLabelNo]}>{YOUR_SIZE_LABEL[level]}</Text>
               <Text style={s.legendMeaning}>{meaning}</Text>
@@ -193,7 +190,7 @@ const makeStyles = (c: Palette) =>
     main: { flex: 1, minWidth: 0, gap: 20 },
     stack: { gap: 14, marginTop: 28 },
 
-    guide: { backgroundColor: c.card, borderRadius: 22, padding: 22, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    guide: { backgroundColor: c.card, padding: 22 },
     legend: { gap: 14, marginTop: 16 },
     legendRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     legendWords: { flex: 1 },
@@ -203,11 +200,11 @@ const makeStyles = (c: Palette) =>
     guideRule: { height: 1.5, backgroundColor: Brand.red, marginTop: 18, marginBottom: 14 },
     honest: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.textFaint },
 
-    card: { backgroundColor: c.card, borderRadius: 22, padding: 28, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    card: { backgroundColor: c.card, padding: 28 },
     cardPhone: { padding: 18 },
     cardNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 6, maxWidth: 560 },
 
-    subLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginTop: 22, marginBottom: 10 },
+    subLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 22, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
     gapTop: { marginTop: 18 },
 

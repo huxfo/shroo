@@ -49,14 +49,19 @@ export function ShrooLogo({
   color = '#FBF3E7',
   interactive = false,
   animateIn = false,
+  fill = false,
 }: {
+  /** The letters' height, in px. Not used with `fill`. */
   height?: number;
+  /** As wide as the box it's in, whatever that is — on the website with no measuring, so it's right in the pre-rendered page too. */
+  fill?: boolean;
   color?: string;
   interactive?: boolean;
   animateIn?: boolean;
 }) {
   const box = useRef<View>(null);
 
+  if (fill) return <FilledLogo color={color} />;
   if (Platform.OS !== 'web') {
     return <Image source={MARK} style={{ height, width: height * ASPECT, tintColor: color }} resizeMode="contain" accessibilityRole="image" accessibilityLabel="Shroo" />;
   }
@@ -146,7 +151,33 @@ export function ShrooLogo({
   );
 }
 
+/** The word's width in ems, set as above: a hair wider than the artwork's, measured in the browser. */
+const INK_W = 2.8204;
+
+/** The wordmark set to its container's own width (CSS container units: 100cqw is that width). */
+function FilledLogo({ color }: { color: string }) {
+  if (Platform.OS !== 'web') {
+    return <Image source={MARK} style={{ width: '100%', height: undefined, aspectRatio: ASPECT, tintColor: color }} resizeMode="contain" accessibilityRole="image" accessibilityLabel="Shroo" />;
+  }
+  // `ems` of the font size that makes the word exactly as wide as the box.
+  const of = (ems: number) => `calc(100cqw * ${(ems / INK_W).toFixed(5)})` as unknown as number;
+  return (
+    <View style={[s.fill, { containerType: 'inline-size' } as object]} accessibilityRole="image" accessibilityLabel="Shroo">
+      <View style={s.row} aria-hidden>
+        {LETTERS.map((letter, i) => (
+          <View key={i} style={{ marginLeft: of(i === 0 ? TRIM_L : TRACK), marginRight: i === LETTERS.length - 1 ? of(TRIM_R) : 0, paddingTop: of(DROP), height: of(CAP) }}>
+            <Text style={[s.letter, { fontSize: of(1), lineHeight: of(CAP), color }, web({ userSelect: 'none' })]} maxFontSizeMultiplier={1}>
+              {letter}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  fill: { width: '100%', aspectRatio: ASPECT },
   row: { flexDirection: 'row', alignItems: 'flex-start' },
   letter: { fontFamily: Fonts.logo },
 });

@@ -155,18 +155,18 @@ function Choice({ label, children }: { label: string; children: ReactNode }) {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { gap: 18, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', marginTop: 8, marginBottom: 32 },
+    card: { gap: 18, backgroundColor: c.card, padding: 24, marginTop: 8, marginBottom: 32 },
     cardTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
     gapTop: { marginTop: 10 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
     half: { flex: 1, minWidth: 220 },
-    choiceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: c.textDim, marginBottom: 10 },
+    choiceLabel: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginBottom: 10 },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.red },
     done: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
     doneBody: { flex: 1, gap: 6 },
-    tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
+    tick: { width: 40, height: 40, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     doneTitle: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
     doneText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
   });

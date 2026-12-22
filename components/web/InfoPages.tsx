@@ -264,7 +264,7 @@ export function FaqPage() {
           </Accordion>
           <Accordion question title="how do I tell shroo my size?">
             <Text style={s.answer}>
-              on <InfoLink href="/style">your sizes</InfoLink>: tap the sizes you usually wear. each piece then shows a small gauge saying whether the shop has your size in stock, and pieces sold out in your size drop out of the shop pages. it reads the shop’s own size list, it can’t promise a fit. your
+              on <InfoLink href="/style">your sizes</InfoLink>: tap the sizes you usually wear. each piece then says whether the shop has your size in stock, and pieces sold out in your size drop out of the shop pages. it reads the shop’s own size list, it can’t promise a fit. your
               sizes are kept on this device with your wardrobe.
             </Text>
           </Accordion>
@@ -447,12 +447,12 @@ export function CookiesPage() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase', color: Brand.red },
+    label: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
 
     facts: { gap: 12 },
     factsWide: { flexDirection: 'row' },
     factWide: { flex: 1 },
-    fact: { backgroundColor: c.card, borderRadius: 22, padding: 24, gap: 8, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    fact: { backgroundColor: c.card, padding: 24, gap: 8 },
     factBig: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 60, color: Brand.red },
     factText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 20, color: c.textDim },
 
@@ -469,24 +469,24 @@ const makeStyles = (c: Palette) =>
     steps: {},
     step: { flexDirection: 'row', gap: 16 },
     rail: { alignItems: 'center' },
-    disc: { width: 44, height: 44, borderRadius: 22, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
-    discWide: { width: 60, height: 60, borderRadius: 30 },
+    disc: { width: 44, height: 44, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
+    discWide: { width: 60, height: 60 },
     discText: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: Brand.offWhite },
     discTextWide: { fontSize: TextSize.medium, lineHeight: 32 },
     railLine: { flex: 1, width: 2, backgroundColor: c.lineStrong, marginVertical: 6 },
-    stepCard: { flex: 1, minWidth: 0, backgroundColor: c.card, borderRadius: 22, padding: 20, gap: 10, marginBottom: 16, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    stepCard: { flex: 1, minWidth: 0, backgroundColor: c.card, padding: 20, gap: 10, marginBottom: 16 },
     stepCardWide: { padding: 28, marginBottom: 20 },
     stepHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 14 },
     stepTitle: { flex: 1, fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 33, color: c.text },
     stepTitleWide: { fontSize: TextSize.medium, lineHeight: 33 },
-    stepIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+    stepIcon: { width: 44, height: 44, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
     stepText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim },
 
     faqGroup: { gap: 12 },
     faqList: { borderBottomWidth: 1, borderBottomColor: c.lineStrong },
     answer: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, maxWidth: 640 },
 
-    unfinished: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.accentSoft, borderRadius: 22, padding: 20 },
-    unfinishedIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
+    unfinished: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: c.accentSoft, padding: 20 },
+    unfinishedIcon: { width: 40, height: 40, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
     unfinishedText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

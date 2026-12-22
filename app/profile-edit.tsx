@@ -61,6 +61,6 @@ export default function ProfileEditScreen() {
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { gap: 24, marginTop: 32, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
+    card: { gap: 24, marginTop: 32, backgroundColor: c.card, padding: 24 },
     at: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint },
   });

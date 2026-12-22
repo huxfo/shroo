@@ -1,61 +1,56 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { Image, Platform, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { Image, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BrandMark } from '@/components/BrandMark';
 import { ErrorScreen } from '@/components/ErrorScreen';
-import { BackIcon, BagIcon, CheckIcon, ExternalIcon, PinIcon, RulerIcon, ShareIcon, VerifiedIcon, WardrobeIcon } from '@/components/icons/ShrooIcons';
-import { Skeleton } from '@/components/motion/Skeleton';
-import { Gallery, SwipeGallery, thumbsWidth } from '@/components/product/Gallery';
+import { Col, GUTTER, Row, sectionGap, WordLink, Words } from '@/components/grid/Grid';
+import { Lightbox } from '@/components/product/Lightbox';
 import { PieceRail } from '@/components/product/PieceRail';
 import { ProductImage } from '@/components/ProductImage';
 import { SiteFooter } from '@/components/SiteFooter';
-import { Accordion } from '@/components/ui/Accordion';
 import { Button } from '@/components/ui/Button';
 import { Display } from '@/components/ui/Display';
 import { useSaveToWardrobe } from '@/components/WardrobePicker';
-import { LOGO_BAR_H } from '@/components/web/LogoBar';
 import { track } from '@/constants/analytics';
-import { returnsFor } from '@/constants/shopReturns';
-import { isValidHttpUrl, openExternal } from '@/constants/links';
 import { preloadCatalogEntry, reportProductData, resolveProduct, retryCatalog, sizeOptions, unwrapId } from '@/constants/catalog';
 import type { Listing } from '@/constants/catalog';
+import { useAffiliateConsent } from '@/constants/consent';
 import { fitCues } from '@/constants/fit/descriptionCues';
-import { Dur, Ease, enter, Moves, play, transition, web } from '@/constants/motion';
-import { describeProduct, shortSize, sortSizes } from '@/constants/productDetails';
-import { similarProducts } from '@/constants/similar';
-import { HONEST_NOTE, YOUR_SIZE_LABEL } from '@/constants/fit/yourSize';
+import { HONEST_NOTE } from '@/constants/fit/yourSize';
 import { yourSizeFor } from '@/constants/fitFilter';
-import { SizeDial } from '@/components/fit/SizeGauge';
-import { Brand, Fonts, MAX_CHROME_FONT_SCALE, TextSize, type Palette } from '@/constants/theme';
+import { isValidHttpUrl, openExternal } from '@/constants/links';
+import { Dur, Ease, transition, web } from '@/constants/motion';
+import { usePageTitle } from '@/constants/pageTitle';
+import { describeProduct, shortSize, sortSizes } from '@/constants/productDetails';
+import { profileFor } from '@/constants/shopProfiles';
+import { returnsFor } from '@/constants/shopReturns';
+import { similarProducts } from '@/constants/similar';
+import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
+import { tidyName, tidyPrice } from '@/constants/tidy';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
-import { useTheme, useThemedStyles } from '@/contexts/ThemeContext';
+import { useThemedStyles } from '@/contexts/ThemeContext';
 import { useWardrobe } from '@/contexts/WardrobeContext';
 import { useCatalogLoadStatus, useCatalogPreviewVersion } from '@/hooks/useCatalogLoadStatus';
+import { useLayoutWidth } from '@/hooks/useResponsive';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { usePageScroll } from '@/hooks/usePageScroll';
-import { headingLevel } from '@/constants/a11y';
-import { usePageTitle } from '@/constants/pageTitle';
-import { useAffiliateConsent } from '@/constants/consent';
 
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /** At or above this window width the page goes two-column: photos left, details right. */
 const WIDE_LAYOUT_MIN = 900;
-/** The page never grows wider than this; past it, the margins do. */
-const PAGE_MAX = 1360;
-/** Width ÷ height assumed for the photo until it has loaded (a 4:5 product shot). */
-const DEFAULT_PHOTO_ASPECT = 0.8;
-
-/** Each line of the details column rises into place a beat after the one above. */
-const rise = (order: number) => enter({ opacity: 0, transform: 'translate3d(0, 14px, 0)' }, Dur.slow, 80 + order * 70);
+/** From this width a column stands empty between the photo and the details. */
+const ROOMY = 1180;
+/** Width ÷ height assumed for the photo until it has loaded. */
+const DEFAULT_PHOTO_ASPECT = 690 / 900;
+/** The box every photo after the first fills. */
+const GRID_ASPECT = 690 / 900;
 
 export default function ListingScreen() {
   const router = useRouter();
-  const { c } = useTheme();
   const s = useThemedStyles(makeStyles);
-  const { width, height } = useWindowDimensions();
+  const width = useLayoutWidth();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [imgAspect, setImgAspect] = useState<number | null>(null);
 
@@ -92,7 +87,9 @@ export default function ListingScreen() {
 
   // "You may also like" — similar pieces, checked with their shops too so the
   // prices shown are real ones.
-  const similar = useMemo(() => (known ? similarProducts(known, 12) : []), [known]);
+  // Looked for again once every shop has arrived: the piece itself comes first, alone.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const similar = useMemo(() => (known ? similarProducts(known, 10) : []), [known, catalogReady]);
   useEffect(() => {
     if (similar.length) verify(similar.map((p) => p.id));
   }, [similar, verify]);
@@ -179,14 +176,24 @@ export default function ListingScreen() {
     });
 
   // The buy bar slides in once the buy button itself has scrolled away
-  // (`buyEdge`: how far down the page that is — measured, not guessed).
+  // (`buyEdge`: how far down the page that is, measured rather than guessed).
   const screen = useRef<View>(null);
-  const buyEdge = useRef(640);
+  const buyEdge = useRef(800);
+  const [lightbox, setLightbox] = useState(false);
 
-  // Wide screens (desktop web, tablets): the photos on the left, everything
-  // else in a column on the right. Narrow screens stack, with buy and save
-  // pinned to the bottom edge.
+  // Wide screens (desktop web, tablets): the first photo across three columns
+  // and the details across the last two. Narrow screens stack, with buy and
+  // save pinned to the bottom edge.
   const wide = width >= WIDE_LAYOUT_MIN;
+  // Room to leave a column empty between the photo and the details.
+  const roomy = width >= ROOMY;
+
+  const missing = (
+    <>
+      <Words>it may have sold out or been pulled from the shops we track since it was saved or shared.</Words>
+      <Button label={router.canGoBack() ? 'go back' : 'back to the home page'} onPress={goBack} variant="outline" style={s.after} />
+    </>
+  );
 
   // The product list couldn't be downloaded: say so, with a real retry — not
   // an endless spinner, and not "we can't find this piece" (we never looked).
@@ -203,68 +210,50 @@ export default function ListingScreen() {
     );
   }
 
-  // The shape of the page while the catalogue arrives: a photo, a few lines.
+  // The shape of the page while the catalogue arrives: a photo's box and a rule.
   if (!listing && !catalogReady) {
     return (
-      <View style={s.screen} accessibilityRole="progressbar" accessibilityLabel="loading this piece">
-        <View style={[s.loading, wide ? s.loadingWide : null]}>
-          <Skeleton width={wide ? 520 : '100%'} height={wide ? Math.min(650, height - 200) : Math.round(height * 0.5)} radius={wide ? 6 : 0} />
-          <View style={[s.loadingLines, !wide && s.loadingLinesNarrow]}>
-            <Skeleton width={110} height={14} radius={7} />
-            <Skeleton width="92%" height={30} radius={8} />
-            <Skeleton width="60%" height={30} radius={8} />
-            <Skeleton width={96} height={24} radius={8} style={s.loadingGap} />
-            <Skeleton width="100%" height={58} radius={29} style={s.loadingGap} />
-          </View>
-        </View>
+      <View style={[s.screen, s.top]} accessibilityRole="progressbar" accessibilityLabel="loading this piece">
+        <Row style={!wide && s.stacked}>
+          <Col span={3}>
+            <View style={s.blank} />
+          </Col>
+          {wide && <Col />}
+          <Col span={2} rule>
+            <Words>loading…</Words>
+          </Col>
+        </Row>
       </View>
     );
   }
 
   if (!listing) {
     return (
-      <SafeAreaView style={s.screen} edges={['bottom']}>
-        <View style={s.notFound}>
-          <View style={s.notFoundIcon}>
-            <PinIcon size={26} color={Brand.red} />
-          </View>
-          <Display size={TextSize.medium} color={c.text} align="center">
-            we can’t find this piece
-          </Display>
-          <Text style={s.missingSub}>
-            it may have sold out or been pulled from the shops we track since it was saved or shared.
-          </Text>
-          <Button
-            label={router.canGoBack() ? 'go back' : 'back to discover'}
-            onPress={goBack}
-            variant="outline"
-            icon={(color) => <BackIcon size={17} color={color} weight={2} />}
-            style={s.centered}
-          />
-        </View>
-      </SafeAreaView>
+      <View style={[s.screen, s.top]}>
+        <Row>
+          <Col span={3} rule>
+            <Display size={TextSize.large} color={Brand.ink} header={1} leading={60 / 56}>
+              we can’t find this piece
+            </Display>
+          </Col>
+          {wide && (
+            <Col span={3} rule>
+              {missing}
+            </Col>
+          )}
+        </Row>
+        {!wide && (
+          <Row style={s.after}>
+            <Col rule>{missing}</Col>
+          </Row>
+        )}
+      </View>
     );
   }
 
   const gallery = listing.images && listing.images.length > 1 ? listing.images : [listing.image];
-  const aspect = Math.max(0.6, Math.min(1.25, imgAspect ?? DEFAULT_PHOTO_ASPECT));
-
-  // Wide: the stage takes the photo's own shape — as tall as the window
-  // allows under the bar, as wide as the photo then is — so there are no
-  // empty bands beside it and the details start right where the photo ends.
-  const pad = width >= 1200 ? 48 : 28;
-  const inner = Math.min(width, PAGE_MAX) - pad * 2;
-  const gap = width >= 1200 ? 64 : 36;
-  const infoW = Math.round(Math.max(330, Math.min(460, inner * 0.36)));
-  const stageMaxW = inner - infoW - gap - thumbsWidth(gallery.length);
-  const stageMaxH = Math.max(420, Math.min(840, height - LOGO_BAR_H - 104));
-  const stageH = Math.round(Math.min(stageMaxH, stageMaxW / aspect));
-  const stageW = Math.round(Math.min(stageMaxW, stageH * aspect));
-  // Narrow: the photo runs edge to edge, never so tall the name falls off the screen.
-  const naturalH = imgAspect ? width / imgAspect : height * 0.56;
-  const swipeH = Math.round(Math.min(height * 0.66, Math.max(height * 0.42, naturalH)));
-  // The rail under the page lines up with the capped page above it.
-  const railPad = pad + Math.max(0, (width - PAGE_MAX) / 2);
+  // The first photo keeps its own shape, within reason; the rest fill the grid's box.
+  const aspect = Math.max(0.7, Math.min(1, imgAspect ?? DEFAULT_PHOTO_ASPECT));
 
   const soldOut = listing.availability.known && !listing.availability.inStock;
 
@@ -305,418 +294,302 @@ export default function ListingScreen() {
     ...about.facts.filter((f) => /height|length|rise|inseam|lining|closure|strap/i.test(f.label)).slice(0, 2),
   ].filter((f): f is { label: string; value: string } => !!f);
   const sortedSizes = sortSizes(sizes, (o) => o.size);
-  const moreFeatures = about.features.filter((f) => !about.highlights.includes(f));
   const specs = [
     ...quickFacts,
     ...about.facts.filter((f) => !quickFacts.some((q) => q.label === f.label)),
-    sortedSizes.length
-      ? { label: 'Sizes', value: sortedSizes.map((o) => (o.state === 'sold-out' ? `${shortSize(o.size)} (sold out)` : shortSize(o.size))).join(', ') }
-      : null,
   ].filter((f): f is { label: string; value: string } => !!f);
+  const points = [...about.highlights, ...about.features.filter((f) => !about.highlights.includes(f))];
+  const city = profileFor(listing.storeId ?? '').city;
+  const buyLabel = `buy from ${listing.brand}`;
+  const price = listing.price ? tidyPrice(listing.price) : undefined;
+  const saveLabel = saved ? 'in your wardrobe' : 'add to wardrobe';
+  const saveSpoken = saved ? 'in your wardrobes, tap to change' : 'add to wardrobe';
+  const openPhoto = (i: number) => {
+    setPhoto(i);
+    setLightbox(true);
+  };
+  const picture = (i: number, shape: number) => (
+    <Pressable key={gallery[i]} onPress={() => openPhoto(i)} accessibilityRole="button" accessibilityLabel={`photo ${i + 1} of ${gallery.length}, open it full screen`}>
+      <ProductImage
+        listing={{ image: gallery[i], tileColor: listing.tileColor, icon: listing.icon }}
+        style={[s.photo, { aspectRatio: shape }]}
+        iconSize={48}
+        priority={i === 0 ? 'high' : 'normal'}
+        maxWidth={1400}
+        alt={`${listing.title}, photo ${i + 1} of ${gallery.length}`}
+      />
+    </Pressable>
+  );
 
-  const info = (
-    <>
-      {/* 1. What it is and what it costs. */}
-      <View style={[s.brandRow, rise(0)]}>
-        <BrandMark brand={listing.brand} size={28} />
-        <Text style={s.brand} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-          {listing.brand}
-        </Text>
-        <Pressable
-          onPress={share}
-          hitSlop={8}
-          accessibilityRole="button"
-          accessibilityLabel={copied ? 'link copied' : 'share this piece'}
-          style={({ hovered, pressed }) => [s.share, transition('background-color, transform', Dur.base, Ease.out), hovered && s.shareHover, pressed && s.pressed]}>
-          {copied ? <CheckIcon size={16} color={Brand.red} weight={2.2} /> : <ShareIcon size={16} color={Brand.red} weight={2} />}
-          <Text style={s.shareText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            {copied ? 'link copied' : 'share'}
-          </Text>
-        </Pressable>
-      </View>
-      <View style={rise(1)}>
-        <Text style={[s.title, wide && s.titleWide]} accessibilityRole="header">
-          {listing.title}
-        </Text>
-      </View>
-      <View style={rise(2)}>
-        <View style={s.priceRow}>
-          {listing.price ? (
-            <>
-              <Text style={[s.price, wide && s.priceWide, !!listing.wasPrice && s.priceSale]}>{listing.price}</Text>
-              {listing.wasPrice && <Text style={s.was}>{listing.wasPrice}</Text>}
-            </>
-          ) : (
-            <Text style={s.priceUnknown}>{checkFailure ? 'price not confirmed' : 'checking the shop…'}</Text>
-          )}
-          {soldOut && (
-            <View style={s.soldOut}>
-              <Text style={s.soldOutText} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                sold out
-              </Text>
-            </View>
-          )}
-        </View>
-        {listing.price && listing.verifiedAt !== undefined && !checkFailure && (
-          <View style={s.checked}>
-            <VerifiedIcon size={15} color={Brand.red} weight={2} />
-            <Text style={s.checkedText}>price and sizes from {listing.brand}, just now</Text>
-          </View>
+  // What it is and what it costs.
+  const name = (
+    <View style={s.head}>
+      <Text style={s.title} accessibilityRole="header">
+        {tidyName(listing.title)}
+      </Text>
+      <Text style={s.price}>{price ?? (checkFailure ? 'price not confirmed' : 'checking the shop…')}</Text>
+      {!!listing.wasPrice && !!listing.price && <Words>was {tidyPrice(listing.wasPrice)}</Words>}
+      <View style={s.after}>
+        <WordLink onPress={() => listing.storeId && router.push({ pathname: '/shops/[id]', params: { id: listing.storeId } })}>{city ? `${listing.brand}, ${city}` : listing.brand}</WordLink>
+        {!!listing.color && <Words>{listing.color.toLowerCase()}</Words>}
+        {soldOut && (
+          <Words bold red>
+            sold out
+          </Words>
         )}
-        {checkFailure && (
-          <View style={s.notice}>
-            <Text style={s.noticeText}>
-              couldn’t reach {listing.brand} just now, price and stock may have changed.{' '}
-            </Text>
-            {checkFailure.reason === 'check-failed' && (
-              <Pressable onPress={() => id && recheck(id)} hitSlop={10} accessibilityRole="button" accessibilityLabel="check the shop again">
-                <Text style={s.noticeLink}>try again</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
+        <WordLink role="button" onPress={share} label={copied ? 'link copied' : 'share this piece'}>
+          {copied ? 'link copied' : 'share'}
+        </WordLink>
       </View>
+    </View>
+  );
 
-      {/* 2. Size — every size on show, one tap to choose. */}
-      <View style={[s.sizeBlock, rise(3)]}>
-        <View style={s.sizeHead}>
-          <Text style={s.label} accessibilityRole="header" {...headingLevel(2)} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            size
-          </Text>
-          {pickedSize && (
-            <Text style={s.labelValue} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {shortSize(pickedSize)}
-            </Text>
-          )}
-          <View style={s.grow} />
-          {sizes.length > 0 && (
-            <Pressable onPress={() => router.push('/style')} hitSlop={8} accessibilityRole="link" style={s.sizeLink}>
-              {({ hovered }) => (
-                <>
-                  <RulerIcon size={16} color={Brand.red} weight={2} />
-                  <Text style={[s.sizeLinkText, hovered && s.underline]}>{hasUsualSize ? 'your sizes' : 'add your sizes'}</Text>
-                </>
-              )}
-            </Pressable>
-          )}
-        </View>
-        {guidance && (
-          <Pressable
-            style={({ hovered }) => [s.recCard, transition('border-color', Dur.base), hovered && s.recCardHover]}
-            onPress={() => router.push('/style')}
-            accessibilityRole="button"
-            accessibilityHint="change your sizes"
-            accessibilityLabel={`${YOUR_SIZE_LABEL[guidance.level]}. ${guidance.why} ${HONEST_NOTE}`}>
-            <View style={s.recIcon}>
-              <SizeDial level={guidance.level} size={26} track="rgba(187,38,43,0.25)" />
-            </View>
-            <View style={s.recWords}>
-              <Text style={s.recSize}>{YOUR_SIZE_LABEL[guidance.level]}</Text>
-              <Text style={s.recReason}>
-                {guidance.why} {HONEST_NOTE}
-              </Text>
-            </View>
-          </Pressable>
-        )}
+  // Every size as a word, one tap to choose.
+  const size = (
+    <Row flush>
+      <Col rule>
+        <Words bold header={2}>
+          size
+        </Words>
         {sizes.length > 0 ? (
-          <>
-            <View style={s.chips} accessibilityRole="radiogroup" accessibilityLabel="pick a size">
-              {sortedSizes.map(({ size: x, state }) => {
-                // Only a size the shop confirmed is buyable can be picked;
-                // `unknown` is its own state — not sold out, not offered either.
-                const active = x === pickedSize;
-                const open = state === 'in-stock';
-                const isRec = !!suggestedSize && x.toUpperCase() === suggestedSize.toUpperCase();
-                const note = state === 'sold-out' ? 'sold out' : state === 'unknown' ? 'not confirmed' : isRec ? 'your size' : '';
-                return (
-                  <Pressable
-                    key={x}
-                    disabled={!open}
-                    onPress={() => setPickedSize(active ? null : x)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active, disabled: !open }}
-                    accessibilityLabel={`size ${x}${note ? `, ${note}` : ''}`}
-                    style={({ hovered, pressed }) => [
-                      s.chip,
-                      transition('background-color, border-color, transform', Dur.fast, Ease.out),
-                      !open && s.chipOff,
-                      state === 'unknown' && s.chipUnknown,
-                      hovered && open && s.chipHover,
-                      active && s.chipOn,
-                      pressed && open && s.pressed,
-                    ]}>
-                    <Text
-                      style={[s.chipText, !open && s.chipTextOff, state === 'sold-out' && s.strike, active && s.chipTextOn]}
-                      maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}
-                      importantForAccessibility="no">
-                      {shortSize(x)}
-                    </Text>
-                    {isRec && !active && <View style={s.chipDot} />}
-                  </Pressable>
-                );
-              })}
-            </View>
-            <Text style={s.sizeNote}>
-              {pickedSize
-                ? `${shortSize(pickedSize)} is picked for you when you buy, and saved with it in your wardrobe.`
-                : suggestedSize
-                  ? 'the red dot is your size. crossed-out sizes are sold out.'
-                  : sortedSizes.some((o) => o.state === 'sold-out')
-                    ? 'crossed-out sizes are sold out.'
-                    : ''}
-            </Text>
-          </>
+          <View style={s.sizes} accessibilityRole="radiogroup" accessibilityLabel="pick a size">
+            {sortedSizes.map(({ size: x, state }) => {
+              // Only a size the shop confirmed is buyable can be picked;
+              // `unknown` is its own state: not sold out, not offered either.
+              const active = x === pickedSize;
+              const open = state === 'in-stock';
+              const isRec = !!suggestedSize && x.toUpperCase() === suggestedSize.toUpperCase();
+              const note = state === 'sold-out' ? 'sold out' : state === 'unknown' ? 'not confirmed' : isRec ? 'your size' : '';
+              return (
+                <WordLink
+                  key={x}
+                  role="radio"
+                  tall
+                  on={active}
+                  disabled={!open}
+                  strike={state === 'sold-out'}
+                  onPress={() => setPickedSize(active ? null : x)}
+                  label={`size ${x}${note ? `, ${note}` : ''}`}
+                  style={[s.size, state === 'unknown' && s.unsure]}>
+                  {shortSize(x)}
+                </WordLink>
+              );
+            })}
+          </View>
         ) : (
-          <Text style={s.quiet}>sizes aren’t listed here, check them on {listing.brand}.</Text>
+          <Words>sizes aren’t listed here, check them on {listing.brand}.</Words>
         )}
-      </View>
+        {guidance && (
+          <Words>
+            {guidance.why} {HONEST_NOTE}
+          </Words>
+        )}
+        {sizes.length > 0 && <WordLink onPress={() => router.push('/style')}>{hasUsualSize ? 'change your sizes' : 'add your sizes'}</WordLink>}
+      </Col>
+    </Row>
+  );
 
-      {/* 3. Buy / save (pinned to the bottom edge on phones). */}
-      {wide && (
-        <View
-          style={[s.actions, rise(4)]}
-          onLayout={(e) => {
-            buyEdge.current = e.nativeEvent.layout.y + e.nativeEvent.layout.height + 90;
-          }}>
-          {buyUrl && (
-            <Button
-              label={`buy from ${listing.brand}`}
-              onPress={buy}
-              size="lg"
-              full
-              trailing={(color) => <ExternalIcon size={18} color={color} weight={2} />}
-              accessibilityLabel={`buy from ${listing.brand}`}
-              accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`}
-            />
+  // How buying works, in a line each, then what the shop says it's made of.
+  const facts: { label: string; value: ReactNode }[] = [
+    {
+      label: 'price',
+      value: checkFailure ? (
+        <>
+          <Words>couldn’t reach {listing.brand} just now, price and stock may have changed</Words>
+          {checkFailure.reason === 'check-failed' && (
+            <WordLink role="button" bold onPress={() => id && recheck(id)} label="check the shop again">
+              try again
+            </WordLink>
           )}
-          <Button
-            label={saved ? 'in your wardrobe' : 'add to wardrobe'}
-            onPress={toggleSave}
-            variant="outline"
-            size="lg"
-            full
-            icon={(color) => (
-              <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
-                <WardrobeIcon size={21} color={color} filled={saved} />
-              </View>
-            )}
-            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-          />
+        </>
+      ) : listing.price && listing.verifiedAt !== undefined ? (
+        `live from ${listing.brand}`
+      ) : (
+        'checking the shop'
+      ),
+    },
+    { label: 'payment', value: `you pay ${listing.brand} directly` },
+    { label: 'delivery', value: 'cost shows at their checkout' },
+    {
+      label: 'returns',
+      value: returns ? (
+        <>
+          <Words>{returns.line}</Words>
+          <WordLink onPress={() => openExternal(returns.source, { label: `${listing.brand}’s returns policy` })} label={`${listing.brand}’s returns policy`}>
+            their policy
+          </WordLink>
+        </>
+      ) : (
+        `under ${listing.brand}’s own policy`
+      ),
+    },
+  ];
+  const table = (rows: { label: string; value: ReactNode }[]) =>
+    rows.map((f) => (
+      <Row key={f.label} flush style={s.fact}>
+        <Col>
+          <Words bold>{f.label.toLowerCase()}</Words>
+        </Col>
+        <Col>{typeof f.value === 'string' ? <Words>{f.value}</Words> : f.value}</Col>
+      </Row>
+    ));
+
+  const buying = (
+    <View
+      style={s.buying}
+      onLayout={(e) => {
+        // Measured from the page's top: the details column starts there.
+        buyEdge.current = Math.max(400, e.nativeEvent.layout.y + 260);
+      }}>
+      {size}
+      {wide && (
+        <View>
+          {buyUrl && <Button label={buyLabel} onPress={buy} size="lg" full accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`} />}
+          <Button label={saveLabel} onPress={toggleSave} variant="outline" size="lg" full accessibilityLabel={saveSpoken} />
         </View>
       )}
-
-      {/* 4. How buying works, in three plain lines. */}
-      <View style={[s.promises, rise(5)]}>
-        <View style={s.promise}>
-          <VerifiedIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>sold by {listing.brand}, you pay them directly</Text>
-        </View>
-        <View style={s.promise}>
-          <BagIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>
-            {listing.brand} posts it to you. delivery cost shows at their checkout.
-          </Text>
-        </View>
-        <View style={s.promise}>
-          <CheckIcon size={18} color={Brand.red} />
-          <Text style={s.promiseText}>
-            {returns ? (
-              <>
-                returns: {returns.line}.{' '}
-                <Text style={s.promiseLink} accessibilityRole="link" onPress={() => openExternal(returns.source, { label: `${listing.brand}’s returns policy` })}>
-                  their policy
-                </Text>
-              </>
-            ) : (
-              `returns and refunds are with ${listing.brand}, under their own policy.`
-            )}
-          </Text>
-        </View>
-        {affiliateOn && <Text style={s.promiseText}>shroo may earn a small commission if you buy. you pay the same.</Text>}
+      <View>
+        {table(facts)}
+        {affiliateOn && <Words dim>shroo may earn a small commission if you buy. you pay the same.</Words>}
       </View>
+    </View>
+  );
 
-      {/* 5. The key facts at a glance. */}
-      {quickFacts.length > 0 && (
-        <View style={[s.facts, rise(6)]}>
-          {quickFacts.map((f) => (
-            <View key={f.label} style={s.fact}>
-              <Text style={s.factKey} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                {f.label}
-              </Text>
-              <Text style={s.factVal}>{f.value}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
-      {/* 6. Everything the shop says about it, folded into sections. */}
-      <View style={[s.folds, rise(7)]}>
-        {about.highlights.length > 0 && (
-          <Accordion title="highlights" defaultOpen>
-            {about.highlights.map((p) => (
-              <View key={p} style={s.pointRow}>
-                <View style={s.pointDot} />
-                <Text style={s.pointText}>{p}</Text>
-              </View>
-            ))}
-          </Accordion>
-        )}
-        {(about.paragraphs.length > 0 || moreFeatures.length > 0) && (
-          <Accordion title="the details" defaultOpen={about.highlights.length === 0}>
-            {about.paragraphs.map((p) => (
-              <Text key={p} style={s.paragraph}>
-                {p}
-              </Text>
-            ))}
-            {moreFeatures.map((p) => (
-              <View key={p} style={s.pointRow}>
-                <View style={s.pointDot} />
-                <Text style={s.pointText}>{p}</Text>
-              </View>
-            ))}
-          </Accordion>
-        )}
-        {specs.length > 0 && (
-          <Accordion title="specifications">
-            {specs.map((f) => (
-              <View key={f.label} style={s.specRow}>
-                <Text style={s.specKey}>{f.label.toLowerCase()}</Text>
-                <Text style={s.specVal}>{f.value}</Text>
-              </View>
-            ))}
-          </Accordion>
-        )}
-        <Accordion title="buying through shroo">
-          <Text style={s.paragraph}>
-            buy opens this piece on {listing.brand}’s own site, and you pay them there. to buy from several shops at once, add pieces to your
-            wardrobe and check out from there. shroo never sees the payment. delivery, returns and your order all stay with {listing.brand}.
-          </Text>
-        </Accordion>
-        <View style={s.foldsEnd} />
-      </View>
+  const words = (
+    <>
+      {about.paragraphs.map((p) => (
+        <Words key={p} style={s.paragraph}>
+          {p}
+        </Words>
+      ))}
+      {points.map((p) => (
+        <Words key={p}>{p}</Words>
+      ))}
     </>
   );
+  const hasWords = about.paragraphs.length + points.length > 0;
+  const rest = gallery.slice(1).map((_, i) => i + 1);
 
   return (
     <View ref={screen} style={s.screen}>
-      <ScrollView contentContainerStyle={!wide && s.contentNarrow} showsVerticalScrollIndicator={false} bounces={false}>
+      <ScrollView showsVerticalScrollIndicator={false} bounces={false}>
         {wide ? (
-          <View style={[s.page, { paddingHorizontal: pad }]}>
-            <View style={[s.crumbs, { width: thumbsWidth(gallery.length) + stageW + gap + infoW }]}>
-              <View style={s.trail} accessibilityRole="none">
-                <Crumb label="shop" onPress={() => router.push('/shop/all')} />
-                {(listing.gender === 'women' || listing.gender === 'men') && <Crumb label={listing.gender} onPress={() => router.push(listing.gender === 'men' ? '/shop/men' : '/shop/women')} />}
-                <Text style={s.trailHere} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  {listing.brand}
-                </Text>
-              </View>
-            </View>
-            <View style={[s.split, { gap }]}>
-              {/* The photos stay put while the details scroll past them. */}
-              <View style={s.pinned}>
-                <Gallery listing={listing} photos={gallery} index={photo} onIndex={setPhoto} width={stageW} height={stageH} />
-              </View>
-              <View style={{ width: infoW }}>{info}</View>
-            </View>
+          <View style={[s.top, s.photos]}>
+            <Row>
+              <Col span={3}>{picture(0, aspect)}</Col>
+              {roomy && <Col />}
+              <Col span={roomy ? 2 : 3} rule style={s.details}>
+                {name}
+                {buying}
+              </Col>
+            </Row>
+            {rest
+              .filter((i) => i % 2 === 1)
+              .map((i) => (
+                <Row key={gallery[i]}>
+                  <Col span={3}>{picture(i, GRID_ASPECT)}</Col>
+                  <Col span={3}>{i + 1 < gallery.length && picture(i + 1, GRID_ASPECT)}</Col>
+                </Row>
+              ))}
           </View>
         ) : (
-          <>
-            <SwipeGallery listing={listing} photos={gallery} index={photo} onIndex={setPhoto} width={width} height={swipeH} />
-            <View style={s.bodyNarrow}>{info}</View>
-          </>
+          <View style={[s.top, s.photos]}>
+            <Row>
+              <Col>{picture(0, aspect)}</Col>
+            </Row>
+            <Row>
+              <Col rule>{name}</Col>
+            </Row>
+            <Row style={s.after}>
+              <Col>{buying}</Col>
+            </Row>
+            {rest.map((i) => (
+              <Row key={gallery[i]}>
+                <Col>{picture(i, GRID_ASPECT)}</Col>
+              </Row>
+            ))}
+          </View>
         )}
 
-        <View style={[s.more, wide && s.moreWide]}>
+        {/* What the shop says about it, in full. */}
+        {(hasWords || specs.length > 0) && (
+          <View style={[{ marginTop: sectionGap(wide) }, !wide && s.photos]}>
+            {wide ? (
+              <Row>
+                <Col rule>
+                  <Words bold header={2}>
+                    about it
+                  </Words>
+                </Col>
+                <Col span={2} rule>
+                  {hasWords ? words : null}
+                </Col>
+                <Col />
+                <Col span={2}>{table(specs)}</Col>
+              </Row>
+            ) : (
+              <>
+                {hasWords && (
+                  <Row>
+                    <Col rule>
+                      <Words bold header={2}>
+                        about it
+                      </Words>
+                      {words}
+                    </Col>
+                  </Row>
+                )}
+                <Row>
+                  <Col>{table(specs)}</Col>
+                </Row>
+              </>
+            )}
+          </View>
+        )}
+
+        <View style={{ marginTop: sectionGap(wide) }}>
           <PieceRail
-            kicker="more like this"
             title="you may also like"
             items={similar.map(resolve)}
             wide={wide}
-            pad={wide ? railPad : 20}
             savedIds={savedIds}
             onOpen={(p) => router.push({ pathname: '/listing/[id]', params: { id: p.id } })}
             onToggleSave={(p) => saveToWardrobe(p)}
           />
         </View>
 
-        {/* The site footer (about, contact, privacy…) at the bottom, as on every page. */}
         <SiteFooter />
       </ScrollView>
 
+      <Lightbox open={lightbox} onClose={() => setLightbox(false)} title={listing.title} photos={gallery} index={photo} onIndex={setPhoto} />
+
       {wide ? (
-        <BuyBar scope={screen} edge={buyEdge} pad={pad} resetKey={listing.id}>
-          <ProductImage listing={listing} style={s.barThumb} radius={4} iconSize={16} />
-          <View style={s.barWords}>
-            <Text style={s.barBrand} numberOfLines={1} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-              {listing.brand}
-              {pickedSize ? `  ·  size ${shortSize(pickedSize)}` : ''}
-            </Text>
-            <Text style={s.barTitle} numberOfLines={1}>
-              {listing.title}
-            </Text>
-          </View>
-          {listing.price ? <Text style={[s.barPrice, !!listing.wasPrice && s.priceSale]}>{listing.price}</Text> : null}
-          <Button
-            label={saved ? 'in your wardrobe' : 'add to wardrobe'}
-            onPress={toggleSave}
-            variant="outline"
-            icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
-            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-            style={s.centered}
-          />
-          {buyUrl && (
-            <Button
-              label={`buy from ${listing.brand}`}
-              onPress={buy}
-              trailing={(color) => <ExternalIcon size={16} color={color} weight={2} />}
-              accessibilityLabel={`buy from ${listing.brand}`}
-              style={s.centered}
-            />
-          )}
+        <BuyBar scope={screen} edge={buyEdge} resetKey={listing.id}>
+          <Row style={s.barRow}>
+            <Col span={2} style={s.barCell}>
+              <Words bold lines={1}>
+                {tidyName(listing.title)}
+              </Words>
+            </Col>
+            <Col style={s.barCell}>
+              <Words lines={1}>{pickedSize ? `${price ?? ''} size ${shortSize(pickedSize)}`.trim() : (price ?? '')}</Words>
+            </Col>
+            <Col span={3}>
+              <View style={s.barButtons}>
+                <Button label={saveLabel} onPress={toggleSave} variant="outline" accessibilityLabel={saveSpoken} style={s.half} />
+                {buyUrl && <Button label={buyLabel} onPress={buy} style={s.half} />}
+              </View>
+            </Col>
+          </Row>
         </BuyBar>
       ) : (
         <SafeAreaView style={s.footer} edges={['bottom']}>
-          {listing.price ? (
-            <View style={s.footerPrice}>
-              <Text style={[s.footerPriceText, !!listing.wasPrice && s.priceSale]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                {listing.price}
-              </Text>
-              {pickedSize && (
-                <Text style={s.footerSize} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-                  size {shortSize(pickedSize)}
-                </Text>
-              )}
-            </View>
-          ) : null}
-          <Pressable
-            onPress={toggleSave}
-            accessibilityRole="button"
-            accessibilityState={{ selected: saved }}
-            accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-            style={({ pressed }) => [s.saveRound, saved && s.saveRoundOn, pressed && s.pressed]}>
-            <View key={saved ? 'on' : 'off'} style={saved ? play(Moves.pop, Dur.slow, Ease.spring) : undefined}>
-              <WardrobeIcon size={22} color={Brand.red} filled={saved} />
-            </View>
-          </Pressable>
-          <View style={{ flex: 1 }}>
+          <Button label={saved ? 'saved' : 'save'} onPress={toggleSave} variant="outline" size="lg" accessibilityLabel={saveSpoken} />
+          <View style={s.half}>
             {buyUrl ? (
-              <Button
-                label={`buy from ${listing.brand}`}
-                onPress={buy}
-                full
-                trailing={(color) => <ExternalIcon size={16} color={color} weight={2} />}
-                accessibilityLabel={`buy from ${listing.brand}`}
-                accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`}
-              />
+              <Button label={buyLabel} onPress={buy} size="lg" full accessibilityHint={`opens this piece on ${listing.brand}’s own site, where you pay`} />
             ) : (
-              <Button
-                label={saved ? 'in your wardrobe' : 'add to wardrobe'}
-                onPress={toggleSave}
-                variant={saved ? 'outline' : undefined}
-                full
-                icon={(color) => <WardrobeIcon size={18} color={color} filled={saved} />}
-                accessibilityLabel={saved ? 'in your wardrobes, tap to change' : 'add to wardrobe'}
-              />
+              <Words style={s.noBuy}>not for sale just now</Words>
             )}
           </View>
         </SafeAreaView>
@@ -725,32 +598,13 @@ export default function ListingScreen() {
   );
 }
 
-/** One step of the "shop / women / brand" trail above the photos. */
-function Crumb({ label, onPress }: { label: string; onPress: () => void }) {
-  const s = useThemedStyles(makeStyles);
-  return (
-    <>
-      <Pressable onPress={onPress} hitSlop={6} accessibilityRole="link" accessibilityLabel={label}>
-        {({ hovered }) => (
-          <Text style={[s.trailLink, transition('color', Dur.fast), hovered && s.trailLinkHover]} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-            {label}
-          </Text>
-        )}
-      </Pressable>
-      <Text style={s.trailSlash} importantForAccessibility="no" maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE}>
-        /
-      </Text>
-    </>
-  );
-}
-
 /**
- * The piece and its buy button on a slim bar under the header — there once
- * the real button has scrolled away, gone again when it's back, so buying is
- * never more than one obvious press from anywhere on the page. Website only,
- * written straight to the DOM by the page's scroll; `inert` while hidden.
+ * The piece and its buy button on a slim bar under the header: there once the
+ * real button has scrolled away, gone again when it's back, so buying is
+ * never more than one press from anywhere on the page. Website only, written
+ * straight to the DOM by the page's scroll; `inert` while hidden.
  */
-function BuyBar({ scope, edge, pad, resetKey, children }: { scope: RefObject<View | null>; edge: RefObject<number>; pad: number; resetKey: string; children: React.ReactNode }) {
+function BuyBar({ scope, edge, resetKey, children }: { scope: RefObject<View | null>; edge: RefObject<number>; resetKey: string; children: ReactNode }) {
   const s = useThemedStyles(makeStyles);
   const bar = useRef<View>(null);
   const apply = useCallback(
@@ -767,7 +621,7 @@ function BuyBar({ scope, edge, pad, resetKey, children }: { scope: RefObject<Vie
   if (Platform.OS !== 'web') return null;
   return (
     <View ref={bar} style={s.bar} role="region" accessibilityLabel="buy this piece">
-      <View style={[s.barInner, { paddingHorizontal: pad }]}>{children}</View>
+      {children}
     </View>
   );
 }
@@ -775,119 +629,25 @@ function BuyBar({ scope, edge, pad, resetKey, children }: { scope: RefObject<Vie
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
-    grow: { flex: 1 },
-    centered: { alignSelf: 'center' },
-    pressed: { transform: [{ scale: 0.95 }] },
-    saveRound: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
-    saveRoundOn: { backgroundColor: c.accentSoft },
-    promiseLink: { color: Brand.red, textDecorationLine: 'underline' },
-    underline: { textDecorationLine: 'underline' },
-    strike: { textDecorationLine: 'line-through' },
+    top: { paddingTop: GUTTER },
+    photos: { gap: GUTTER },
+    photo: { width: '100%', backgroundColor: c.bgSunk, ...web({ cursor: 'zoom-in' }) },
+    blank: { width: '100%', aspectRatio: DEFAULT_PHOTO_ASPECT, backgroundColor: c.bgSunk },
+    stacked: { flexDirection: 'column' },
+    after: { marginTop: GUTTER },
 
-    // wide: one capped page, photos pinned on the left
-    page: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', paddingBottom: 40 },
-    // As wide as the photos-and-details block beneath it, so the two share a left edge.
-    crumbs: { flexDirection: 'row', alignItems: 'center', height: 60, maxWidth: '100%', alignSelf: 'center' },
-    trail: { flexDirection: 'row', alignItems: 'center', gap: 9, flexShrink: 1 },
-    trailLink: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.6, color: c.textDim, textTransform: 'uppercase' },
-    trailLinkHover: { color: Brand.red },
-    trailSlash: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textFaint },
-    trailHere: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: c.text, textTransform: 'uppercase', flexShrink: 1 },
-    split: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'center' },
-    // Pinned just under where the buy bar sits, so the bar never covers the photo.
-    pinned: web({ position: 'sticky', top: 84 }),
+    // The name hangs from the top of the photo and buying stands on its foot, with the white between them.
+    details: { justifyContent: 'space-between', gap: GUTTER * 3 },
+    head: { paddingTop: 2 },
+    title: { fontFamily: Fonts.sansBold, fontSize: TextSize.medium, lineHeight: 30, color: c.text },
+    price: { fontFamily: Fonts.sans, fontSize: TextSize.medium, lineHeight: 30, color: c.text },
 
-    // narrow: stacked, with room for the pinned footer
-    contentNarrow: { paddingBottom: 8 },
-    bodyNarrow: { paddingHorizontal: 20, paddingTop: 22 },
-
-    // 1. what it is / what it costs
-    brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    brand: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.9, color: c.text, textTransform: 'uppercase' },
-    share: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 999, ...web({ cursor: 'pointer' }) },
-    shareHover: { backgroundColor: c.accentSoft },
-    shareText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
-    title: { fontFamily: Fonts.display, fontSize: TextSize.medium, lineHeight: 31, letterSpacing: -0.3, color: c.text, marginTop: 14, ...web({ textWrap: 'balance' }) },
-    titleWide: { fontSize: TextSize.medium, lineHeight: 31, letterSpacing: -0.6 },
-    priceRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-    price: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
-    priceWide: { fontSize: TextSize.medium },
-    priceSale: { color: Brand.red },
-    was: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textFaint, textDecorationLine: 'line-through' },
-    priceUnknown: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    soldOut: { alignSelf: 'center', borderWidth: 1.5, borderColor: Brand.red, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-    soldOutText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.red, textTransform: 'uppercase' },
-    checked: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-    checkedText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    notice: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', marginTop: 8 },
-    noticeText: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20 },
-    noticeLink: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red, lineHeight: 20 },
-
-    // 2. size
-    sizeBlock: { marginTop: 26, paddingTop: 22, borderTopWidth: 1, borderTopColor: c.lineStrong },
-    sizeHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 14 },
-    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.7, color: c.text, textTransform: 'uppercase' },
-    labelValue: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.5, color: Brand.red, textTransform: 'uppercase' },
-    sizeLink: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-    sizeLinkText: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.red },
-    recCard: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: c.accentSoft, borderWidth: 1.5, borderColor: 'transparent' },
-    recCardHover: { borderColor: Brand.red },
-    recIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' },
-    recWords: { flex: 1 },
-    recSize: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text },
-    recReason: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 19, marginTop: 2 },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: {
-      minWidth: 58,
-      height: 48,
-      paddingHorizontal: 16,
-      borderRadius: 999,
-      borderWidth: 1.5,
-      borderColor: c.lineStrong,
-      backgroundColor: c.card,
-      alignItems: 'center',
-      justifyContent: 'center',
-      ...web({ cursor: 'pointer' }),
-    },
-    chipHover: { borderColor: Brand.red, transform: [{ translateY: -2 }] },
-    chipOn: { backgroundColor: Brand.red, borderColor: Brand.red },
-    chipOff: { backgroundColor: 'transparent', borderColor: c.line, ...web({ cursor: 'not-allowed' }) },
-    chipUnknown: { borderStyle: 'dashed', borderColor: c.lineStrong },
-    chipText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.4, color: c.text },
-    chipTextOff: { fontFamily: Fonts.sansMedium, color: c.textFaint },
-    chipTextOn: { fontFamily: Fonts.sansBold, color: Brand.offWhite },
-    chipDot: { position: 'absolute', top: 5, right: 7, width: 7, height: 7, borderRadius: 4, backgroundColor: Brand.red },
-    sizeNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20, marginTop: 12 },
-    quiet: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 20 },
-
-    // 3. buy / save
-    actions: { gap: 10, marginTop: 24 },
-
-    // 4. how buying works
-    promises: { gap: 11, marginTop: 24 },
-    promise: { flexDirection: 'row', alignItems: 'flex-start', gap: 11 },
-    promiseText: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, lineHeight: 19 },
-
-    // 5. key facts
-    facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 26 },
-    fact: { flexGrow: 1, flexBasis: '45%', backgroundColor: c.card, borderRadius: 10, paddingVertical: 13, paddingHorizontal: 15 },
-    factKey: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: Brand.red, textTransform: 'uppercase' },
-    factVal: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, lineHeight: 19, marginTop: 4 },
-
-    // 6. folded sections
-    folds: { marginTop: 28 },
-    foldsEnd: { borderTopWidth: 1, borderTopColor: c.lineStrong },
-    pointRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, marginBottom: 8 },
-    pointDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Brand.red, marginTop: 8 },
-    pointText: { flex: 1, fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.text, lineHeight: 21 },
-    paragraph: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, lineHeight: 21, marginBottom: 10 },
-    specRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: c.line },
-    specKey: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },
-    specVal: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.text, flexShrink: 1, textAlign: 'right' },
-
-    // you may also like
-    more: { paddingTop: 44, paddingBottom: 48, marginTop: 28, borderTopWidth: 1.5, borderTopColor: Brand.red },
-    moreWide: { paddingTop: 64, paddingBottom: 80, marginTop: 40 },
+    buying: { gap: GUTTER },
+    sizes: { flexDirection: 'row', flexWrap: 'wrap' },
+    size: { minWidth: 56, paddingRight: 16, alignSelf: 'auto' },
+    unsure: { opacity: 0.5 },
+    fact: { borderTopWidth: 1, borderTopColor: c.text, paddingTop: 10, paddingBottom: 10 },
+    paragraph: { marginBottom: GUTTER },
 
     // wide: the buy bar under the header
     bar: {
@@ -896,33 +656,19 @@ const makeStyles = (c: Palette) =>
       right: 0,
       top: 0,
       zIndex: 20,
-      backgroundColor: 'rgba(247,243,236,0.9)',
-      borderBottomWidth: 1,
-      borderBottomColor: c.lineStrong,
+      backgroundColor: c.bg,
+      borderBottomWidth: 2,
+      borderBottomColor: c.text,
       transform: [{ translateY: -90 }],
       ...transition('transform', Dur.slow, Ease.out),
-      ...web({ backdropFilter: 'saturate(160%) blur(16px)', willChange: 'transform' }),
+      ...web({ willChange: 'transform' }),
     },
-    barInner: { width: '100%', maxWidth: PAGE_MAX, alignSelf: 'center', height: 70, flexDirection: 'row', alignItems: 'center', gap: 14 },
-    barThumb: { width: 40, height: 50, backgroundColor: c.card },
-    barWords: { flex: 1 },
-    barBrand: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 0.7, color: c.textDim, textTransform: 'uppercase' },
-    barTitle: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, marginTop: 2 },
-    barPrice: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text, marginRight: 4 },
+    barRow: { paddingVertical: 10 },
+    barCell: { justifyContent: 'center' },
+    barButtons: { flexDirection: 'row', gap: GUTTER },
+    half: { flex: 1 },
 
     // narrow: buy and save, pinned to the bottom edge
-    footer: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.lineStrong },
-    footerPrice: { marginRight: 2 },
-    footerPriceText: { fontFamily: Fonts.display, fontSize: TextSize.small, color: c.text },
-    footerSize: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, marginTop: 1 },
-
-    loading: { padding: 0, gap: 22 },
-    loadingWide: { flexDirection: 'row', justifyContent: 'center', gap: 64, paddingTop: 64, paddingHorizontal: 48 },
-    loadingLines: { width: 420, maxWidth: '100%', gap: 14, paddingTop: 8 },
-    loadingLinesNarrow: { width: '100%', paddingHorizontal: 20 },
-    loadingGap: { marginTop: 14 },
-
-    notFound: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 14 },
-    notFoundIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-    missingSub: { fontFamily: Fonts.sans, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 20, maxWidth: 440, marginBottom: 8 },
+    footer: { flexDirection: 'row', backgroundColor: c.bg, borderTopWidth: 2, borderTopColor: c.text },
+    noBuy: { padding: GUTTER },
   });

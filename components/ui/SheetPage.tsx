@@ -97,7 +97,7 @@ const makeStyles = (c: Palette) =>
     head: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 },
     headText: { flex: 1, minWidth: 0 },
     title: { marginTop: 10 },
-    close: { width: 48, height: 48, borderRadius: 24, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
+    close: { width: 48, height: 48, borderWidth: 1.5, borderColor: Brand.red, alignItems: 'center', justifyContent: 'center', ...web({ cursor: 'pointer' }) },
     closeHover: { backgroundColor: Brand.red },
     closePressed: { transform: [{ scale: 0.92 }] },
     intro: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: 14 },

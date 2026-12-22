@@ -94,10 +94,10 @@ export function TextLink({ lead, label, onPress, accessibilityLabel, back = fals
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { gap: 22, marginTop: 32, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)' },
-    error: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, borderRadius: 16, padding: 14, backgroundColor: c.accentSoft },
+    card: { gap: 22, marginTop: 32, backgroundColor: c.card, padding: 24 },
+    error: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, backgroundColor: c.accentSoft },
     errorText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: c.text },
-    show: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: c.textDim },
+    show: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.textDim },
     showHover: { color: Brand.red },
     link: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 6, alignSelf: 'center' },
     linkLead: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim },

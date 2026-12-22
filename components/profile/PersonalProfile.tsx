@@ -104,7 +104,7 @@ export default function PersonalProfile() {
                 <CountUp value={items.length} ms={900} style={s.bigNumber} maxFontSizeMultiplier={MAX_CHROME_FONT_SCALE} />
                 <Text style={s.cardSub}>
                   {items.length === 0
-                    ? 'nothing saved yet, tap the hanger on anything you like.'
+                    ? 'nothing saved yet, tap save on anything you like.'
                     : `${items.length === 1 ? 'thing' : 'things'} saved${categories.length ? ` across ${categories.length} ${categories.length === 1 ? 'wardrobe' : 'wardrobes'}` : ''}.`}
                 </Text>
               </>
@@ -235,11 +235,11 @@ const makeStyles = (c: Palette) =>
     dashWide: { flexDirection: 'row', alignItems: 'stretch', marginTop: 40, gap: 20 },
     dashFit: { flex: 1.5 },
     dashSide: { flex: 1 },
-    card: { padding: 24, borderRadius: 22, backgroundColor: c.card, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', ...web({ cursor: 'pointer' }) },
-    cardHover: { transform: [{ translateY: -3 }], boxShadow: '0 18px 40px rgba(30,27,24,0.10)' },
+    card: { padding: 24, backgroundColor: c.card, ...web({ cursor: 'pointer' }) },
+    cardHover: { transform: [{ translateY: -3 }] },
     cardPressed: { transform: [{ scale: 0.99 }] },
     labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, letterSpacing: 1, color: Brand.red, textTransform: 'uppercase' },
+    label: { flex: 1, fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.red },
     arrowGo: { transform: [{ translateX: 4 }] },
     // The count, in the logo's own face.
     bigNumber: { fontFamily: Fonts.display, fontSize: TextSize.large, lineHeight: 59, color: Brand.red, marginTop: 10 },
@@ -251,13 +251,13 @@ const makeStyles = (c: Palette) =>
     sectionWords: { flexShrink: 1 },
     sectionTitle: { marginTop: 8 },
 
-    empty: { alignItems: 'center', gap: 16, marginTop: 24, paddingVertical: 52, paddingHorizontal: 24, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
-    emptyMark: { width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
+    empty: { alignItems: 'center', gap: 16, marginTop: 24, paddingVertical: 52, paddingHorizontal: 24, borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.lineStrong },
+    emptyMark: { width: 64, height: 64, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' },
     emptyText: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: c.textDim, textAlign: 'center', lineHeight: 20, maxWidth: 460 },
     centre: { alignSelf: 'center' },
 
     masonry: { flexDirection: 'row', marginTop: 24 },
-    post: { borderRadius: 8, overflow: 'hidden', backgroundColor: c.card },
+    post: { overflow: 'hidden', backgroundColor: c.card },
     postScrim: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' },
     postInfo: { position: 'absolute', left: 12, right: 12, bottom: 11, gap: 3 },
     postLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -265,12 +265,12 @@ const makeStyles = (c: Palette) =>
     postGo: { opacity: 0, transform: [{ translateX: -4 }] },
     postGoOn: { opacity: 1, transform: [{ translateX: 0 }] },
     postNote: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, color: Brand.offWhite, opacity: 0.85, lineHeight: 19 },
-    vBadge: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite },
-    bin: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
+    vBadge: { position: 'absolute', top: 10, left: 10, width: 28, height: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite },
+    bin: { position: 'absolute', top: 8, right: 8, width: 34, height: 34, alignItems: 'center', justifyContent: 'center', backgroundColor: Brand.offWhite, ...web({ cursor: 'pointer' }) },
     binHover: { backgroundColor: c.accentSoft, transform: [{ scale: 1.08 }] },
     binPressed: { transform: [{ scale: 0.92 }] },
     ask: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 10, padding: 12, backgroundColor: 'rgba(200,36,43,0.94)' },
     askText: { fontFamily: Fonts.display, fontSize: TextSize.small, color: Brand.offWhite, textAlign: 'center' },
-    keep: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, color: Brand.offWhite, textTransform: 'uppercase', paddingVertical: 4 },
+    keep: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: Brand.offWhite, paddingVertical: 4 },
     keepHover: { textDecorationLine: 'underline' },
   });

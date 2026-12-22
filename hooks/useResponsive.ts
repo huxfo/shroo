@@ -50,7 +50,7 @@ export function useHydrated(): boolean {
 }
 
 /** The window width, reported as 0 until hydrated (see `useHydrated`). */
-function useLayoutWidth(): number {
+export function useLayoutWidth(): number {
   const { width } = useWindowDimensions();
   return useHydrated() ? width : 0;
 }

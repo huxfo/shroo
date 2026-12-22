@@ -23,7 +23,7 @@ import { Fonts, TextSize } from '@/constants/theme';
 // From `constants/theme.ts` `light` — kept in sync by hand so this screen has no
 // dependency that could itself be the thing that failed.
 const C = {
-  bg: '#F4F1EC',
+  bg: '#FFFFFF',
   card: '#FFFFFF',
   text: '#1E1B18',
   textDim: '#6B645D',
@@ -142,7 +142,6 @@ const s = StyleSheet.create({
   badge: {
     width: 76,
     height: 76,
-    borderRadius: 38,
     backgroundColor: C.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
@@ -164,21 +163,19 @@ const s = StyleSheet.create({
     minWidth: 200,
     height: 52,
     paddingHorizontal: 28,
-    borderRadius: 999,
     backgroundColor: C.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
     ...web({ cursor: 'pointer' }),
   },
-  primaryBtnHover: { transform: [{ translateY: -2 }], boxShadow: '0 10px 24px rgba(187,38,43,0.28)' },
+  primaryBtnHover: { transform: [{ translateY: -2 }] },
   btnPressed: { transform: [{ scale: 0.97 }] },
-  primaryBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: C.onPrimary },
+  primaryBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, color: C.onPrimary },
   ghostBtn: {
     minWidth: 200,
     height: 48,
     paddingHorizontal: 24,
-    borderRadius: 999,
     borderWidth: 1.5,
     borderColor: C.lineStrong,
     alignItems: 'center',
@@ -186,11 +183,10 @@ const s = StyleSheet.create({
     ...web({ cursor: 'pointer' }),
   },
   ghostBtnHover: { borderColor: C.primary, backgroundColor: C.accentSoft },
-  ghostBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, letterSpacing: 0.6, textTransform: 'uppercase', color: C.text },
+  ghostBtnText: { fontFamily: FONTS.sansBold, fontSize: TextSize.small, color: C.text },
   devBox: {
     marginTop: 20,
     padding: 14,
-    borderRadius: 14,
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.line,
@@ -200,8 +196,7 @@ const s = StyleSheet.create({
   devLabel: {
     fontFamily: FONTS.sansMed,
     fontSize: TextSize.small,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
+    
     color: C.textFaint,
   },
   devText: { fontFamily: 'Courier', fontSize: TextSize.small, color: C.textDim, lineHeight: 19 },

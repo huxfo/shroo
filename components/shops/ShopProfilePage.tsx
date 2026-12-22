@@ -21,7 +21,7 @@ import { useCatalogLoadStatus } from '@/hooks/useCatalogLoadStatus';
 import { useLiveProducts } from '@/hooks/useLiveProducts';
 import { useIsWideWeb } from '@/hooks/useResponsive';
 
-const SHOWN = 24;
+const SHOWN = 20;
 
 /** One shop's own page: who they are, where they're from, and their pieces with live prices. */
 export function ShopProfilePage({ id }: { id: string }) {
@@ -93,7 +93,7 @@ export function ShopProfilePage({ id }: { id: string }) {
       </View>
       {live.length ? (
         <View style={{ paddingBottom: wide ? 72 : 44 }}>
-          <PieceRail kicker={`from ${store.brand}`} title="pieces" items={live} wide={wide} pad={pad} savedIds={savedIds} onOpen={open} onToggleSave={save} />
+          <PieceRail title="pieces" items={live} wide={wide} savedIds={savedIds} onOpen={open} onToggleSave={save} />
         </View>
       ) : (
         <Text style={[s.note, { paddingHorizontal: pad }]}>{loadStatus === 'failed' ? 'couldn’t load the pieces just now.' : 'loading pieces…'}</Text>

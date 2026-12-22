@@ -12,13 +12,13 @@ type Variant = 'primary' | 'outline' | 'quiet' | 'onRed';
  * The one button. Four looks, same behaviour everywhere, so nobody has to
  * learn a second kind:
  *
- *   - `primary`  red, off-white words — the thing to do on this screen;
- *   - `outline`  off-white with a red edge — the second thing;
+ *   - `primary`  red, white words — the thing to do on this screen;
+ *   - `outline`  white with a black edge — the second thing;
  *   - `quiet`    words only — everything else;
- *   - `onRed`    off-white, red words — for the red blocks.
+ *   - `onRed`    white, red words — for the red blocks.
  *
- * It lifts a little under the pointer, sinks when pressed, and (with
- * `arrow`) its arrow slides forward: "this goes somewhere". `icon` leads the
+ * A plain square block with its words set flush left. With `arrow` its arrow
+ * slides forward under the pointer: "this goes somewhere". `icon` leads the
  * label; pass a function to colour it to match the label.
  */
 export function Button({
@@ -53,7 +53,7 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const s = useThemedStyles(makeStyles);
-  const height = size === 'lg' ? 58 : size === 'sm' ? 38 : 48;
+  const height = size === 'lg' ? 60 : size === 'sm' ? 38 : 48;
   return (
     <Pressable
       onPress={onPress}
@@ -64,7 +64,7 @@ export function Button({
       accessibilityState={{ disabled }}
       style={({ hovered, pressed }) => [
         s.base,
-        { height, paddingHorizontal: size === 'lg' ? 30 : size === 'sm' ? 16 : 22, alignSelf: full ? 'stretch' : 'flex-start' },
+        { height, paddingHorizontal: size === 'lg' ? 18 : size === 'sm' ? 12 : 18, alignSelf: full ? 'stretch' : 'flex-start' },
         s[variant],
         hovered && !disabled && s[`${variant}Hover`],
         pressed && !disabled && s.pressed,
@@ -94,8 +94,9 @@ export function Button({
 
 function textColor(variant: Variant, hovered: boolean): string {
   if (variant === 'primary') return Brand.offWhite;
-  if (variant === 'outline') return hovered ? Brand.offWhite : Brand.red;
-  return Brand.red;
+  if (variant === 'onRed') return Brand.red;
+  if (variant === 'outline') return hovered ? Brand.offWhite : Brand.ink;
+  return hovered ? Brand.red : Brand.ink;
 }
 
 const makeStyles = (c: Palette) =>
@@ -103,25 +104,24 @@ const makeStyles = (c: Palette) =>
     base: {
       flexDirection: 'row',
       alignItems: 'center',
-      justifyContent: 'center',
+      justifyContent: 'flex-start',
       gap: 10,
-      borderRadius: 999,
-      borderWidth: 1.5,
+      borderWidth: 2,
       borderColor: 'transparent',
       ...transition('transform, background-color, border-color, box-shadow, opacity', Dur.base, Ease.out),
       ...web({ cursor: 'pointer', userSelect: 'none' }),
     },
-    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, letterSpacing: 0.8, textTransform: 'uppercase' },
+    label: { fontFamily: Fonts.sansBold, fontSize: TextSize.small },
     arrowGo: { transform: [{ translateX: 5 }] },
-    pressed: { transform: [{ scale: 0.97 }] },
+    pressed: { opacity: 0.8 },
     disabled: { opacity: 0.45, ...web({ cursor: 'not-allowed' }) },
 
     primary: { backgroundColor: Brand.red, borderColor: Brand.red },
-    primaryHover: { transform: [{ translateY: -2 }], boxShadow: '0 12px 28px rgba(200, 36, 43, 0.32)' },
-    outline: { backgroundColor: 'transparent', borderColor: Brand.red },
-    outlineHover: { backgroundColor: Brand.red, transform: [{ translateY: -2 }] },
+    primaryHover: { backgroundColor: Brand.ink, borderColor: Brand.ink },
+    outline: { backgroundColor: c.bg, borderColor: Brand.ink },
+    outlineHover: { backgroundColor: Brand.ink },
     quiet: { backgroundColor: 'transparent' },
-    quietHover: { backgroundColor: c.accentSoft },
+    quietHover: { backgroundColor: 'transparent' },
     onRed: { backgroundColor: Brand.offWhite, borderColor: Brand.offWhite },
-    onRedHover: { transform: [{ translateY: -2 }], boxShadow: '0 12px 28px rgba(60, 8, 10, 0.35)' },
+    onRedHover: { opacity: 0.9 },
   });

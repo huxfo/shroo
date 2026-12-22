@@ -120,7 +120,7 @@ const makeStyles = (c: Palette) =>
     // Equal sides keep the logo dead centre whatever sits either side of it.
     side: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: LOGO_H },
     sideRight: { justifyContent: 'flex-end' },
-    back: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', ...transition('background-color, transform', Dur.base, Ease.out) },
+    back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', ...transition('background-color, transform', Dur.base, Ease.out) },
     backHover: { backgroundColor: c.accentSoft },
     backPressed: { transform: [{ scale: 0.9 }] },
     // The arrow leans the way it'll take you.

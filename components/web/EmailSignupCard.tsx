@@ -92,7 +92,7 @@ export function EmailSignupCard({ source, title = 'hear about new shops first', 
 
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
-    card: { gap: 16, backgroundColor: c.card, borderRadius: 22, padding: 24, boxShadow: '0 1px 2px rgba(30,27,24,0.05)', width: '100%', maxWidth: 640 },
+    card: { gap: 16, backgroundColor: c.card, padding: 24, width: '100%', maxWidth: 640 },
     title: { fontFamily: Fonts.display, fontSize: TextSize.medium, color: c.text },
     intro: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textDim, marginTop: -6 },
     row: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
@@ -100,6 +100,6 @@ const makeStyles = (c: Palette) =>
     error: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 21, color: Brand.red },
     fine: { fontFamily: Fonts.sansMedium, fontSize: TextSize.small, lineHeight: 21, color: c.textFaint },
     done: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-    tick: { width: 40, height: 40, borderRadius: 20, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
+    tick: { width: 40, height: 40, backgroundColor: Brand.red, alignItems: 'center', justifyContent: 'center' },
     doneText: { flex: 1, fontFamily: Fonts.sansBold, fontSize: TextSize.small, color: c.text, lineHeight: 20 },
   });
