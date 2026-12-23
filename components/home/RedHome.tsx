@@ -4,13 +4,15 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Col, GUTTER, LINE, Row, sectionGap, WordLink, Words } from '@/components/grid/Grid';
+import { ArrowIcon } from '@/components/icons/ShrooIcons';
+import { HoverZoom } from '@/components/motion/HoverZoom';
 import { PHOTO_ASPECT, ROW_GAP, SearchTile } from '@/components/SearchTile';
 import { SiteFooter } from '@/components/SiteFooter';
 import { Display } from '@/components/ui/Display';
 import type { Product } from '@/constants/catalog';
 import { SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 import { shopifySized } from '@/constants/imageProxy';
-import { web } from '@/constants/motion';
+import { Dur, enter, transition, web } from '@/constants/motion';
 import { TAGLINE } from '@/constants/positioning';
 import { Brand, Fonts, TextSize, type Palette } from '@/constants/theme';
 import { tidyName, tidyPrice } from '@/constants/tidy';
@@ -124,14 +126,28 @@ export function RedHome({
         {DEPARTMENTS.map((d) => (
           <Col key={d.name} span={across / 2} rule>
             <Pressable onPress={() => router.push(d.href)} accessibilityRole="link" accessibilityLabel={`shop ${d.name}`} style={web({ cursor: 'pointer' })}>
-              {({ hovered }) => (
-                <>
-                  <Display size={TextSize.large} color={hovered ? Brand.red : Brand.ink} header={2} leading={60 / 56}>
-                    {d.name}
-                  </Display>
-                  <Image source={{ uri: shopifySized(d.image, wide ? 1400 : 700) }} style={[s.door, wide && s.doorWide]} contentFit="cover" contentPosition={d.position} priority="high" accessibilityLabel={d.alt} alt={d.alt} />
-                </>
-              )}
+              {({ hovered, pressed }) => {
+                const active = !!hovered || pressed;
+                return (
+                  <>
+                    <Display size={TextSize.large} color={active ? Brand.red : Brand.ink} header={2} leading={60 / 56}>
+                      {d.name}
+                    </Display>
+                    <View style={s.photo}>
+                      <HoverZoom active={active} style={[s.door, wide && s.doorWide]}>
+                        {/* Settles into its frame as the page opens: a hint of movement where nothing hovers. */}
+                        <View style={[s.fill, enter({ transform: 'scale(1.06)' }, 1600)]}>
+                          <Image source={{ uri: shopifySized(d.image, wide ? 1400 : 700) }} style={s.fill} contentFit="cover" contentPosition={d.position} priority="high" accessibilityLabel={d.alt} alt={d.alt} />
+                        </View>
+                      </HoverZoom>
+                      {/* The way in, as on a station sign. It's always there, so it works by touch too. */}
+                      <View style={[s.arrow, transition('width', Dur.slow), active && s.arrowActive]} pointerEvents="none">
+                        <ArrowIcon size={22} color={Brand.offWhite} weight={2.4} />
+                      </View>
+                    </View>
+                  </>
+                );
+              }}
             </Pressable>
           </Col>
         ))}
@@ -291,7 +307,12 @@ const makeStyles = (c: Palette) =>
     fieldWide: { paddingTop: 60, paddingBottom: 40 },
     first: { marginTop: GUTTER },
     firstWide: { marginTop: 40 },
-    door: { width: '100%', aspectRatio: PHOTO_ASPECT, marginTop: 10, backgroundColor: c.bgSunk },
+    door: { width: '100%', aspectRatio: PHOTO_ASPECT, backgroundColor: c.bgSunk },
+    fill: { width: '100%', height: '100%' },
+    photo: { marginTop: 10 },
+    // In the photo's top corner; it reaches back into the photo when pointed at.
+    arrow: { position: 'absolute', top: 0, right: 0, width: 44, height: 44, paddingRight: 11, alignItems: 'flex-end', justifyContent: 'center', backgroundColor: Brand.red },
+    arrowActive: { width: 88 },
     doorWide: { aspectRatio: 690 / 600 },
     cover: { width: '100%', aspectRatio: 390 / 560, backgroundColor: c.bgSunk },
     coverWide: { aspectRatio: 1440 / 900 },
