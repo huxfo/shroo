@@ -25,14 +25,36 @@ const JUST_IN_PHONE = 6;
 
 const SHOPS = SHOPIFY_STORES.map((st) => ({ id: st.retailerId, name: st.brand })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
 
+/**
+ * The two ways in, straight under the search. Their photos are written out
+ * here so they're on screen with the page; they stand for the whole
+ * department, so they link there and not to the piece in them.
+ */
+const DEPARTMENTS = [
+  {
+    name: 'women',
+    href: '/shop/women',
+    image: 'https://cdn.shopify.com/s/files/1/0225/3151/files/DR2268PNK_1.jpg?v=1742897052',
+    alt: 'pink dress from Sister Jane',
+    position: { left: '50%', top: '18%' },
+  },
+  {
+    name: 'men',
+    href: '/shop/men',
+    image: 'https://cdn.shopify.com/s/files/1/2530/3930/files/Mens_Uig-Cable-Knit-Jumper_Brown_Autumn-WInter-Editorial-1026_Community-Clothing.jpg?v=1795187428',
+    alt: 'brown cable knit jumper and jacket from Community Clothing',
+    position: { left: '50%', top: '8%' },
+  },
+] as const;
+
 /** The big photo, further down. */
 export type Cover = { id: string; image: string; alt: string; title: string; brand: string; price?: string | null };
 
 /**
  * The home page. The first screen has a stranger's three answers on it before
  * any scrolling (Sam, Dec 2026: a giant logo alone pushes people away): what
- * Shroo is, a field to search it, and clothes with their prices. After that,
- * one photo edge to edge and the name of every shop.
+ * Shroo is, a field to search it, and the way into women and men. After that,
+ * new pieces with their prices, one photo edge to edge and the name of every shop.
  *
  * It's on screen before the catalogue is: only the pieces wait.
  */
@@ -98,7 +120,24 @@ export function RedHome({
         )}
       </View>
 
-      <View style={wide ? s.firstWide : s.first}>
+      <Row style={wide ? s.firstWide : s.first}>
+        {DEPARTMENTS.map((d) => (
+          <Col key={d.name} span={across / 2} rule>
+            <Pressable onPress={() => router.push(d.href)} accessibilityRole="link" accessibilityLabel={`shop ${d.name}`} style={web({ cursor: 'pointer' })}>
+              {({ hovered }) => (
+                <>
+                  <Display size={TextSize.large} color={hovered ? Brand.red : Brand.ink} header={2} leading={60 / 56}>
+                    {d.name}
+                  </Display>
+                  <Image source={{ uri: shopifySized(d.image, wide ? 1400 : 700) }} style={[s.door, wide && s.doorWide]} contentFit="cover" contentPosition={d.position} priority="high" accessibilityLabel={d.alt} alt={d.alt} />
+                </>
+              )}
+            </Pressable>
+          </Col>
+        ))}
+      </Row>
+
+      <View style={gap}>
         {state === 'failed' ? (
           <Row>
             <Col rule>
@@ -252,6 +291,8 @@ const makeStyles = (c: Palette) =>
     fieldWide: { paddingTop: 60, paddingBottom: 40 },
     first: { marginTop: GUTTER },
     firstWide: { marginTop: 40 },
+    door: { width: '100%', aspectRatio: PHOTO_ASPECT, marginTop: 10, backgroundColor: c.bgSunk },
+    doorWide: { aspectRatio: 690 / 600 },
     cover: { width: '100%', aspectRatio: 390 / 560, backgroundColor: c.bgSunk },
     coverWide: { aspectRatio: 1440 / 900 },
     caption: { paddingTop: 10 },
