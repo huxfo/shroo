@@ -91,6 +91,7 @@ export const ADMIN_LINKS: { group: string; links: [label: string, href: string][
     links: [
       ['Cloudflare', 'https://dash.cloudflare.com/'],
       ['Resend (sign-in emails)', 'https://resend.com/emails'],
+      ['Email the shops (you’re listed)', '/api/admin/shop-emails'],
       ['Move old Clerk profiles', '/api/admin/import-users'],
       ['GitHub code', 'https://github.com/huxfo/shroo'],
     ],

@@ -82,6 +82,11 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sessions_user ON sessions (user_id);
+CREATE TABLE IF NOT EXISTS shop_emails_sent (
+  shop_id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  sent_at INTEGER NOT NULL
+);
 
 -- Anonymous daily counters for /api/admin/stats (functions/_lib/stats.ts).
 CREATE TABLE IF NOT EXISTS stats_daily (
