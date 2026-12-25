@@ -156,6 +156,8 @@ export default function ShoppingListScreen() {
   // (see constants/buyerDetails.ts). Kept on the device only if asked to.
   const [buyer, setBuyer] = useState<BuyerDetails>(EMPTY_BUYER);
   const [remember, setRemember] = useState(false);
+  // Shops whose greyed "buy all" was tapped before every size was picked.
+  const [sizeNudge, setSizeNudge] = useState<string[]>([]);
   useEffect(() => {
     let alive = true;
     loadBuyer().then((saved) => {
@@ -653,7 +655,18 @@ export default function ShoppingListScreen() {
                         </View>
                       )}
                       {!g.cartLink && g.rows.some((r) => !r.item.size) && (
-                        <Text style={s.buyAllNote}>
+                        <View style={s.buyAll}>
+                          <Button
+                            label={`buy all ${g.rows.length}`}
+                            onPress={() => setSizeNudge((b) => (b.includes(g.brand) ? b : [...b, g.brand]))}
+                            full
+                            style={s.buyGrey}
+                            accessibilityHint="pick a size first"
+                          />
+                        </View>
+                      )}
+                      {!g.cartLink && g.rows.some((r) => !r.item.size) && (
+                        <Text style={[s.buyAllNote, sizeNudge.includes(g.brand) && s.buyNudge]} accessibilityLiveRegion="polite">
                           {g.rows.some((r) => !r.item.size && verified[r.item.id] && sizeOptions(verified[r.item.id].availability).length)
                             ? `pick a size for ${g.rows.length === 1 ? 'the piece' : 'each piece'} above to use “buy all” at ${g.brand}.`
                             : `to use “buy all” at ${g.brand}, open ${g.rows.length === 1 ? 'the piece' : 'each piece'} above and pick your size.`}
@@ -767,6 +780,8 @@ const makeStyles = (c: Palette) =>
 
     buyAll: { borderTopWidth: 1, borderTopColor: c.text, paddingTop: 20 },
     buyAllNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text, marginTop: 10 },
+    buyGrey: { backgroundColor: '#BDB6AC', borderColor: '#BDB6AC' },
+    buyNudge: { fontFamily: Fonts.sansBold, color: Brand.red },
     honest: { borderTopWidth: 1, borderTopColor: c.text, paddingTop: 10 },
     honestText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });
