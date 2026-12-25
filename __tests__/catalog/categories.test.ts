@@ -22,6 +22,8 @@ describe('isClothingOrShoes', () => {
   it('drops things that aren’t worn, by the shop’s own type', () => {
     expect(isClothingOrShoes('General Stuff', 'CRUSHED SKULLS - General Stuff (METAL BLADE RECORDS)')).toBe(false);
     expect(isClothingOrShoes('Gift Voucher', 'Finisterre Gift Voucher')).toBe(false);
+    expect(isClothingOrShoes('Donation', 'Climate Coalition Donation')).toBe(false);
+    expect(isClothingOrShoes(undefined, 'Climate Coalition Donation')).toBe(false);
     expect(isClothingOrShoes('BOOKS & MAGS', 'Proper Magazine Issue 53')).toBe(false);
     expect(isClothingOrShoes('DRINKWARE', 'YETI Rambler 8oz Cup')).toBe(false);
     expect(isClothingOrShoes('Dog Accessories', 'Dog Lead | Silver')).toBe(false);

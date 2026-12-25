@@ -146,7 +146,7 @@ const NON_CLOTHING_TYPES = new Set([
  * its type — words with no real collision against genuine garment names.
  */
 const NON_CLOTHING_TITLE_RE =
-  /\b(makeup|make-up|cosmetic|skincare|perfume|fragrance|cologne|mascaras?|eyeliners?|eyeshadows?|nail\s*polish|lip\s*gloss(es)?|lip\s*balms?|phone\s*cases?|laptop\s*sleeves?|gift\s*cards?|e-?gifts?|posters?|stickers?|vinyl\s*records?|board\s*games?|stationery|notebooks?|home\s*decor|homeware)\b/i;
+  /\b(makeup|make-up|cosmetic|skincare|perfume|fragrance|cologne|mascaras?|eyeliners?|eyeshadows?|nail\s*polish|lip\s*gloss(es)?|lip\s*balms?|phone\s*cases?|laptop\s*sleeves?|gift\s*cards?|e-?gifts?|posters?|stickers?|vinyl\s*records?|board\s*games?|stationery|notebooks?|home\s*decor|homeware|donations?$)\b/i;
 
 /**
  * Non-apparel nouns that double as fabric/print/style language in real
@@ -158,13 +158,13 @@ const NON_CLOTHING_TYPE_RE = /\b(candles?|pillows?|cushions?|throws?|blankets?|m
 
 /**
  * A shop's own `product_type` for things that aren't worn: music and odds and
- * ends ("General Stuff"), gift cards and vouchers, books and magazines,
+ * ends ("General Stuff"), charity donations, gift cards and vouchers, books and magazines,
  * drinkware, home scent, pet things, repairs and care kits, snow goggles and
  * helmets, skates, luggage, laces. Checked against the type only, never the
  * title ("Games Blazer", "Bottle Green" and "Cardigan" stay).
  */
 const NOT_WORN_TYPE_RE =
-  /\b(general stuff|gifts?|gift ?cards?|vouchers?|books?|mags?|magazines?|publications?(-\w+)?|drinkware|coolers?|home|homeware|home scent|scents?|greeting|cards?|card holders?|dog|dogs|pets?|repair|garment care|gear|goggles|helmets|skates?|skateboard|luggage|laces|brooch(es)?|pins|hair (brush|claw|clips?)(es|s)?|brush(es)?|cuffs?)\b/;
+  /\b(general stuff|donations?|gifts?|gift ?cards?|vouchers?|books?|mags?|magazines?|publications?(-\w+)?|drinkware|coolers?|home|homeware|home scent|scents?|greeting|cards?|card holders?|dog|dogs|pets?|repair|garment care|gear|goggles|helmets|skates?|skateboard|luggage|laces|brooch(es)?|pins|hair (brush|claw|clips?)(es|s)?|brush(es)?|cuffs?)\b/;
 
 /**
  * Whether this is a garment or a shoe — the only things the discover feed
