@@ -1,13 +1,12 @@
-import { accountsConfigured, checkCode, findOrCreateUser, normaliseEmail, sessionCookie, startSession } from '../../_lib/auth';
+import { accountsConfigured, checkCode, findOrCreateUser, markVerified, normaliseEmail, signedInResponse, startSession } from '../../_lib/auth';
 import type { Handler } from '../../_lib/cf';
 import { fail, readJsonObject, sameOrigin } from '../../_lib/http';
 import { ensureSchema, rateKey, underRateLimit } from '../../_lib/store';
 
 /**
  * POST /api/auth/verify { email, code } — checks the code, makes the profile
- * if it's new, and signs this device in. The website gets an HttpOnly cookie;
- * the phone app (header `x-shroo-app: 1`) gets the token in the answer to keep
- * in its secure storage.
+ * if it's new, proves the address (signing out any device that got in on the
+ * address alone), and signs this device in.
  */
 const MESSAGES = {
   wrong: 'that code isn’t right, check it and try again.',
@@ -33,10 +32,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (result !== 'ok') return fail(result === 'wrong' ? 400 : 410, MESSAGES[result], 'code');
 
   const user = await findOrCreateUser(db, email);
+  await markVerified(db, user.id);
   const token = await startSession(db, user.id);
-  const app = request.headers.get('x-shroo-app') === '1';
-  return new Response(JSON.stringify({ ok: true, user: { id: user.id, email: user.email }, isNew: user.isNew, ...(app ? { token } : {}) }), {
-    status: 200,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(app ? {} : { 'set-cookie': sessionCookie(token) }) },
-  });
+  return signedInResponse(request, user, token, { isNew: user.isNew });
 };

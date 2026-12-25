@@ -74,7 +74,7 @@ export function PrivacyPage() {
 
       <InfoSection title="if you make a profile">
         <P>
-          we run sign-in ourselves. we keep your email address and email you a code each time you sign in (there are no passwords). we also keep when you made your profile and last signed in, and a
+          we run sign-in ourselves. we keep your email address. a new email signs straight in; after that, signing in on another device emails you a code to check it’s you (there are no passwords). we also keep when you made your profile and last signed in, and a
           record of each device that’s signed in, to keep your profile safe. the code emails are delivered for us by Resend, an email delivery service.
         </P>
         <P>

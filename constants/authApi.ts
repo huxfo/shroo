@@ -49,6 +49,19 @@ export function createAuthApi(getToken: () => Promise<string | null>, fetcher: t
       return { configured: !!body.configured, user: body.user ?? null };
     },
 
+    /** A new address is signed straight in; one that already has a profile gets a code. */
+    async start(email: string): Promise<{ ok: true; signedIn: true; user: AuthUser; token: string | null } | { ok: true; signedIn: false } | { ok: false; error: string }> {
+      try {
+        const res = await call('/api/auth/start', { method: 'POST', body: { email } });
+        if (!res.ok) return { ok: false, error: await errorOf(res) };
+        const body = (await res.json()) as { signedIn?: boolean; user?: AuthUser; token?: string };
+        if (body.signedIn && body.user) return { ok: true, signedIn: true, user: body.user, token: body.token ?? null };
+        return { ok: true, signedIn: false };
+      } catch {
+        return { ok: false, error: GENERIC };
+      }
+    },
+
     async sendCode(email: string): Promise<AuthResult> {
       try {
         const res = await call('/api/auth/code', { method: 'POST', body: { email } });

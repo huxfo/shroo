@@ -17,10 +17,9 @@ import { SUBSCRIBER_CONSENT } from '@/functions/_lib/forms';
 export { RouteErrorBoundary as ErrorBoundary } from '@/components/RouteErrorBoundary';
 
 /**
- * One page for signing in and making a profile: type your email, get a
- * 6-digit code, type it in. No passwords. If the email has no profile yet,
- * the same code creates one. Shroo sends the code itself
- * (`functions/api/auth/code.ts`), in its own design. See
+ * One page for signing in and making a profile: type your email. A new email
+ * is signed straight in (`functions/api/auth/start.ts`); one that already has
+ * a profile gets a 6-digit code to type in, sent by Shroo in its own design. See
  * `constants/sync/README.md` for what a profile keeps.
  */
 export default function SignInScreen() {
@@ -34,26 +33,48 @@ function EmailCodeSignIn() {
   const s = useThemedStyles(makeStyles);
   const account = useAccount();
 
-  const [step, setStep] = useState<'email' | 'code'>('email');
   // Arrived from the sign-in prompt (`components/WelcomePrompt.tsx`) with an
-  // email already typed: start with it, and send the code straight away (below).
+  // email that already has a profile: the code is on its way, so open at that step.
   const [arrived] = useState(peekPendingSignIn);
+  const [step, setStep] = useState<'email' | 'code'>(arrived?.codeSent ? 'code' : 'email');
   const [email, setEmail] = useState(arrived?.email ?? '');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The unticked "email me" box. Signing in alone never adds anyone to the
-  // email list: only this, and only once the code has worked.
+  // email list: only this, once they're signed in.
   const [joinEmails, setJoinEmails] = useState(arrived?.joinEmails ?? false);
   const verifiedHere = useRef(false);
 
   // Already signed in (or just finished): off to the wardrobes. Someone who
-  // ticked the box joins the list now, with the address they just proved.
+  // ticked the box joins the list now.
   useEffect(() => {
     if (account.status !== 'authenticated') return;
     if (verifiedHere.current && joinEmails) void submitSignup({ email: email.trim(), consent: true, source: 'sign-in' });
     router.replace('/wardrobe');
   }, [account.status, router]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Step one: a new email is signed straight in; one with a profile gets a code.
+  const begin = async () => {
+    if (busy) return;
+    const emailAddress = email.trim();
+    if (!/^\S+@\S+\.\S+$/.test(emailAddress)) {
+      setError('enter your email address.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    verifiedHere.current = true;
+    const r = await account.start(emailAddress);
+    setBusy(false);
+    if (!r.ok) {
+      verifiedHere.current = false;
+      setError(r.error);
+    } else if (!r.signedIn) {
+      verifiedHere.current = false;
+      setStep('code');
+    }
+  };
 
   const sendCode = async (typed: string = email) => {
     if (busy) return;
@@ -71,10 +92,8 @@ function EmailCodeSignIn() {
   };
 
   useEffect(() => {
-    const pending = takePendingSignIn();
-    // After this render, not during it.
-    if (pending) void Promise.resolve().then(() => sendCode(pending.email));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    takePendingSignIn(); // used once: a later visit starts fresh
+  }, []);
 
   const verify = async () => {
     if (busy) return;
@@ -96,7 +115,7 @@ function EmailCodeSignIn() {
 
   if (step === 'email') {
     return (
-      <AuthPage title="sign in" intro="keep your wardrobes on any device. no password, just a sign-in code by email.">
+      <AuthPage title="sign in" intro="keep your wardrobes on any device. just your email, no password.">
         <TextField
           label="email"
           labelId="lbl-email"
@@ -109,14 +128,14 @@ function EmailCodeSignIn() {
           textContentType="emailAddress"
           autoComplete="email"
           returnKeyType="go"
-          onSubmitEditing={() => sendCode()}
+          onSubmitEditing={begin}
           accessibilityLabel="email"
         />
         <ConsentBox label={SUBSCRIBER_CONSENT} checked={joinEmails} onChange={setJoinEmails} />
         <ErrorNote text={error} />
-        <Button label={busy ? 'one moment…' : 'send sign-in code'} onPress={() => sendCode()} size="lg" full disabled={busy} accessibilityLabel="send sign-in code" />
+        <Button label={busy ? 'one moment…' : 'continue'} onPress={begin} size="lg" full disabled={busy} accessibilityLabel="continue" />
         <Text style={s.small}>
-          new here? the same code makes your profile. by carrying on you agree to the{' '}
+          by carrying on you agree to the{' '}
           <Text style={s.smallLink} onPress={() => router.push('/terms')} accessibilityRole="link">
             terms
           </Text>{' '}
@@ -131,7 +150,7 @@ function EmailCodeSignIn() {
   }
 
   return (
-    <AuthPage title="check your email" intro={`we sent a 6-digit code to ${email.trim()}. it can take a minute, and might be in spam.`}>
+    <AuthPage title="check your email" intro={`${email.trim()} already has a profile, so we sent it a 6-digit code to check it’s you. it can take a minute, and might be in spam.`}>
       <TextField
         label="code"
         labelId="lbl-code"

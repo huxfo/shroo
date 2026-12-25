@@ -37,6 +37,11 @@ export type AccountValue = {
   email: string | null;
   /** Whether this device's wardrobes are in step with the account ('off' when signed out). */
   wardrobeSync: WardrobeSyncStatus;
+  /**
+   * The first step: a new email signs straight in (`signedIn: true`); an email
+   * that already has a profile gets a code, entered with `verifyCode`.
+   */
+  start: (email: string) => Promise<{ ok: true; signedIn: boolean } | { ok: false; error: string }>;
   /** Emails a 6-digit code (the same code makes a profile if the address is new). */
   sendCode: (email: string) => Promise<AuthResult>;
   /** Checks the code and signs this device in. */
@@ -104,6 +109,7 @@ export function LocalOnlyAccountProvider({ children }: { children: ReactNode }) 
       userId: null,
       email: null,
       wardrobeSync: 'off',
+      start: async () => ({ ok: false, error: 'sign-in isn’t switched on.' }),
       sendCode: async () => ({ ok: false, error: 'sign-in isn’t switched on.' }),
       verifyCode: async () => ({ ok: false, error: 'sign-in isn’t switched on.' }),
       signOut: async () => {},
@@ -171,6 +177,18 @@ export function AccountProvider({ children, api: given }: { children: ReactNode;
 
   const sendCode = useCallback((email: string) => api.sendCode(email), [api]);
 
+  const start = useCallback(
+    async (email: string): Promise<{ ok: true; signedIn: boolean } | { ok: false; error: string }> => {
+      const r = await api.start(email);
+      if (!r.ok) return r;
+      if (!r.signedIn) return { ok: true, signedIn: false };
+      if (r.token) await tokenStore.set(r.token);
+      setUser(r.user);
+      return { ok: true, signedIn: true };
+    },
+    [api],
+  );
+
   const verifyCode = useCallback(
     async (email: string, code: string): Promise<AuthResult> => {
       const r = await api.verifyCode(email, code);
@@ -222,6 +240,7 @@ export function AccountProvider({ children, api: given }: { children: ReactNode;
       userId: activeUser,
       email: user?.email ?? null,
       wardrobeSync: activeUser ? sync.status : 'off',
+      start,
       sendCode,
       verifyCode,
       signOut,
@@ -229,7 +248,7 @@ export function AccountProvider({ children, api: given }: { children: ReactNode;
       exportData,
       eraseLocalData,
     };
-  }, [loaded, configured, activeUser, user, sync.status, sendCode, verifyCode, signOut, deleteAccount, exportData]);
+  }, [loaded, configured, activeUser, user, sync.status, start, sendCode, verifyCode, signOut, deleteAccount, exportData]);
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
 }

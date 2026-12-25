@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS users (
   last_sign_in INTEGER,
   source TEXT NOT NULL DEFAULT 'shroo'
 );
+-- Added later (store.ts MIGRATIONS): 0 = signed in with just an email, 1 = proved it with a code.
+ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE IF NOT EXISTS sign_in_codes (
   email TEXT PRIMARY KEY COLLATE NOCASE,

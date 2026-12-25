@@ -26,6 +26,14 @@ jest.mock('expo-secure-store', () => ({
 const TOKEN = 'a'.repeat(64);
 const fakeApi = {
   me: jest.fn(async (): Promise<Me> => ({ configured: true, user: null })),
+  start: jest.fn(
+    async (email: string): Promise<{ ok: true; signedIn: true; user: { id: string; email: string }; token: string | null } | { ok: true; signedIn: false } | { ok: false; error: string }> => ({
+      ok: true,
+      signedIn: true,
+      user: { id: 'u_new', email },
+      token: TOKEN,
+    }),
+  ),
   sendCode: jest.fn(async (_e: string): Promise<AuthResult> => ({ ok: true })),
   verifyCode: jest.fn(async (email: string, _c: string) => ({ ok: true as const, user: { id: 'u_1', email }, token: TOKEN })),
   signOut: jest.fn(async () => {}),
@@ -128,6 +136,31 @@ describe('AccountProvider — status transitions', () => {
     expect(result.current.status).toBe('authenticated');
     expect(result.current.email).toBe('new@example.test');
     expect(mockSecure.get('shroo.session')).toBe(TOKEN);
+  });
+
+  it('a new email signs straight in, with no code', async () => {
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    let r: { ok: boolean; signedIn?: boolean } = { ok: false };
+    await act(async () => {
+      r = await result.current.start('fresh@example.test');
+    });
+    expect(r).toEqual({ ok: true, signedIn: true });
+    expect(result.current.status).toBe('authenticated');
+    expect(result.current.email).toBe('fresh@example.test');
+    expect(mockSecure.get('shroo.session')).toBe(TOKEN);
+  });
+
+  it('an email with a profile waits for its code', async () => {
+    fakeApi.start.mockImplementationOnce(async () => ({ ok: true, signedIn: false }));
+    const { result } = renderHook(() => useAccount(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe('anonymous'));
+    let r: { ok: boolean; signedIn?: boolean } = { ok: false };
+    await act(async () => {
+      r = await result.current.start('known@example.test');
+    });
+    expect(r).toEqual({ ok: true, signedIn: false });
+    expect(result.current.status).toBe('anonymous');
   });
 
   it('a wrong code leaves them signed out, with the reason', async () => {

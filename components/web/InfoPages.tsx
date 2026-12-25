@@ -167,7 +167,7 @@ export function FaqPage() {
             {answer('it’s where the pieces you save go. make as many wardrobes as you like, name them, and buy a whole one, one shop at a time.')}
           </Accordion>
           <Accordion title="do I need an account?">
-            {answer('no. searching, saving and your fit all work without one. sign in (no password, just a sign-in code by email) if you want your wardrobes on any device.')}
+            {answer('no. searching, saving and your fit all work without one. sign in (just your email, no password) if you want your wardrobes on any device.')}
           </Accordion>
           <Accordion title="where is my wardrobe kept?">
             <Words>

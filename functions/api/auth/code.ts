@@ -1,5 +1,5 @@
 import { accountsConfigured, codeWait, dropCode, issueCode, normaliseEmail } from '../../_lib/auth';
-import type { Handler } from '../../_lib/cf';
+import type { D1Database, Env, Handler } from '../../_lib/cf';
 import { sendEmail, signInCodeEmail } from '../../_lib/email';
 import { fail, json, readJsonObject, sameOrigin } from '../../_lib/http';
 import { ensureSchema, rateKey, underRateLimit } from '../../_lib/store';
@@ -19,6 +19,11 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   if (!email) return fail(400, 'enter your email address.', 'email');
 
   await ensureSchema(db);
+  return (await sendSignInCode(env, db, email, request)) ?? json({ ok: true });
+};
+
+/** Emails a code to this address, or returns why not (too soon, too many, couldn't send). */
+export async function sendSignInCode(env: Env, db: D1Database, email: string, request: Request): Promise<Response | null> {
   const wait = await codeWait(db, email);
   if (wait) return fail(429, `we just sent a code. you can ask for another in ${wait} seconds.`);
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
@@ -32,5 +37,5 @@ export const onRequestPost: Handler = async ({ request, env }) => {
     await dropCode(db, email);
     return fail(502, 'we couldn’t send the code just now, try again in a minute.');
   }
-  return json({ ok: true });
-};
+  return null;
+}
