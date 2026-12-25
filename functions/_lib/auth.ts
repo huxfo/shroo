@@ -6,10 +6,16 @@ import { ensureSchema } from './store';
  * Shroo's own sign-in: an emailed 6-digit code, no passwords, no outside
  * sign-in company. Everything lives in the same D1 database as the rest.
  *
- *   1. POST /api/auth/code   { email }        → emails a code (kept hashed, 10 minutes, 5 tries)
- *   2. POST /api/auth/verify { email, code }  → makes the profile if new, starts a session
+ *   1. POST /api/auth/start  { email }        → a new address is signed straight in (no inbox
+ *      trip); an address that already has a profile gets a code instead
+ *   2. POST /api/auth/code   { email }        → emails a code (kept hashed, 10 minutes, 5 tries)
+ *   3. POST /api/auth/verify { email, code }  → makes the profile if new, starts a session
  *   3. Every later call carries the session: an HttpOnly cookie on the website,
  *      or `Authorization: Bearer <token>` from the phone app.
+ *
+ * A profile made with just an email is "unverified" until a code is used on it.
+ * The code is what proves the address: using one ends every other session on
+ * that profile, so whoever typed the address first without owning it is out.
  *
  * Only SHA-256 hashes of codes and session tokens are stored, so a copy of the
  * database can't be used to sign in as anyone.
@@ -119,6 +125,27 @@ export async function findOrCreateUser(db: D1Database, email: string, now = Date
   return { ...row, isNew: false };
 }
 
+/** A new profile for an address nobody has used yet, signed in without a code. Null if the address is taken. */
+export async function createUnverifiedUser(db: D1Database, email: string, now = Date.now()): Promise<User | null> {
+  const id = `u_${randomHex(12)}`;
+  const made = await db
+    .prepare(`INSERT INTO users (id, email, created_at, last_sign_in, source, verified) VALUES (?, ?, ?, ?, 'shroo', 0) ON CONFLICT(email) DO NOTHING`)
+    .bind(id, email, now, now)
+    .run();
+  return made.meta.changes ? { id, email } : null;
+}
+
+/**
+ * After a right code: the address is proven. If the profile hadn't been,
+ * sign out every other device on it (someone may have typed this address
+ * without owning it), and mark it proven.
+ */
+export async function markVerified(db: D1Database, userId: string): Promise<void> {
+  const row = await db.prepare('SELECT verified FROM users WHERE id = ?').bind(userId).first<{ verified: number }>();
+  if (!row || row.verified) return;
+  await db.batch([db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(userId), db.prepare('UPDATE users SET verified = 1 WHERE id = ?').bind(userId)]);
+}
+
 /** Starts a session; the returned token is only ever handed to the device, never stored. */
 export async function startSession(db: D1Database, userId: string, now = Date.now()): Promise<string> {
   const token = randomHex(32);
@@ -170,6 +197,18 @@ export function sessionCookie(token: string): string {
 
 export function clearedSessionCookie(): string {
   return `${SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`;
+}
+
+/**
+ * The answer that signs this device in: the website gets an HttpOnly cookie;
+ * the phone app (header `x-shroo-app: 1`) gets the token to keep in secure storage.
+ */
+export function signedInResponse(request: Request, user: User, token: string, extra: Record<string, unknown> = {}): Response {
+  const app = request.headers.get('x-shroo-app') === '1';
+  return new Response(JSON.stringify({ ok: true, signedIn: true, user: { id: user.id, email: user.email }, ...extra, ...(app ? { token } : {}) }), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...(app ? {} : { 'set-cookie': sessionCookie(token) }) },
+  });
 }
 
 /** Whether sign-in is switched on: a database to keep profiles, and a way to email codes. */

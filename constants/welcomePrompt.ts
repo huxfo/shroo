@@ -15,7 +15,7 @@ import { isQuietPage } from '@/constants/survey';
  *
  * It also has an unticked box for joining the email list (Sam's card, 13 Dec
  * 2026). Signing in alone never adds anyone to the list: only that box does,
- * and only once their sign-in code has worked (`app/sign-in.tsx`).
+ * and only once they're signed in (`app/sign-in.tsx`).
  */
 const KEY = 'shroo:welcome';
 
@@ -94,7 +94,8 @@ export function useWelcomeOpen(): boolean {
  * What was typed in the prompt, handed to the sign-in page so it can send the
  * code straight away. Kept in memory only, and taken once.
  */
-export type PendingSignIn = { email: string; joinEmails: boolean };
+/** `codeSent`: the prompt already found this email has a profile and a code is on its way. */
+export type PendingSignIn = { email: string; joinEmails: boolean; codeSent?: boolean };
 let pending: PendingSignIn | null = null;
 
 export function setPendingSignIn(p: PendingSignIn): void {

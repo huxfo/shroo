@@ -98,13 +98,25 @@ export const SCHEMA = [
   ...STATS_SCHEMA,
 ];
 
+/**
+ * Columns added after a table first went live. Each fails harmlessly once the
+ * column exists, so they simply run every time.
+ */
+export const MIGRATIONS = [
+  // Signed in with just an email (no code yet) = 0. Everyone before this proved their address = 1.
+  `ALTER TABLE users ADD COLUMN verified INTEGER NOT NULL DEFAULT 1`,
+];
+
 const schemaReady = new WeakMap<D1Database, Promise<unknown>>();
 
 /** Creates the tables once per database per running instance (and tries again next time if it failed). */
 export function ensureSchema(db: D1Database): Promise<unknown> {
   let ready = schemaReady.get(db);
   if (!ready) {
-    ready = db.batch(SCHEMA.map((sql) => db.prepare(sql))).catch((e) => {
+    ready = db
+      .batch(SCHEMA.map((sql) => db.prepare(sql)))
+      .then(() => Promise.all(MIGRATIONS.map((sql) => db.prepare(sql).run().catch(() => {}))))
+      .catch((e) => {
       schemaReady.delete(db);
       throw e;
     });

@@ -1,6 +1,9 @@
 # Profiles (sign in, wardrobes on any device)
 
-Shoppers sign in with an emailed 6-digit code (no passwords). Signed in, their
+Shoppers sign in with just their email: a new address is signed straight in.
+An address that already has a profile gets an emailed 6-digit code (no
+passwords), so nobody opens someone else's wardrobes. A profile made without a
+code is "unverified"; the first code used on it signs out every other device. Signed in, their
 wardrobes are saved to their profile and appear on any device they sign in on.
 
 Sign-in is Shroo's own (Dec 2026, replacing Clerk): profiles, codes and

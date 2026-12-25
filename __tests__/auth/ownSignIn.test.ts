@@ -14,6 +14,7 @@ import { ensureSchema, putAccountData } from '@/functions/_lib/store';
 import { importUsers, parseClerkExport } from '@/functions/api/admin/import-users';
 import { onRequestDelete as deleteAccount } from '@/functions/api/auth/account';
 import { onRequestPost as sendCode } from '@/functions/api/auth/code';
+import { onRequestPost as start } from '@/functions/api/auth/start';
 import { onRequestGet as me } from '@/functions/api/auth/me';
 import { onRequestPost as signOut } from '@/functions/api/auth/sign-out';
 import { onRequestPost as verify } from '@/functions/api/auth/verify';
@@ -244,5 +245,70 @@ describe('moving Clerk profiles across', () => {
     await importUsers(db, parseClerkExport(CSV));
     const got = (await (await wardrobeGet(ctx('/api/account/wardrobe', { method: 'GET', cookie: c }))).json()) as { snapshot: { data: unknown } };
     expect(got.snapshot.data).toEqual({ userCategories: ['Winter'] });
+  });
+});
+
+describe('signing in with just an email', () => {
+  it('a new address is signed straight in, no email sent', async () => {
+    const res = await start(ctx('/api/auth/start', { json: { email: 'New@Example.com' } }));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { signedIn: boolean; isNew: boolean; user: { email: string } };
+    expect(body).toMatchObject({ signedIn: true, isNew: true, user: { email: 'new@example.com' } });
+    expect(mails).toHaveLength(0);
+    const who = (await (await me(ctx('/api/auth/me', { method: 'GET', cookie: cookieOf(res) }))).json()) as { user: { email: string } };
+    expect(who.user.email).toBe('new@example.com');
+    const row = await env.SIGNUPS_DB!.prepare('SELECT verified FROM users').first<{ verified: number }>();
+    expect(row!.verified).toBe(0);
+  });
+
+  it('the phone app gets a token instead of a cookie', async () => {
+    const res = await start(ctx('/api/auth/start', { json: { email: 'app@example.com' }, app: true }));
+    expect(res.headers.get('set-cookie')).toBeNull();
+    expect(((await res.json()) as { token: string }).token).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('an address already used needs a code, so nobody opens someone else’s wardrobes', async () => {
+    await start(ctx('/api/auth/start', { json: { email: 'owner@example.com' } }));
+    const again = await start(ctx('/api/auth/start', { json: { email: 'owner@example.com' } }));
+    const body = (await again.json()) as { signedIn: boolean; needsCode: boolean };
+    expect(body).toEqual({ ok: true, signedIn: false, needsCode: true });
+    expect(again.headers.get('set-cookie')).toBeNull();
+    expect(mails).toHaveLength(1);
+    expect(mails[0].to).toEqual(['owner@example.com']);
+    // Asking again straight away doesn't send a second email.
+    await start(ctx('/api/auth/start', { json: { email: 'owner@example.com' } }));
+    expect(mails).toHaveLength(1);
+  });
+
+  it('the real owner’s code signs out whoever got in on the address alone', async () => {
+    const db = env.SIGNUPS_DB!;
+    const squatter = cookieOf(await start(ctx('/api/auth/start', { json: { email: 'mine@example.com' } })));
+    await start(ctx('/api/auth/start', { json: { email: 'mine@example.com' } }));
+    const v = await verify(ctx('/api/auth/verify', { json: { email: 'mine@example.com', code: lastCode() } }));
+    expect(v.status).toBe(200);
+    expect(((await v.json()) as { isNew: boolean }).isNew).toBe(false);
+    expect(((await (await me(ctx('/api/auth/me', { method: 'GET', cookie: squatter }))).json()) as { user: unknown }).user).toBeNull();
+    expect(((await (await me(ctx('/api/auth/me', { method: 'GET', cookie: cookieOf(v) }))).json()) as { user: unknown }).user).not.toBeNull();
+    expect((await db.prepare('SELECT verified FROM users').first<{ verified: number }>())!.verified).toBe(1);
+
+    // Once proven, a later code sign-in on another device leaves the first one signed in.
+    await db.prepare('DELETE FROM sign_in_codes').run();
+    await start(ctx('/api/auth/start', { json: { email: 'mine@example.com' } }));
+    await verify(ctx('/api/auth/verify', { json: { email: 'mine@example.com', code: lastCode() } }));
+    expect(((await (await me(ctx('/api/auth/me', { method: 'GET', cookie: cookieOf(v) }))).json()) as { user: unknown }).user).not.toBeNull();
+  });
+
+  it('profiles from before this change count as proven', async () => {
+    const db = env.SIGNUPS_DB!;
+    await ensureSchema(db);
+    await db.prepare("INSERT INTO users (id, email, created_at) VALUES ('user_old', 'old@example.com', 1)").run();
+    expect((await db.prepare('SELECT verified FROM users').first<{ verified: number }>())!.verified).toBe(1);
+  });
+
+  it('limits new profiles from one place, and turns away bad addresses', async () => {
+    for (let i = 0; i < 20; i++) expect((await start(ctx('/api/auth/start', { json: { email: `s${i}@example.com` }, ip: '198.51.100.9' }))).status).toBe(200);
+    expect((await start(ctx('/api/auth/start', { json: { email: 's20@example.com' }, ip: '198.51.100.9' }))).status).toBe(429);
+    expect((await start(ctx('/api/auth/start', { json: { email: 'nope' } }))).status).toBe(400);
+    expect((await start(ctx('/api/auth/start', { json: { email: 'x@example.com' }, origin: 'https://evil.example' }))).status).toBe(403);
   });
 });

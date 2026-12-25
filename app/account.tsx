@@ -15,7 +15,7 @@ import { useSearchHistory } from '@/contexts/SearchHistoryContext';
 import { useStylePreferences } from '@/contexts/StylePreferencesContext';
 import { useWardrobe, UNSORTED } from '@/contexts/WardrobeContext';
 
-const SIGNED_OUT_NOTE = 'sign in to keep your wardrobes on any device. no password, just a sign-in code by email.';
+const SIGNED_OUT_NOTE = 'sign in to keep your wardrobes on any device. just your email, no password.';
 
 const SYNC_CAPTION: Record<'off' | 'syncing' | 'saved' | 'error', string> = {
   off: 'wardrobes saved to your profile',
