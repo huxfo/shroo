@@ -7,9 +7,11 @@ import { Col, Row, sectionGap, WordLink, Words } from '@/components/grid/Grid';
 import { PageHead, Section } from '@/components/grid/Page';
 import { ProductImage } from '@/components/ProductImage';
 import { SiteFooter } from '@/components/SiteFooter';
+import { DeliveryDetails } from '@/components/checkout/DeliveryDetails';
 import { Button } from '@/components/ui/Button';
 import { WardrobeUndoBar } from '@/components/WardrobeUndoBar';
 import { track } from '@/constants/analytics';
+import { EMPTY_BUYER, loadBuyer, saveBuyer, type BuyerDetails } from '@/constants/buyerDetails';
 import { cartLinkFor, reportProductData, sizeOptions } from '@/constants/catalog';
 import { checkSavedItem, type SavedItemStatus } from '@/constants/catalogDrift';
 import { isValidHttpUrl, openExternal } from '@/constants/links';
@@ -150,6 +152,30 @@ export default function ShoppingListScreen() {
   // One shop's cart: for a shop that checks out on Shroo, its own checkout
   // opens over this page and the shopper pays the shop there; for every other
   // shop, its cart opens on its own site. Either way the shop takes the money.
+  // Delivery details typed here once, filled in on every shop's checkout
+  // (see constants/buyerDetails.ts). Kept on the device only if asked to.
+  const [buyer, setBuyer] = useState<BuyerDetails>(EMPTY_BUYER);
+  const [remember, setRemember] = useState(false);
+  // Shops whose greyed "buy all" was tapped before every size was picked.
+  const [sizeNudge, setSizeNudge] = useState<string[]>([]);
+  useEffect(() => {
+    let alive = true;
+    loadBuyer().then((saved) => {
+      if (!alive) return;
+      if (saved) {
+        setBuyer(saved);
+        setRemember(true);
+      } else if (account.email) setBuyer((b) => (b.email ? b : { ...b, email: account.email ?? '' }));
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    void saveBuyer(remember ? buyer : null);
+  }, [buyer, remember]);
+
   const buyCart = (cart: { brand: string; storeId?: string; url: string; count: number; valueMinor: number }) => {
     if (checksOutInShroo(cart.storeId)) {
       openShopCheckout(cart.url, {
@@ -159,6 +185,7 @@ export default function ShoppingListScreen() {
         valueMinor: cart.valueMinor,
         fallbackUrl: cart.url,
         email: account.email,
+        buyer,
         onComplete: () => setPaid((p) => (p.includes(cart.brand) ? p : [...p, cart.brand])),
       });
       return;
@@ -267,6 +294,7 @@ export default function ShoppingListScreen() {
   const doneCount = carts.filter((c) => opened.includes(c.brand)).length;
   const buyWhole = carts.length > 0 && (
     <View style={s.whole} accessibilityRole="summary">
+      {!!nextCart && <DeliveryDetails value={buyer} onChange={setBuyer} remember={remember} onRemember={setRemember} />}
       <Button
         label={
           !nextCart
@@ -627,7 +655,18 @@ export default function ShoppingListScreen() {
                         </View>
                       )}
                       {!g.cartLink && g.rows.some((r) => !r.item.size) && (
-                        <Text style={s.buyAllNote}>
+                        <View style={s.buyAll}>
+                          <Button
+                            label={`buy all ${g.rows.length}`}
+                            onPress={() => setSizeNudge((b) => (b.includes(g.brand) ? b : [...b, g.brand]))}
+                            full
+                            style={s.buyGrey}
+                            accessibilityHint="pick a size first"
+                          />
+                        </View>
+                      )}
+                      {!g.cartLink && g.rows.some((r) => !r.item.size) && (
+                        <Text style={[s.buyAllNote, sizeNudge.includes(g.brand) && s.buyNudge]} accessibilityLiveRegion="polite">
                           {g.rows.some((r) => !r.item.size && verified[r.item.id] && sizeOptions(verified[r.item.id].availability).length)
                             ? `pick a size for ${g.rows.length === 1 ? 'the piece' : 'each piece'} above to use “buy all” at ${g.brand}.`
                             : `to use “buy all” at ${g.brand}, open ${g.rows.length === 1 ? 'the piece' : 'each piece'} above and pick your size.`}
@@ -647,7 +686,7 @@ export default function ShoppingListScreen() {
                   <Text style={s.honestText}>
                     {checkoutDisabled
                       ? 'you pay each shop on their own site. open each piece to buy it.'
-                      : 'you pay each shop on their own site. “buy all” fills that shop’s basket for you.'}
+                      : '“buy all” fills that shop’s checkout with your pieces and details. you only pay there.'}
                   </Text>
                 </View>
               </View>
@@ -741,6 +780,8 @@ const makeStyles = (c: Palette) =>
 
     buyAll: { borderTopWidth: 1, borderTopColor: c.text, paddingTop: 20 },
     buyAllNote: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text, marginTop: 10 },
+    buyGrey: { backgroundColor: '#BDB6AC', borderColor: '#BDB6AC' },
+    buyNudge: { fontFamily: Fonts.sansBold, color: Brand.red },
     honest: { borderTopWidth: 1, borderTopColor: c.text, paddingTop: 10 },
     honestText: { fontFamily: Fonts.sans, fontSize: TextSize.small, lineHeight: 20, color: c.text },
   });

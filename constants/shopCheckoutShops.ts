@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { withShrooTag } from '@/constants/affiliate';
+import { cartLinkFields, validEmail, type BuyerDetails } from '@/constants/buyerDetails';
 import { isBuyLink, withBuyDetails } from '@/constants/catalog/live/buyLinks';
 import { ALL_SHOPIFY_STORES } from '@/constants/catalog/live/stores';
 
@@ -43,12 +44,19 @@ export function checksOutInShroo(storeId: string | undefined, platform: string =
  * An older `/cart` link gets `attributes[source]=shroo` on the order itself
  * (under "additional details") and utm tags for the shop's analytics.
  */
-export function shrooCheckoutUrl(cartUrl: string, buyer: { email?: string | null } = {}): string {
-  if (isBuyLink(cartUrl)) return withBuyDetails(cartUrl, { campaign: 'checkout', email: buyer.email });
+export function shrooCheckoutUrl(
+  cartUrl: string,
+  buyer: { email?: string | null; details?: BuyerDetails | null } = {},
+): string {
+  if (isBuyLink(cartUrl)) return withBuyDetails(cartUrl, { campaign: 'checkout', email: buyer.email, buyer: buyer.details });
   const tagged = withShrooTag(cartUrl, 'checkout');
   try {
     const u = new URL(tagged);
     u.searchParams.set('attributes[source]', 'shroo');
+    // An older cart link fills in the same details with Shopify's `checkout[...]` fields.
+    const fields = buyer.details ? cartLinkFields(buyer.details) : [];
+    if (!fields.length && buyer.email && validEmail(buyer.email)) fields.push(['checkout[email]', buyer.email.trim()]);
+    for (const [k, v] of fields) u.searchParams.set(k, v);
     return u.toString();
   } catch {
     return tagged;
@@ -63,6 +71,8 @@ export type ShopCheckoutOptions = {
   valueMinor?: number;
   /** The signed-in shopper's email, filled in on the shop's checkout. */
   email?: string | null;
+  /** Delivery details typed on Shroo's checkout page, filled in on the shop's checkout. */
+  buyer?: BuyerDetails | null;
   /** 'buy' for one piece, 'cart' for a shop's share of a wardrobe. */
   kind: 'buy' | 'cart';
   /** Where to send the shopper if the checkout can't open over Shroo. */

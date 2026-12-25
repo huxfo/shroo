@@ -22,6 +22,8 @@
  * `attributes[source]=shroo` tag isn't sent; `attribution/utm_*` replaces it.
  */
 
+import { buyLinkFields, type BuyerDetails } from '@/constants/buyerDetails';
+
 import ENDPOINTS from './buyEndpoints.json';
 import { cleanEndpoint } from './buyProfile';
 
@@ -92,6 +94,11 @@ export type BuyDetails = {
   campaign: string;
   /** The signed-in shopper's email, filled in at checkout. Never put in a link that's stored or shown. */
   email?: string | null;
+  /**
+   * Delivery details typed on Shroo's checkout page (`constants/buyerDetails.ts`),
+   * filled in on the shop's checkout. Same rule as the email: only as the checkout opens.
+   */
+  buyer?: BuyerDetails | null;
 };
 
 /**
@@ -112,8 +119,12 @@ export function withBuyDetails(url: string, details: BuyDetails): string {
     ['attribution/referring_domain', REFERRING_DOMAIN],
     ['context/address_country', COUNTRY],
   ];
+  const fromBuyer = details.buyer ? buyLinkFields(details.buyer) : [];
+  params.push(...fromBuyer);
   const email = details.email?.trim();
-  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) params.push(['buyer/email', email]);
+  if (email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !fromBuyer.some(([k]) => k === 'buyer/email')) {
+    params.push(['buyer/email', email]);
+  }
 
   const ours = new Set(params.map(([k]) => k));
   const kept = u.search
@@ -131,7 +142,9 @@ export function withBuyDetails(url: string, details: BuyDetails): string {
     });
   const added = params.map(([k, v]) => `${k}=${encodeURIComponent(v)}`);
   const full = `${u.origin}${u.pathname}?${[...kept, ...added].join('&')}${u.hash}`;
-  // Over Shopify's size limit the shopper would land on the home page: drop the email first, then everything.
+  // Over Shopify's size limit the shopper would land on the home page:
+  // drop the delivery details first, then the email, then everything.
   if (full.length <= MAX_BUY_LINK_BYTES) return full;
+  if (fromBuyer.length) return withBuyDetails(url, { campaign: details.campaign, email: email || details.buyer?.email });
   return email ? withBuyDetails(url, { campaign: details.campaign }) : url;
 }

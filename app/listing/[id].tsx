@@ -149,14 +149,34 @@ export default function ListingScreen() {
   const suggestedSize = guidance?.size && guidance.level !== 'no'
     ? buyable.find((x) => x.toUpperCase() === guidance.size!.toUpperCase()) ?? null
     : null;
-  const [pickedSize, setPickedSize] = useState<string | null>(null);
+  const [pickedSize, setPickedSizeRaw] = useState<string | null>(null);
+  // Tapping "add to wardrobe" with no size picked asks for one first, so
+  // everything in a wardrobe can be bought.
+  const [sizeNudge, setSizeNudge] = useState(false);
+  const setPickedSize = (x: string | null) => {
+    setPickedSizeRaw(x);
+    if (x) setSizeNudge(false);
+  };
   const [photo, setPhoto] = useState(0);
   const [copied, setCopied] = useState(false);
   const saved = listing ? isSaved(listing.id) : false;
   const saveToWardrobe = useSaveToWardrobe();
   // Save the size the shopper picked, so "buy all" can put that exact variant
   // in the shop's cart. With no size picked it saves the piece alone.
-  const toggleSave = () => listing && saveToWardrobe(pickedSize ? { ...listing, size: pickedSize } : listing);
+  const needsSize = !saved && !pickedSize && buyable.length > 0;
+  const toggleSave = () => {
+    if (!listing) return;
+    if (needsSize) {
+      if (buyable.length === 1) {
+        setPickedSize(buyable[0]);
+        saveToWardrobe({ ...listing, size: buyable[0] });
+        return;
+      }
+      setSizeNudge(true);
+      return;
+    }
+    saveToWardrobe(pickedSize ? { ...listing, size: pickedSize } : listing);
+  };
   const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   // Buy opens this piece on the shop's own site, in the size picked here when
@@ -351,6 +371,11 @@ export default function ListingScreen() {
         <Words bold header={2}>
           size
         </Words>
+        {sizeNudge && (
+          <Text style={s.nudge} accessibilityLiveRegion="assertive" accessibilityRole="alert">
+            pick your size first
+          </Text>
+        )}
         {sizes.length > 0 ? (
           <View style={s.sizes} accessibilityRole="radiogroup" accessibilityLabel="pick a size">
             {sortedSizes.map(({ size: x, state }) => {
@@ -572,7 +597,13 @@ export default function ListingScreen() {
               </Words>
             </Col>
             <Col style={s.barCell}>
-              <Words lines={1}>{pickedSize ? `${price ?? ''} size ${shortSize(pickedSize)}`.trim() : (price ?? '')}</Words>
+              {sizeNudge ? (
+                <Text style={s.nudge} numberOfLines={1}>
+                  pick your size first
+                </Text>
+              ) : (
+                <Words lines={1}>{pickedSize ? `${price ?? ''} size ${shortSize(pickedSize)}`.trim() : (price ?? '')}</Words>
+              )}
             </Col>
             <Col span={3}>
               <View style={s.barButtons}>
@@ -629,6 +660,7 @@ function BuyBar({ scope, edge, resetKey, children }: { scope: RefObject<View | n
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.bg },
+    nudge: { fontFamily: Fonts.sansBold, fontSize: TextSize.small, lineHeight: 20, color: Brand.red, marginBottom: 8 },
     top: { paddingTop: GUTTER },
     photos: { gap: GUTTER },
     photo: { width: '100%', backgroundColor: c.bgSunk, ...web({ cursor: 'zoom-in' }) },
