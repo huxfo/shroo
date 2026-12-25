@@ -8,7 +8,7 @@ import { OPERATOR } from '@/constants/legal';
  * legal advice, and says so. There's no public phone app, so the page only
  * describes the website.
  */
-const LAST_UPDATED = '15 December 2026';
+const LAST_UPDATED = '25 December 2026';
 
 /** Whether live price checks go through Shroo's own server (see `catalogApi.ts`) or straight to each shop. */
 // The website always checks prices through Shroo's own price checker (`functions/api/live`), or the catalogue server when one is set.
@@ -27,6 +27,13 @@ export function PrivacyPage() {
         </P>
         <P>
           if you make a profile, your wardrobes are also saved to it so they follow you to other devices. see “if you make a profile” below.
+        </P>
+      </InfoSection>
+
+      <InfoSection title="when you check out">
+        <P>
+          the delivery details you type on our checkout page go straight from your browser to each shop’s own checkout, to fill it in for you. they never reach shroo. if you tick “remember on this device”, they’re kept in
+          this browser only, and you can untick it to remove them. you pay each shop directly: we never see your card or handle your parcel.
         </P>
       </InfoSection>
 
